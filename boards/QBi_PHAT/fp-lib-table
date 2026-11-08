@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "rpi5_board_footprint") (type "KiCad") (uri "${KIPRJMOD}/../../libraries/footprints/rpi5_board_footprint.pretty") (options "") (descr "QBi custom footprints"))
+	(lib (name "ul_22057035") (type "KiCad") (uri "${KIPRJMOD}/../../libraries/footprints/ul_22057035.pretty") (options "") (descr "Molex 22-05-7035 Mini-SPOX connector"))
+)
