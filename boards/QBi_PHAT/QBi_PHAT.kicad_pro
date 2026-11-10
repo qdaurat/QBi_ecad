@@ -498,6 +498,7 @@
       "pin_to_pin": "warning",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
@@ -681,8 +682,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "QBi_RPi5_Hat.kicad_sch",
-        "name": "Root",
+        "filename": "QBi_PHAT.kicad_sch",
+        "name": "QBi_PHAT",
         "uuid": "1f0c67af-7a6d-46b1-96fe-4475516782ed"
       }
     ],
@@ -691,24 +692,16 @@
   },
   "sheets": [
     [
-      "2e9c6804-3141-4926-ba52-3d10d827be97",
-      "Root"
+      "1f0c67af-7a6d-46b1-96fe-4475516782ed",
+      "QBi_PHAT"
     ],
     [
       "8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b",
-      "Power"
-    ],
-    [
-      "51747454-4eed-46f3-89cf-2fc5bf6d83bd",
-      "Regulator 5V"
+      "Power + 5V"
     ],
     [
       "783bffd1-b6fa-43b2-906a-38757248e221",
-      "Pi Interface"
-    ],
-    [
-      "2deefdec-b2ba-49de-b91c-dee49b4cdc20",
-      "Servo Bus"
+      "Pi + Servo Bus"
     ]
   ],
   "text_variables": {},

@@ -5,12 +5,36 @@ The software lives in `~/repos/QBi_Core`; read its CLAUDE.md, especially "Known 
 hardware problems were diagnosed. This file keeps the design context and lessons per board, so a new session can
 pick up where the last one stopped. **Record requirement changes here.** V2's scope changed several times.
 
+## ▶ Resume here (last session: 2026-11-09)
+**State:** the QBi_PHAT (V2) schematic is finished (2 sheets, ERC clean), every part is sourced from Digi-Key with `Manufacturer`/`MPN`/`DigiKey` fields,
+and every footprint is assigned and checked. **Next phase: the PCB.** Work is on branch `add-qbi-boards` (pushed; `main` still has only the initial commit).
+Details are in the QBi_PHAT section below and in `boards/QBi_PHAT/README.md`.
+
+**Owner's to-do list (manual; tick off as they come back):**
+- [ ] Upload `boards/QBi_PHAT/QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager and report any line that isn't in stock (stock was read from search snapshots).
+- [ ] Buy the **XT30PW-M** (Amass) from LCSC or Amazon. Digi-Key doesn't sell it.
+- [ ] Choose the **J1 2×20 female socket** (or give Claude the stack height and standoffs) to match V1's height over the Pi 5 + Active Cooler.
+- [ ] Put the **5 STEP models** in `libraries/3dmodels/` under the names in its README: Littelfuse 154 holder, XT30PW-M, Bourns SRP7028A
+      (manufacturer sites), plus the Molex 22-05-7035 and BNO085-module models from V1's files on the T7 drive.
+- [ ] **Measure the BNO085 module:** header pitch (expected 2.54 mm; V1's footprint said 2.50) and mounting-hole spacing (expected 21 mm).
+- [ ] Wire/crimp the **runstop button harness** to the Marionette J4 pinout (1 GND, 2 LED−, 3 LED+, 4 switch) with **no resistor across the switch**.
+- [ ] Answer, then delete, the notes on the servo-bus part of `pi_servo.kicad_sch`: "do we need R23?" and "do we need D4?" (the "A to 5V0" one was answered: keep VCCA at 3V3).
+- [ ] **Close KiCad before Claude edits project files.** An open session saving later would overwrite scripted edits.
+
+**Claude's next steps, in order:**
+1. **PCB:** footprints into the board (owner runs *Tools → Update PCB from Schematic* (F8) in the GUI; preferred over scripting because it links symbols to footprints),
+   then placement per the README's "Placement and layout notes": top = connectors, IMU, fuse, buck + inductor, P-FET, TVS; bottom = small parts ≤1.8 mm,
+   clear of the cooler and the Ø18 mm cutout.
+2. When STEP files arrive: set each model's offset/rotation in its footprint (`QBi_footprints`, `ul_22057035`) so the pins sit in the pads.
+3. Apply whatever the Digi-Key upload turns up: swap parts, keeping the symbol fields, the README BOM and the CSV in sync.
+4. QBi_Core (separate repo, only when asked): INA226 driver (not INA228), the runstop/power button handler, and `config.txt` changes (see "Open items" below).
+
 ## Layout
 ```
 boards/<Board>/        one KiCad project per board (+ project fp-lib-table / sym-lib-table)
 libraries/symbols/     shared symbol libraries
 libraries/footprints/  shared .pretty footprint libraries
-libraries/3dmodels/    STEP models; currently EMPTY (see its README for the expected file names)
+libraries/3dmodels/    STEP models; currently EMPTY (its README lists the files to download and their names)
 released/              fab outputs for released revisions (none yet)
 ```
 - Project lib tables use `${KIPRJMOD}/../../libraries/...`, so boards must sit exactly two levels deep.
@@ -22,8 +46,14 @@ released/              fab outputs for released revisions (none yet)
 | `ul_22057035` | Molex 22-05-7035 Mini-SPOX right-angle header (mates with the STS3215 cables, often called "JST" or "5264") |
 | `rpi5_hat_power_board_symbols` | V1 symbols, rebuilt from V1's schematic cache (Mini-SPOX, BNO085, SN74AHCT126, UBEC, battery input, 3557-2) |
 | `QBi_symbols` | Symbols added for V2: NXU0101, LTC2955-2, AP64501, AO4407A |
+| `QBi_footprints` | V2 footprints: copies of stock footprints whose 3D model points at `libraries/3dmodels/` (Littelfuse 154 holder, XT30PW-M, Bourns SRP7028A) or at a near-identical stock model (AP64501 SO-8EP), plus `BNO085_Module_10pin_P2.54mm` |
 
-New parts: use KiCad stock footprints where possible, and put new symbols in `QBi_symbols`.
+New parts: use KiCad stock footprints where possible, and put new symbols in `QBi_symbols` and new footprints in `QBi_footprints`.
+Every V2 symbol carries `Manufacturer`, `MPN` and `DigiKey` fields.
+
+**Sourcing (owner's rule): Digi-Key, In Stock + Normally Stocking.** Digi-Key returns 403 to automated fetches; don't spoof a browser.
+`WebSearch` with `allowed_domains: ["digikey.com"]` returns the product page plus a stock snapshot, which can be stale or contradictory.
+Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM Manager for live stock.
 
 ## Owner's constraints (every board)
 - **Hand soldered.** SMD passives 0805 by default (0603 minimum), 1206 for power. ICs in leaded packages only (SOIC/SOT/TSOT/TSSOP/VSSOP).
@@ -68,9 +98,15 @@ New parts: use KiCad stock footprints where possible, and put new symbols in `QB
 - **Known leftovers:** 3 mounting holes all named `REF**`, and the `Raspberry_Pi_4` symbol differs from the current library. Left as-is, because V1 is archival.
 
 ## QBi_PHAT (V2, "Power HAT"): schematic done, PCB not placed yet
-**Status (2026-11-07):**
-- **Schematic:** 4 sheets (power, regulator_5v, pi_interface, servo_bus). ERC: 0 errors, 0 warnings. The netlist was checked net by net against the design table: 43 nets, 90 parts, 26 pins left unconnected on purpose.
-- **PCB:** V1's outline (66.5 × 56 mm, Ø18 mm cutout), H1–H3 marked board-only, and V1's J1 position marked on `User.Drawings`.
+**Status (2026-11-09):**
+- **Schematic:** 2 A2 sheets (owner's request, 2026-11-09): `power.kicad_sch` = "Power + 5V" (old power + regulator_5v) and `pi_servo.kicad_sch` = "Pi + Servo Bus"
+  (old pi_interface + servo_bus; the second sheet's content sits 228.6 / 101.6 mm lower). The merge was checked as connectivity-identical (61 nets).
+  ERC: 0 errors, 0 warnings. 72 parts (D5 not fitted), 34 nets, 27 pins left unconnected on purpose.
+- **Parts:** sourced from Digi-Key (In Stock + Normally Stocking), with `Manufacturer` / `MPN` / `DigiKey` fields on every symbol. `QBi_PHAT_digikey_bom.csv` is the upload file.
+  Several originals weren't available; the README has the substitution table (below, the design-relevant ones).
+- **Footprints:** all assigned and checked by script (footprint exists, every pin has a pad); 3D models resolve except 5 to download (`libraries/3dmodels/README.md`).
+- The owner left questions as text notes on the servo-bus part of `pi_servo` ("do we need R23?", "do we need D4?", "why not A to 5V0?"). They stay until the owner removes them.
+- **PCB:** V1's outline (66.5 × 56 mm, Ø18 mm cutout), H1–H3 marked board-only, and V1's J1 position marked on `User.Drawings`. No footprints imported yet.
 - **Next:** F8 (Update PCB from Schematic), then placement.
 
 `boards/QBi_PHAT/README.md` has the full block description, GPIO map, `config.txt` lines and BOM.
@@ -81,33 +117,73 @@ New parts: use KiCad stock footprints where possible, and put new symbols in `QB
   - BQ25887: no power path, so it can't charge while the robot runs.
   - BQ2579x + USB-PD: would have worked.
   - Owner's call: keep the same LiPo and charge it off the robot.
-- **Momentary button, LTC2955-2** (chosen over the LTC2954):
-  - Plugging the battery in leaves the board **off**. A press turns it on.
-  - A press while on → `~INT` → GPIO22 (`gpio-shutdown`). The Pi shuts down, then GPIO27 (`gpio-poweroff`) pulls `KILL` low through Q3.
-  - Holding ~5 s forces it off.
+- **Runstop/power button, LTC2955-2 + Pi** (LTC2955 chosen over the LTC2954; runstop added in the second review, 2026-11-09):
+  - Behaviour (owner's spec): off = LED off. Press = on, LED solid. **Short press = runstop**: the Pi stays on, servos go limp via a broadcast `Torque_Enable = 0`
+    (owner left torque-off vs power-off to me; torque-off keeps feedback and avoids re-power inrush), and the LED blinks 1 Hz. Short press again = resume
+    (hold position or carry on with the task). **Long press = turn the robot off.**
+  - How: every press while on pulls `~INT` (GPIO22) low 32 ms after the press, until release. QBi software times the press: < 1 s = runstop toggle,
+    ≥ 2 s = clean shutdown, then GPIO27 (`gpio-poweroff`) pulls `KILL` low through Q3. The `gpio-shutdown` overlay is gone, because it would shut down on every press.
+  - **Hold ~5.3 s (64 ms + 5.2 s/µF × C2 = 1 µF) = forced off in hardware.** This is the only stop that doesn't depend on software, so the runstop is a
+    software pause with a hardware kill behind it. Blink only after the torque-off has been sent, so "solid after a press" means the stop didn't happen.
+  - **Unconfirmed:** the LTC2955 datasheet text only says `~INT` stays low "at least 32 ms". The front-page diagram (short pulse → interrupt, stays on) implies it
+    releases when the button does. D5 (BAT54S, not fitted, GPIO25 → PB_N) lets the Pi read the button directly if it doesn't. Check this at bring-up.
   - `KILL` is **ignored for 304–720 ms** after turn-on, and the Pi boots more slowly than that. So `KILL` is pulled up to `+5V_HAT` and the Pi only ever pulls it low.
-  - A TPS3808 also pulls `KILL` low if VSYS drops below ~5.95 V (filtered by R5/R6 + C3), in case the Pi hangs.
+  - A TPS3808 (now TPS3808G01QDBVRQ1, the standard part was out of stock) also pulls `KILL` low if VSYS drops below ~5.67 V (R5/R6 = 1.3M/100k, filtered by C3),
+    in case the Pi hangs. It was 5.95 V with 1.37M, which wasn't confirmed in stock; 5.67 V is still above the buck's ~5.3 V dropout.
+  - **J3 = Marionette encoder board J4 pinout** (Hello Robot, `Stretch 4/ECAD/Marionette_Encoder_Board`, same button): 1 = GND, 2 = LED−, 3 = LED+, 4 = switch → PB_N.
+    LED: R26 470 Ω from +5V_HAT, Q7 2N7002 switches LED−, R27 10k pulls Q7's gate to 3V3, so the LED is on before Linux boots. GPIO23 low = off
+    (`gpio=23=op,dh` in config.txt).
+  - **The ELE-E035 harness drawing is wrong** (owner): it shows a 470 Ω across the Red/White (switch) terminals. Any resistor across the switch holds PB_N "pressed",
+    because the LTC2955 PB pull-up is only 900k. The harness must have no resistor across the switch. The LED resistor is on the board.
 - **Servo bus at 5 V** (owner: "the servos need 5 V"):
   - **TX:** NXU0101 at VCCA = 3V3 → VCCB = 5 V, push-pull with a 3-state output. OE is on GPIO17 (UART0 RTS) so the kernel's RS-485 mode can time the turnaround. Until then, `GpioDirection` works by setting `BUS_DIRECTION_GPIO` to 17.
   - **RX:** a second NXU0101 with VCCA = VCCB = 3V3. Its A input tolerates 5.5 V on any supply and switches at ≤1.92 V (VCC = 3.0 V), so ~3 V replies read with about 1 V of margin.
   - **Never reference the RX threshold to 5 V.** At 5.5 V the switching threshold reaches 3.33 V, which would recreate V1's failure.
-- **INA228 + 2 mΩ shunt** (I²C1, 0x40) replaces the servo-reported battery voltage.
-- **5 V supply:** AP64501 buck (120k/22.1k feedback → 5.14 V, compensation from the datasheet), then an LTC4412 + AO4407A ideal diode into the Pi's 5 V pins, as the HAT back-powering rule requires.
+- **INA226 + 2 mΩ shunt** (I²C1, 0x40) replaces the servo-reported battery voltage. It was an INA228; INA228 and INA238 had 0 stock at Digi-Key until 2027.
+  INA226 is pin-for-pin the same (KiCad's INA228 symbol even `extends` INA226), 16-bit, ±81.92 mV → ±40 A with 2 mΩ, no hardware charge counter (count it in software).
+  R7 is now WSL25122L000FEA18 (2 mΩ, 2 W; the 1 W part had 1 piece in stock).
+- **5 V supply:** AP64501 buck (120k/22.1k feedback → 5.14 V, compensation from the datasheet, R17 now 15k instead of 15.8k for stock) wired straight into the Pi's 5 V pins.
+  No ideal diode (owner's call, see below). L1 = Bourns SRP7028A-3R3M (3.3 µH, Isat 12 A, 30 mΩ, 2.8 mm); Coilcraft XAL7030/XAL6030/XGL6030 are gone from Digi-Key,
+  and the in-stock IHLP2525CZ 3.3 µH parts saturate at only 6–6.5 A.
 - **Fuse and battery connector:** 10 A fuse in a **Littelfuse 154 OMNI-BLOK** (horizontal, 3.8 mm tall; 10 A is the holder's maximum). **XT30PW-M** for the battery.
-- **IMU:** the BNO085 breakout stays on top (owner's choice). Estimated top-side courtyard area is ~66% without it and ~77% with it, so small passives and ICs go on the **bottom**. Keep them clear of the Pi 5 cooler and the Ø18 mm cutout zone, and ≤1.8 mm tall.
-- **GPIO:** GPIO4 is deliberately unconnected, because old V1 scripts toggle it. GPIO4/5 stay free for UART2 (the RPLidar C1 is on USB for now). The RS-485 overlay claims GPIO16 as CTS.
+- **IMU module:** the owner's own **10-pin single-row BNO085 module** (GY-BNO08x style: VCC GND SCL SDA ADO CS INT RST PS1 PS0), not sold by Digi-Key.
+  It is **not** the Adafruit 4754, which has 2×6 pins and 4 corner holes; an earlier BOM wrongly said Adafruit 4754. V1's footprint drew the header at 2.50 mm pitch.
+  `QBi_footprints:BNO085_Module_10pin_P2.54mm` fixes that to 2.54 mm. Holes 21 mm apart: verify on the module.
+- **IMU placement:** the BNO085 breakout stays on top (owner's choice). Estimated top-side courtyard area was ~66% without it and ~77% with it (before the 2026-11-09 removals), so small passives and ICs go on the **bottom**. Keep them clear of the Pi 5 cooler and the Ø18 mm cutout zone, and ≤1.8 mm tall.
+- **GPIO:** GPIO4 is deliberately unconnected, because old V1 scripts toggle it. GPIO4/5 stay free for UART2 (the RPLidar C1 is on USB for now). The RS-485 overlay claims GPIO16 as CTS. GPIO0/1 are free (no EEPROM). GPIO23 = button LED, GPIO25 = direct button sense (only with D5 fitted).
+
+**Requirement changes from the owner's first review (2026-11-09):**
+- **Reverse-polarity P-FET removed** (Q1/R1). The pack has pre-crimped, keyed XT30 terminals. VBAT = battery after the fuse (always live, feeds only U1 and Q2). VSYS = after Q2 + shunt R7.
+- **Servo power switch removed** (Q4/Q5, GPIO23 SERVO_EN). Servos sit on VSYS and power up with the board. A hardware motor on/off "maybe in a later version of the robot".
+- **Ideal diode removed** (LTC4412 + AO4407A). Consequence: **never plug the Pi's USB-C in with the HAT fitted.** With the battery out, it back-feeds VSYS and the servos through the buck's high-side body diode.
+- **On-board button + 2-pin header replaced** by the illuminated button on J3. The second review made it the runstop too (see the button bullet above). The 5 V LED D3/R18 was dropped as redundant.
+- **HAT+ ID EEPROM removed** ("useless"), and the **IMU decoupling cap removed** (the breakout has its own).
+- **Polarized caps → ceramic, BOM consolidated:** all bulk caps are now 22 µF 25 V X5R 1206 (Yageo CC1206MKX5R8BB226; the Murata GRM31CR61E226KE15L went obsolete): 6 on VSYS, 4 on +5V_HAT.
+  All 100 nF parts are 100 nF 50 V. C11 went from 10 nF to 100 nF (soft-start ~4 → ~40 ms, still well inside the KILL blanking window). R24 went from 1k to 10k.
+  Unique passive values went from 22 to 14 (15 after the runstop added R26 = 470 Ω).
+- **D1 (SMBJ9.0CA) kept** after explaining it: it clamps VSYS spikes from servo back-EMF (legs back-driven with the battery unplugged) and from wiring inductance when current is cut.
+- PWR_FLAGs: VBAT and VSYS each need one, because ERC can't see through Q2. +5V_HAT needs none, because the Pi header's 5V pins are power outputs in the symbol (a flag there is an ERC error).
 
 **Open items:**
 - Check that `gpio-poweroff` works on the Pi 5. Fallback: drive GPIO27 from a shutdown hook.
-- Does the battery pack have an XT30 plug?
+- Button harness: wire it to the Marionette J4 pinout with no resistor across the switch.
+- Bring-up: confirm `~INT` (GPIO22) goes back high on release after a short press. If not, fit D5 and read the button on GPIO25 (`gpio=25=ip,pu`).
 - 4th mounting hole at (115, 70.5)?
-- Part numbers for the generic passives.
-- STEP models.
-- QBi_Core updates: `BUS_DIRECTION_GPIO` 4 → 17, try kernel RS-485 mode and lower `Return_Delay_Time`, add an INA228 battery driver, and put servo-enable (GPIO23) into the safety monitor.
+- J1 2×20 socket part number: pick it to match V1's stack height over the Pi 5 + cooler (V1 doesn't record it).
+- Owner: upload `QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager for live stock. Buy the XT30PW-M from LCSC/Amazon (not at Digi-Key).
+- STEP models: 5 files to download (`libraries/3dmodels/README.md`). V1's Molex and BNO085 models are on the T7 drive, which wasn't mounted on 2026-11-09.
+- BNO085 module: confirm the 2.54 mm pitch and the 21 mm hole spacing on the real board.
+- QBi_Core updates: `BUS_DIRECTION_GPIO` 4 → 17, try kernel RS-485 mode and lower `Return_Delay_Time`, add an **INA226** battery driver (not INA228). (The GPIO23 servo enable no longer exists.)
+  Add the button handler: time GPIO22, short press = runstop toggle (broadcast torque-off, then blink GPIO23 at 1 Hz), hold 2 s = `systemctl poweroff` (fast-blink first).
+  Resume = sync-read → goal = present → torque on → `ramp_from_measured()`. Only one process can own the servo port and a GPIO line, so put it in the controller or a daemon the controller listens to.
+  Drop `gpio-shutdown` from config.txt and add `gpio=23=op,dh`.
 
 **How the schematic was made:** a one-off Python generator (not kept) wrote it from a parts/net table.
 - Every pin has a short wire stub with a net label: local labels within a sheet, global labels across sheets, power symbols for GND and +3V3.
 - The schematic is now the source of truth. Edit it in KiCad.
+- Scripted edits (2026-11-09) used a small S-expression parser that round-trips the files byte-for-byte. Pin positions are lib pin (x, −y), mirrored, then rotated
+  by −angle in screen coordinates, plus the symbol position. Because each pin has its own stub and label, deleting a part means deleting its stubs and any label
+  or power symbol that nothing else touches. Check the result with ERC and a netlist diff.
 
 ## Reflections and lessons
 - **Read the software repo before designing hardware.** QBi_Core had the measured failure analysis and a draft V2 plan, so the root cause didn't have to be guessed.
@@ -115,4 +191,13 @@ New parts: use KiCad stock footprints where possible, and put new symbols in `QB
 - **Datasheet tables beat assumptions.** The NXU0101's inputs tolerate more than VCC, which is what made it usable as a 3V3 Schmitt receiver on a 5 V bus.
 - **Watch for KILL blanking on pushbutton controllers** (LTC2954/2955). If the host boots slower than the blanking window, hold KILL high in hardware and let the host pull it low.
 - **Do a fit check before agreeing to a feature.** Add up courtyard areas and compare against the board area minus cutouts and holes. Above about 65% on one side of a 2-layer board, plan for parts on both sides.
+- **Offer protections and conveniences as options with their cost; don't bake them in.** The owner's first review removed four blocks I had added by default
+  (reverse-polarity FET, servo power switch, ideal diode, ID EEPROM) and asked for a smaller BOM. Show the BOM cost per block early (the owner asked for exactly that).
+- **For an off-board part, trust a working board's schematic over a cable drawing.** The ELE-E035 harness drawing put the 470 Ω across the switch, and I wired J3
+  from it. The Marionette board that actually uses the button showed the real pinout. Ask for an existing board that uses the part before wiring a connector.
+- **Check a connector's pull-up against what's in the cable.** A 900k pull-up (LTC2955 PB) is held low by any resistor across the switch. A 10k one is too, at 470 Ω.
+- **Check stock before the schematic is "done".** In Nov 2026, INA228, TPS3808G01DBVR, BAT54S,215, Coilcraft XAL7030 and the Murata 22 µF were all unavailable at
+  Digi-Key. Pin-compatible swaps existed for every one, but choosing in-stock parts from the start saves a pass.
+- **Verify inherited footprints against the real part.** V1's BNO085 footprint had a 2.50 mm pitch, and the BOM named a board (Adafruit 4754) that doesn't
+  match the footprint at all. A script that compares symbol pins with footprint pads catches numbering errors, but not geometry; a STEP model or a datasheet does.
 - **Owner preferences come up as constraints mid-design** (hand soldering, height above the board, a horizontal fuse holder, no Qwiic). Ask early about assembly method and mechanical envelope.
