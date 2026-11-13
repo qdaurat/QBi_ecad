@@ -5,36 +5,43 @@ The software lives in `~/repos/QBi_Core`; read its CLAUDE.md, especially "Known 
 hardware problems were diagnosed. This file keeps the design context and lessons per board, so a new session can
 pick up where the last one stopped. **Record requirement changes here.** V2's scope changed several times.
 
-## ▶ Resume here (last session: 2026-11-09)
-**State:** the QBi_PHAT (V2) schematic is finished (2 sheets, ERC clean), every part is sourced from Digi-Key with `Manufacturer`/`MPN`/`DigiKey` fields,
-and every footprint is assigned and checked. **Next phase: the PCB.** Work is on branch `add-qbi-boards` (pushed; `main` still has only the initial commit).
-Details are in the QBi_PHAT section below and in `boards/QBi_PHAT/README.md`.
+## ▶ Resume here (last session: 2026-11-12)
+**State:**
+- **Schematic:** QBi_PHAT (V2) is finished (2 sheets, ERC clean; RPLidar C1 connector J9 on UART4).
+- **Parts:** every part is sourced from Digi-Key with `Manufacturer`/`MPN`/`DigiKey` fields. Approved exceptions: J2 XT30PW-M and U7, the owner's BNO085 module.
+- **PCB:** routed on 2 layers (2026-11-12). All signals are routed (Freerouting), the power pours and ground pours are in, and there are 168 ground vias.
+  **10 ground islands are left for the owner to fix in the GUI** (owner's choice). The list is in `boards/QBi_PHAT/README.md`, under "To fix in the GUI".
+- **Branch:** `add-qbi-boards` (pushed). `main` still has only the initial commit.
 
 **Owner's to-do list (manual; tick off as they come back):**
+- [ ] **PCB GUI pass:**
+  - join the 10 ground islands to the main ground (README table);
+  - delete the 1 dangling via;
+  - tidy the reference silkscreen;
+  - refill zones and run DRC;
+  - run F8 once (footprints carry the symbol paths, so it should only sync fields).
 - [ ] Upload `boards/QBi_PHAT/QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager and report any line that isn't in stock (stock was read from search snapshots).
 - [ ] Buy the **XT30PW-M** (Amass) from LCSC or Amazon. Digi-Key doesn't sell it.
-- [ ] Choose the **J1 2×20 female socket** (or give Claude the stack height and standoffs) to match V1's height over the Pi 5 + Active Cooler.
-- [ ] Put the **5 STEP models** in `libraries/3dmodels/` under the names in its README: Littelfuse 154 holder, XT30PW-M, Bourns SRP7028A
-      (manufacturer sites), plus the Molex 22-05-7035 and BNO085-module models from V1's files on the T7 drive.
+- [ ] Check **J1 = SparkFun PRT-16764** (13.5 mm body → 16.0 mm board gap, matching V1's 16 mm standoffs, ~6 mm above the cooler). Use PRT-16763 with 18.5 mm standoffs if more room is needed.
+- [ ] Export the **BNO085 module STEP** (`QBi_V0_A_IMU_BNO085.STEP`) from the CAD into `libraries/3dmodels/`. (XT30, SRP7028A and Molex were done and aligned 2026-11-11.)
+- [ ] Check the **Keystone 3549-2** fuse holder footprint against a real part (it's drawn from the catalog), and that the fuse head (~5 mm past the board edge) clears the frame.
 - [ ] **Measure the BNO085 module:** header pitch (expected 2.54 mm; V1's footprint said 2.50) and mounting-hole spacing (expected 21 mm).
 - [ ] Wire/crimp the **runstop button harness** to the Marionette J4 pinout (1 GND, 2 LED−, 3 LED+, 4 switch) with **no resistor across the switch**.
 - [ ] Answer, then delete, the notes on the servo-bus part of `pi_servo.kicad_sch`: "do we need R23?" and "do we need D4?" (the "A to 5V0" one was answered: keep VCCA at 3V3).
 - [ ] **Close KiCad before Claude edits project files.** An open session saving later would overwrite scripted edits.
 
 **Claude's next steps, in order:**
-1. **PCB:** footprints into the board (owner runs *Tools → Update PCB from Schematic* (F8) in the GUI; preferred over scripting because it links symbols to footprints),
-   then placement per the README's "Placement and layout notes": top = connectors, IMU, fuse, buck + inductor, P-FET, TVS; bottom = small parts ≤1.8 mm,
-   clear of the cooler and the Ø18 mm cutout.
-2. When STEP files arrive: set each model's offset/rotation in its footprint (`QBi_footprints`, `ul_22057035`) so the pins sit in the pads.
+1. After the owner's GUI pass: re-run ERC/DRC, then generate fab outputs into `released/` (Gerbers, drill, BOM, positions) with `kicad-cli`.
+2. When the BNO085 STEP arrives: align it (render method in `libraries/3dmodels/README.md`) and check the BNO085 chip sits on y = 95 (the robot's centre line).
 3. Apply whatever the Digi-Key upload turns up: swap parts, keeping the symbol fields, the README BOM and the CSV in sync.
-4. QBi_Core (separate repo, only when asked): INA226 driver (not INA228), the runstop/power button handler, and `config.txt` changes (see "Open items" below).
+4. QBi_Core (separate repo, only when asked): INA226 driver (not INA228), the runstop/power button handler, lidar on `/dev/ttyAMA4`, and `config.txt` changes (see "Open items" below).
 
 ## Layout
 ```
 boards/<Board>/        one KiCad project per board (+ project fp-lib-table / sym-lib-table)
 libraries/symbols/     shared symbol libraries
-libraries/footprints/  shared .pretty footprint libraries
-libraries/3dmodels/    STEP models; currently EMPTY (its README lists the files to download and their names)
+libraries/footprints/  ONE flat footprint folder (owner: no sub-folders), nickname QBi_footprints
+libraries/3dmodels/    STEP/VRML models (README lists them, alignment values, and what's missing)
 released/              fab outputs for released revisions (none yet)
 ```
 - Project lib tables use `${KIPRJMOD}/../../libraries/...`, so boards must sit exactly two levels deep.
@@ -42,16 +49,15 @@ released/              fab outputs for released revisions (none yet)
 
 | Library nickname | Contents |
 |---|---|
-| `rpi5_board_footprint` | V1 custom footprints: 2×20 Pi socket, BNO085 breakout (`IMU_BNO085_ref`), UBEC, SN74xx126, battery pads, Keystone 3557-2 |
-| `ul_22057035` | Molex 22-05-7035 Mini-SPOX right-angle header (mates with the STS3215 cables, often called "JST" or "5264") |
+| `QBi_footprints` (footprints) | **One flat folder** `libraries/footprints/` (KiCad loads a plain folder of `.kicad_mod` files; no `.pretty` needed). Holds V1's footprints (2×20 socket, `IMU_BNO085_ref`, UBEC, SN74xx126, battery pads, Keystone 3557-2), Molex 22-05-7035 Mini-SPOX, and V2's: XT30PW-M, SRP7028A, AP64501 SO-8EP (hand-solder vias), Keystone 3549-2 fuse holder, `BNO085_Module_10pin_P2.54mm`. V1's project keeps its old nicknames `rpi5_board_footprint` / `ul_22057035` as aliases of the same folder |
 | `rpi5_hat_power_board_symbols` | V1 symbols, rebuilt from V1's schematic cache (Mini-SPOX, BNO085, SN74AHCT126, UBEC, battery input, 3557-2) |
 | `QBi_symbols` | Symbols added for V2: NXU0101, LTC2955-2, AP64501, AO4407A |
-| `QBi_footprints` | V2 footprints: copies of stock footprints whose 3D model points at `libraries/3dmodels/` (Littelfuse 154 holder, XT30PW-M, Bourns SRP7028A) or at a near-identical stock model (AP64501 SO-8EP), plus `BNO085_Module_10pin_P2.54mm` |
 
-New parts: use KiCad stock footprints where possible, and put new symbols in `QBi_symbols` and new footprints in `QBi_footprints`.
+New parts: use KiCad stock footprints where possible, and put new symbols in `QBi_symbols` and new footprints directly in `libraries/footprints/` (no sub-folders).
 Every V2 symbol carries `Manufacturer`, `MPN` and `DigiKey` fields.
 
-**Sourcing (owner's rule): Digi-Key, In Stock + Normally Stocking.** Digi-Key returns 403 to automated fetches; don't spoof a browser.
+**Sourcing (owner's rule, restated 2026-11-11): Digi-Key only, In Stock + Normally Stocking, reasonable price.** The only approved exceptions are J2 (XT30PW-M: Digi-Key has
+no horizontal PCB XT30) and U7 (owner's own BNO085 module). Ask before adding any other non-Digi-Key part. Digi-Key returns 403 to automated fetches; don't spoof a browser.
 `WebSearch` with `allowed_domains: ["digikey.com"]` returns the product page plus a stock snapshot, which can be stale or contradictory.
 Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM Manager for live stock.
 
@@ -72,8 +78,31 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - KiCad's Python (`pcbnew`): `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3.9`.
   Snapshot `GetTracks()` / `GetDrawings()` / `GetFootprints()` / `Zones()` into lists before removing anything; the SWIG lists go stale.
   There's no schematic Python API. Schematics are plain S-expressions.
+  **`board.Save()` rewrites the `.kicad_pro` next to the board** (it dropped net classes, ERC settings and the sheet list once). Save to the scratchpad and copy only the `.kicad_pcb`.
+  After `Footprint.Remove(pad)` the SWIG type registry can break (`FootprintSave` fails): edit `.kicad_mod` text instead.
+- Net-class patterns are matched as wildcards/regex, so `+5V_HAT` misbehaved: use `netclass_assignments` (exact net names) in the `.kicad_pro`.
+- 3D model alignment: put the footprint on a scratch board, sed the `${KIPRJMOD}` model path to absolute, `kicad-cli pcb render --side top/front/right`, iterate.
+  STEP vertex coordinates (`VERTEX_POINT` → `CARTESIAN_POINT`) give the real bounding box; raw `CARTESIAN_POINT`s include stray placement points.
 - Schematic gotcha: symbol **field angles are relative to the symbol's rotation**. A part rotated 90° needs field angle 270 (or 90) to show horizontal text.
 - Reviewing a render: `qlmanage -t` crops to a square. For a full page, rasterise the SVG with NSImage via `osascript -l JavaScript`.
+- Shell heredocs that contain Markdown backticks or `$`: quote the delimiter (`<<'EOF'`), or the shell runs/expands them.
+- PDF pages as images: `PDFPage.thumbnailOfSizeForBox` via `osascript -l JavaScript` (NSImage `lockFocus` isn't available from JXA).
+- **Autorouting (2026-11-12):** Freerouting 2.5.0 (`freerouting-2.5.0.jar` from GitHub releases; needs Java: `brew install openjdk`, binary at `/opt/homebrew/opt/openjdk/bin/java`).
+  Headless: `java -jar freerouting-2.5.0.jar -de in.dsn -do out.ses -mp <passes> --gui.enabled=false`. The pipeline scripts lived in the session scratchpad and weren't kept. What it did:
+  - Export the DSN with `pcbnew.ExportSpecctraDSN(board, path)` from the board in the project folder, so the net classes come along.
+  - Post-process the DSN:
+    - drop the GND net and planes;
+    - turn every power pour's `plane` into a `keepout`;
+    - remove the power nets;
+    - strip `(net …)` from fixed copper of removed nets (Freerouting accepts net-less fixed wires as obstacles);
+    - set all existing wiring to `(type fix)`;
+    - inset the boundary by 0.5 mm and grow the cutout keepout by 0.5 mm (Freerouting doesn't know the copper-to-edge rule).
+  - Import with `pcbnew.ImportSpecctraSES(board, path)`. **This replaces all copper**, so re-add the hand-placed power tracks and vias afterwards. Then fill zones, add stitching, run DRC.
+- **Freerouting gotchas:**
+  - A DSN `plane` is a conduction area, not an obstacle: other nets route straight across it. Use `keepout` to protect a pour.
+  - `keepout` blocks vias too. Only `keepout`, `via_keepout` and `place_keepout` exist; there is no wire-only keepout.
+  - KiCad's DSN export writes only the first outline of a multi-outline zone. Give each separate pour its own zone.
+  - Routing GND as a net, even into reserved ground areas, cost 40+ unrouted signals on this board.
 - Datasheets: poppler isn't installed. Extract PDF text with PDFKit:
   `osascript -l JavaScript -e 'ObjC.import("PDFKit"); $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath("<pdf>")).string.js'`.
   Nexperia, TI and Littelfuse often refuse automated fetches (403). Ask the owner to drop the PDF in `~/Downloads`.
@@ -97,8 +126,13 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   - **Missing protection and sensing:** no battery sense, no power switch, no reverse-battery protection.
 - **Known leftovers:** 3 mounting holes all named `REF**`, and the `Raspberry_Pi_4` symbol differs from the current library. Left as-is, because V1 is archival.
 
-## QBi_PHAT (V2, "Power HAT"): schematic done, PCB not placed yet
-**Status (2026-11-09):**
+## QBi_PHAT (V2, "Power HAT"): schematic done, PCB routed (ground islands left for a GUI pass)
+**Status (2026-11-12):**
+- **PCB (2026-11-12):** routed on 2 layers. Every signal routed, the power and ground pours are in, and there are 168 ground vias. DRC: no clearance, courtyard
+  or hole errors; 10 unconnected items, all ground islands; 1 dangling via; silkscreen warnings only. The owner chose to stay 2-layer and fix the islands
+  in KiCad (the README has the list). Details are under "PCB layout" in the README.
+- **Lidar (2026-11-11):** RPLidar C1 on J9 (JST XH S5B-XH-A, pin 1 VCC, 2 TX, 3 RX, 4 GND, 5 NC) on UART4 (GPIO12 TX / GPIO13 RX) through R28/R29 1k,
+  C27 22 µF at the connector, powered from +5V_HAT, no switch. Now 76 parts, 38 nets, 26 pins left unconnected.
 - **Schematic:** 2 A2 sheets (owner's request, 2026-11-09): `power.kicad_sch` = "Power + 5V" (old power + regulator_5v) and `pi_servo.kicad_sch` = "Pi + Servo Bus"
   (old pi_interface + servo_bus; the second sheet's content sits 228.6 / 101.6 mm lower). The merge was checked as connectivity-identical (61 nets).
   ERC: 0 errors, 0 warnings. 72 parts (D5 not fitted), 34 nets, 27 pins left unconnected on purpose.
@@ -106,8 +140,8 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   Several originals weren't available; the README has the substitution table (below, the design-relevant ones).
 - **Footprints:** all assigned and checked by script (footprint exists, every pin has a pad); 3D models resolve except 5 to download (`libraries/3dmodels/README.md`).
 - The owner left questions as text notes on the servo-bus part of `pi_servo` ("do we need R23?", "do we need D4?", "why not A to 5V0?"). They stay until the owner removes them.
-- **PCB:** V1's outline (66.5 × 56 mm, Ø18 mm cutout), H1–H3 marked board-only, and V1's J1 position marked on `User.Drawings`. No footprints imported yet.
-- **Next:** F8 (Update PCB from Schematic), then placement.
+- **Placement (2026-11-11, revised during routing on 2026-11-12):** 78.5 × 56 mm, 4 holes, all footprints placed by script and linked by symbol path.
+- **Next:** the owner's GUI pass (ground islands, silkscreen, F8), then fab outputs.
 
 `boards/QBi_PHAT/README.md` has the full block description, GPIO map, `config.txt` lines and BOM.
 
@@ -145,12 +179,33 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - **5 V supply:** AP64501 buck (120k/22.1k feedback → 5.14 V, compensation from the datasheet, R17 now 15k instead of 15.8k for stock) wired straight into the Pi's 5 V pins.
   No ideal diode (owner's call, see below). L1 = Bourns SRP7028A-3R3M (3.3 µH, Isat 12 A, 30 mΩ, 2.8 mm); Coilcraft XAL7030/XAL6030/XGL6030 are gone from Digi-Key,
   and the in-stock IHLP2525CZ 3.3 µH parts saturate at only 6–6.5 A.
-- **Fuse and battery connector:** 10 A fuse in a **Littelfuse 154 OMNI-BLOK** (horizontal, 3.8 mm tall; 10 A is the holder's maximum). **XT30PW-M** for the battery.
+- **Fuse and battery connector:** 10 A MINI blade fuse (F2, Littelfuse 0297010.WXNV, BOM-only symbol) in a **Keystone 3549-2** horizontal through-hole holder (F1; owner 2026-11-11: the Littelfuse 154 OMNI-BLOK was hard to hand-solder; 5.8 mm tall; fuse head overhangs the bottom edge ~5 mm). **XT30PW-M** for the battery.
+- **RPLidar C1 on the HAT** (owner, 2026-11-11), not on its USB adapter: its 800 mA start-up exceeds the 600 mA USB budget of a header-powered Pi 5.
+  3.3 V TTL at 460800 (no level shifter; 1k series resistors because the lidar's TX reaches 3.5 V). UART4 = `/dev/ttyAMA4`, `dtoverlay=uart4-pi5`.
+  Servos (UART0) and lidar (UART4) are separate UART blocks and never share wires. No lidar power switch (owner): the motor only spins during a scan.
+- **J1 = SparkFun PRT-16764** (Digi-Key): 13.5 mm socket body + the Pi header's 2.5 mm plastic = 16.0 mm, V1's standoff length. Trim its 9.8 mm tails flush on top.
 - **IMU module:** the owner's own **10-pin single-row BNO085 module** (GY-BNO08x style: VCC GND SCL SDA ADO CS INT RST PS1 PS0), not sold by Digi-Key.
   It is **not** the Adafruit 4754, which has 2×6 pins and 4 corner holes; an earlier BOM wrongly said Adafruit 4754. V1's footprint drew the header at 2.50 mm pitch.
   `QBi_footprints:BNO085_Module_10pin_P2.54mm` fixes that to 2.54 mm. Holes 21 mm apart: verify on the module.
+- **PCB outline and placement (owner, 2026-11-11):** extend only along the long axis, on the SD-card end (78.5 × 56; the USB end is under ~16 mm USB stacks). J1 and the 4 Pi 5 holes
+  stay at V1's positions (H4 added). Servo + lidar connectors on the short edges (left: J9 lidar, J4, J5; right: J6–J8); XT30 + fuse (and J3) on the long bottom edge.
+  IMU on the long centre line (y = 95), the robot's front-to-back centre line.
 - **IMU placement:** the BNO085 breakout stays on top (owner's choice). Estimated top-side courtyard area was ~66% without it and ~77% with it (before the 2026-11-09 removals), so small passives and ICs go on the **bottom**. Keep them clear of the Pi 5 cooler and the Ø18 mm cutout zone, and ≤1.8 mm tall.
-- **GPIO:** GPIO4 is deliberately unconnected, because old V1 scripts toggle it. GPIO4/5 stay free for UART2 (the RPLidar C1 is on USB for now). The RS-485 overlay claims GPIO16 as CTS. GPIO0/1 are free (no EEPROM). GPIO23 = button LED, GPIO25 = direct button sense (only with D5 fitted).
+- **GPIO:** GPIO4 is deliberately unconnected, because old V1 scripts toggle it; that's why the lidar is on UART4 (GPIO12/13), not UART2 (GPIO4/5). The RS-485 overlay claims GPIO16 as CTS. GPIO0/1 are free (no EEPROM). GPIO23 = button LED, GPIO25 = direct button sense (only with D5 fitted).
+- **Stackup: stay 2-layer** (owner, 2026-11-12). On 2 layers with this placement, the autorouter can't give both 100% routed signals and a fully connected ground pour.
+  A 4-layer stackup (solid inner GND) was offered and declined; the owner fixes the last ground islands by hand. Don't re-propose it unless asked.
+- **Routing decisions (2026-11-12):**
+  - **VSYS:** a top pour at least 4.3 mm wide (10 A fuse; 15 A only briefly), kept away from the IMU's magnetometer.
+  - **5 V:** a strip to the Pi's 5 V pins, doubled on the bottom at the neck past H4.
+  - **Mounting holes:** H1–H4 tied to GND.
+  - **Pads:** power pours connect solid. Ground uses thermal reliefs with a single spoke allowed (`min_resolved_spokes = 1`).
+  - **Moved for ground or routing:**
+    - D1 to the foot of the left VSYS column;
+    - the servo-bus cluster to the bottom under the IMU;
+    - the UV divider R5/R6/C3 next to J7 (tapping J7's VSYS and GND pins);
+    - R25 to the top beside a separate small +5V zone;
+    - C2 next to U1 pin 3.
+  - **Ground ties:** U1's GND pins are tied under the body, and U3's pins 1/2 to pin 7 under the body.
 
 **Requirement changes from the owner's first review (2026-11-09):**
 - **Reverse-polarity P-FET removed** (Q1/R1). The pack has pre-crimped, keyed XT30 terminals. VBAT = battery after the fuse (always live, feeds only U1 and Q2). VSYS = after Q2 + shunt R7.
@@ -165,15 +220,15 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - PWR_FLAGs: VBAT and VSYS each need one, because ERC can't see through Q2. +5V_HAT needs none, because the Pi header's 5V pins are power outputs in the symbol (a flag there is an ERC error).
 
 **Open items:**
+- PCB: the owner's GUI pass (10 ground islands, 1 dangling via, silkscreen, F8), then fab outputs.
 - Check that `gpio-poweroff` works on the Pi 5. Fallback: drive GPIO27 from a shutdown hook.
 - Button harness: wire it to the Marionette J4 pinout with no resistor across the switch.
 - Bring-up: confirm `~INT` (GPIO22) goes back high on release after a short press. If not, fit D5 and read the button on GPIO25 (`gpio=25=ip,pu`).
-- 4th mounting hole at (115, 70.5)?
-- J1 2×20 socket part number: pick it to match V1's stack height over the Pi 5 + cooler (V1 doesn't record it).
+- J1 = PRT-16764: confirm the fit over the Pi 5 + Active Cooler (owner: ~6 mm of room with 16 mm standoffs, ~8 mm possible with taller ones).
 - Owner: upload `QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager for live stock. Buy the XT30PW-M from LCSC/Amazon (not at Digi-Key).
-- STEP models: 5 files to download (`libraries/3dmodels/README.md`). V1's Molex and BNO085 models are on the T7 drive, which wasn't mounted on 2026-11-09.
+- STEP models: only the BNO085 module is missing (`libraries/3dmodels/README.md`). F1 uses a placeholder box model.
 - BNO085 module: confirm the 2.54 mm pitch and the 21 mm hole spacing on the real board.
-- QBi_Core updates: `BUS_DIRECTION_GPIO` 4 → 17, try kernel RS-485 mode and lower `Return_Delay_Time`, add an **INA226** battery driver (not INA228). (The GPIO23 servo enable no longer exists.)
+- QBi_Core updates: lidar driver → `/dev/ttyAMA4` at 460800 + `dtoverlay=uart4-pi5`. `BUS_DIRECTION_GPIO` 4 → 17, try kernel RS-485 mode and lower `Return_Delay_Time`, add an **INA226** battery driver (not INA228). (The GPIO23 servo enable no longer exists.)
   Add the button handler: time GPIO22, short press = runstop toggle (broadcast torque-off, then blink GPIO23 at 1 Hz), hold 2 s = `systemctl poweroff` (fast-blink first).
   Resume = sync-read → goal = present → torque on → `ramp_from_measured()`. Only one process can own the servo port and a GPIO line, so put it in the controller or a daemon the controller listens to.
   Drop `gpio-shutdown` from config.txt and add `gpio=23=op,dh`.
@@ -200,4 +255,15 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   Digi-Key. Pin-compatible swaps existed for every one, but choosing in-stock parts from the start saves a pass.
 - **Verify inherited footprints against the real part.** V1's BNO085 footprint had a 2.50 mm pitch, and the BOM named a board (Adafruit 4754) that doesn't
   match the footprint at all. A script that compares symbol pins with footprint pads catches numbering errors, but not geometry; a STEP model or a datasheet does.
+- **"Digi-Key only" means every line.** Parts from elsewhere crept in (XT30, IMU module, an unchosen J1). List exceptions explicitly and get them approved.
+- **Derive a stacking socket from the stack height:** board gap = socket body + the Pi header's 2.5 mm plastic. Ask for the standoff length.
 - **Owner preferences come up as constraints mid-design** (hand soldering, height above the board, a horizontal fuse holder, no Qwiic). Ask early about assembly method and mechanical envelope.
+- **On a dense 2-layer board, plan the ground before placement, and raise the stackup question early.** Wide power pours on top plus a Pi header fan-out and
+  board-crossing signals on the bottom left ground pockets that no amount of stitching could reach. The pockets moved around rather than disappearing.
+  Each pocket is sealed by traces on both layers, so a via can't help; only re-placement or re-routing can.
+  Things that helped:
+  - a top area kept free of signals above each crowded bottom cluster;
+  - parts placed so their ground pad faces a ground region (D1 into the corner ground, R6 onto J7's GND pin);
+  - short ground ties under IC bodies.
+- **Time-box autorouter iterations and report early.** After about three rounds that only move the problem, stop and give the owner the trade-off
+  (4 layers, a manual touch-up, or more time) instead of iterating silently.

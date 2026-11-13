@@ -2,20 +2,20 @@
 
 Footprints in `../footprints` reference models here via
 `${KIPRJMOD}/../../libraries/3dmodels/<file>`. KiCad's own models cover every other part.
-None of these files are in the repo yet. Download them and save them under exactly these names.
 
 ## QBi_PHAT (V2)
 
-| File | Part | Used by | Where to get it |
+| File | Part | Used by | Status |
 |---|---|---|---|
-| `Littelfuse_0154_OMNI-BLOK.step` | Littelfuse 0154010.DR (154 OMNI-BLOK + NANO2 fuse) | `QBi_footprints:Fuseholder_Littelfuse_Nano2_154x` (F1) | Littelfuse product page, CAD models |
-| `AMASS_XT30PW-M.step` | Amass XT30PW-M | `QBi_footprints:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal` (J2) | Amass site, or SnapEDA / GrabCAD |
-| `Bourns_SRP7028A.step` | Bourns SRP7028A-3R3M | `QBi_footprints:L_Bourns_SRP7028A_7.3x6.6mm` (L1) | Bourns product page, 3D model |
-| `022057035.stp` | Molex 22-05-7035 | `ul_22057035:CONN_22057035_MOL` (J4–J8) | Molex product page (may need a free account), or V1's copy on the T7 drive |
-| `QBi_V0_A_IMU_BNO085.STEP` | the 10-pin BNO085 module | `QBi_footprints:BNO085_Module_10pin_P2.54mm` (U7) and V1's `IMU_BNO085_ref` | V1's own model, on the T7 drive (`QBi V1/QBi_Electrical_Engineering`) |
+| `AMASS_XT30PW-M.step` | Amass XT30PW-M | `QBi_footprints:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal` (J2) | in repo (LCSC model); aligned 2026-11-11: offset (-2.5, 10, -0.3), rotate (-90, 0, 0) |
+| `Bourns_SRP7028A.step` | Bourns SRP7028A-3R3M | `QBi_footprints:L_Bourns_SRP7028A_7.3x6.6mm` (L1) | in repo (Bourns); aligned: offset (0, -0.3, 0.806), rotate (0, 0, 90) |
+| `022057035.step` | Molex 22-05-7035 | `QBi_footprints:CONN_22057035_MOL` (J4–J8; also V1) | in repo (Molex); aligned: offset (0, 0, 0), rotate (-90, 0, 0) |
+| `Keystone_3549-2_simple.wrl` | Keystone 3549-2 holder + MINI fuse | `QBi_footprints:Fuseholder_Blade_Mini_Keystone_3549-2_Horizontal` (F1) | placeholder boxes made from the catalog dimensions. Replace with Keystone's STEP if you can download it (keyelco.com blocks scripts) |
+| `QBi_V0_A_IMU_BNO085.STEP` | the 10-pin BNO085 module | `QBi_footprints:BNO085_Module_10pin_P2.54mm` (U7) and V1's `IMU_BNO085_ref` | **missing**: owner will export it from the CAD (V1's model). It will need aligning |
 
-A downloaded model rarely lines up with the KiCad origin. Open the footprint editor, then *Footprint Properties → 3D Models*,
-and adjust offset/rotation until the pins sit in the pads.
+How the alignment was checked: a scratch board with the footprint, rendered with `kicad-cli pcb render --side top/front/right`,
+adjusting offset/rotation until the pins sit in the pads and the body sits on the board.
+In the footprint editor: *Footprint Properties → 3D Models*.
 
 ## QBi_RPi5_Hat (V1, archival)
 
@@ -23,4 +23,4 @@ and adjust offset/rotation until the pins sit in the pads.
 - `D0014A.stp`: TI D0014A SOIC-14 (SN74ACHT126DR, SN74HCS126DR)
 - `N0014A.stp`: TI N0014A PDIP-14 (SN74HC126N)
 - `QBi_V0_A_IMU_BNO085.STEP`: `IMU_BNO085_ref`
-- `022057035.stp`: Molex 22-05-7035
+- `022057035.step`: Molex 22-05-7035 (shared with V2)

@@ -389,13 +389,13 @@
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../../libraries/3dmodels/Bourns_SRP7028A.step"
 		(offset
-			(xyz 0 0 0)
+			(xyz 0 -0.3 0.806)
 		)
 		(scale
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz 0 0 0)
+			(xyz 0 0 90)
 		)
 	)
 )

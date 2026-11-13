@@ -408,13 +408,13 @@
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../../libraries/3dmodels/AMASS_XT30PW-M.step"
 		(offset
-			(xyz 0 0 0)
+			(xyz -2.5 10 -0.3)
 		)
 		(scale
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz 0 0 0)
+			(xyz -90 0 0)
 		)
 	)
 )
