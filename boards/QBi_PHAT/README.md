@@ -1,23 +1,23 @@
 # QBi_PHAT — Raspberry Pi 5 Power HAT (V2)
 
-V2 of [QBi_RPi5_Hat](../QBi_RPi5_Hat). V1's outline extended 12 mm over the Pi's SD-card end (78.5 × 56 mm; J1, the Ø18 mm cutout and the Pi 5 hole pattern unchanged; now 4× M2.5 holes), all 40 GPIO pins,
-5 servo connectors on a 5 V half-duplex bus, 5 V/5 A buck on board, illuminated runstop/power button, battery monitor, RPLidar C1 on UART4.
+V2 of [QBi_RPi5_Hat](../QBi_RPi5_Hat). V1's outline extended 12 mm over the Pi's SD-card end (78.5 × 56 mm; J1, the Ø18 mm cutout and the Pi 5 hole pattern unchanged; now 4× M2.5 holes).
+All 40 GPIO pins, 5 servo connectors (one vertical bank) on a 5 V half-duplex bus, 5 V/5 A buck on board, illuminated runstop/power button, battery monitor,
+RPLidar C1 on UART4, two eye displays on their own I²C buses. **The SD-card end (left in the PCB editor) is the robot's front.**
 
-**Status (2026-11-12):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 76 parts, D5 not fitted, F2 is the BOM-only fuse). Every part is sourced from
+**Status (2026-11-14):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 82 parts, D5 and R30–R33 not fitted, F2 is the BOM-only fuse). Every part is sourced from
 Digi-Key with a checked footprint, except J2 (XT30PW-M) and U7 (owner's BNO085 module), both approved exceptions (see *Parts, footprints and 3D models*).
-**PCB routed on 2 layers:** every signal is routed, the power pours and both ground pours are in, and there are 168 ground vias. DRC finds no clearance, courtyard or
-hole errors. **Left to do by hand: 10 ground islands** that aren't joined to the main ground (see *To fix in the GUI*), 1 dangling via, and the silkscreen
-(reference text isn't tidied yet).
-**Next step:** the owner fixes the ground islands and the silkscreen in KiCad, runs *Update PCB from Schematic* (F8) once, then DRC. After that come the fab outputs.
+**PCB done on 2 layers (re-laid out 2026-11-13/14):** every signal routed and **the ground fully connected** (DRC: 0 unconnected items, no clearance, short,
+courtyard or hole errors). The only DRC warnings left are 14 `silk_edge_clearance`: the front outlines of the edge connectors (J2, J3, J9, J10, J11) sit on the board edge, as expected.
+**Next step:** fab outputs (Gerbers, drill, BOM, positions) into `released/`. Running *Update PCB from Schematic* (F8) once is optional: the footprints carry their symbol paths.
 
 ## Files
 | File | Contents |
 |---|---|
 | `QBi_PHAT.kicad_sch` | Root: summary, GPIO map, `config.txt` lines, sheet symbols |
 | `power.kicad_sch` | Sheet "Power + 5V" (A2): battery input, 10 A fuse, LTC2955-2 button controller, runstop/power button connector + LED driver, main switch, INA226 monitor, UV backstop, TVS, AP64501 5 V/5 A buck |
-| `pi_servo.kicad_sch` | Sheet "Pi + Servo Bus" (A2): 40-pin GPIO socket, BNO085 module, NXU0101 TX/RX, bus protection, 5× Mini-SPOX on VSYS, bulk caps, test points, RPLidar C1 connector (UART4) |
+| `pi_servo.kicad_sch` | Sheet "Pi + Servo Bus" (A2): 40-pin GPIO socket, BNO085 module, NXU0101 TX/RX, bus protection, 5× vertical Mini-SPOX on VSYS, bulk caps, test points, RPLidar C1 connector (UART4), eye-display connectors J10/J11 (i2c0, i2c3) |
 | `QBi_PHAT_digikey_bom.csv` | Digi-Key BOM Manager upload (one board; every line is a Digi-Key part; J2 and U7 are left out) |
-| `QBi_PHAT.kicad_pcb` | 2 layers, 1.6 mm, 1 oz copper. Placed and routed: signals by Freerouting, power and ground pours by script. Ground islands still to fix by hand |
+| `QBi_PHAT.kicad_pcb` | 2 layers, 1.6 mm, 1 oz copper. Fully routed: signals by Freerouting, power and ground pours by script, the last ground pockets joined by a maze router with local rip-up (see *PCB layout*) |
 | `../../libraries/symbols/QBi_symbols.kicad_sym` | New custom symbols: NXU0101, LTC2955-2, AP64501, AO4407A |
 | `../../libraries/footprints/` | One flat footprint folder, nickname `QBi_footprints` (no `.pretty` sub-folders): XT30, SRP7028A, AP64501 SO-8EP, Keystone 3549-2 fuse holder, BNO085 module, Molex Mini-SPOX, V1 parts |
 
@@ -82,6 +82,29 @@ The lidar was on its USB adapter. It now plugs into **J9**, a JST XH 5-pin right
   UART4 (`/dev/ttyAMA4`, full-duplex, streams continuously). Software just opens the other port (the Slamtec SDK and the Python rplidar libraries take any serial device).
 - UART4 rather than UART2 (GPIO4/5): GPIO4 stays unconnected so V1-era scripts that toggle it can't upset anything.
 
+## Eye displays (added 2026-11-12)
+Two 0.96" 128×64 white OLED modules (Hosyond 5-pack, Amazon B09T6SJBV5: SSD1306, I²C, 4 pins, address 0x3C, solder jumper for 0x3D) for the robot's eyes.
+The owner may not fit them ("worst case I won't use them"); the connectors cost little.
+- **One I²C bus per eye:** J10 (left eye) on **i2c0 = GPIO0 SDA / GPIO1 SCL**, J11 (right eye) on **i2c3 = GPIO6 SDA / GPIO7 SCL**.
+  - Not on I2C1: a full frame is 1 KB, ~23 ms at 400 kHz, which would block the BNO085/INA226 reads for longer than a 50 Hz control tick.
+  - Two buses rather than one bus with 0x3C/0x3D: the modules stay identical and interchangeable (no jumper to move), each eye gets the full ~40 fps,
+    and both eyes can update at the same moment (blinks stay in sync).
+  - GPIO0/1 are the HAT ID-EEPROM pins; there's no EEPROM on this HAT. The firmware probes 0x50 there at boot, which the displays ignore.
+- **Power: 3V3** from the Pi (~10–30 mA per display, depending on how many pixels are lit). Not 5 V: on some module batches the SDA/SCL pull-ups go to VCC,
+  which would put 5 V on the Pi's pins.
+- **Connectors:** J10/J11 = **JST XH 4-pin right-angle, S4B-XH-A(LF)(SN)** (Digi-Key 455-2243-ND), stock footprint
+  `Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal`. Pinout **1 = GND, 2 = 3V3, 3 = SCL, 4 = SDA**: the module's own pin order (GND VCC SCL SDA),
+  so the cable is straight through (XHP-4 housing on the board end, 4-way 2.54 mm Dupont housing on the module end).
+  **Check the module's silkscreen before crimping:** some batches are VCC GND SCL SDA, in which case swap wires 1 and 2 at the Dupont end.
+- **R30–R33 (2.2k, not fitted):** extra pull-ups (SCL and SDA of each eye, to 3V3), on the bottom under J10/J11. The modules have their own; fit these only if a long
+  cable or 10k module pull-ups make the edges too slow at 400 kHz (fast mode wants ≤300 ns rise; with ~60 pF of cable and pins, 4.7k gives ~240 ns, 10k ~500 ns).
+- **Software (QBi_Core):** `luma.oled` + Pillow, `ssd1306(i2c(port=0, address=0x3C))` and `port=3` (check the bus numbers with `i2cdetect -l`). Run the eyes in their
+  own process fed by the controller (expressions such as blink, look, sleepy, runstop), because each frame blocks ~20 ms. Use `luma`'s diff-to-previous framebuffer
+  so blinks only send the changed area. OLEDs burn in: keep the eyes moving, dim them when idle, blank them at rest.
+- **Placement:** on the left (front) edge below J9, plugs facing forward. **J11 (right eye) is the upper one, J10 (left eye) the lower one**: with the front at the
+  SD-card end, the robot's right side is the board's top. R30–R33 sit under them on the bottom. (From 2026-11-12 to 11-13 they were on a tab at the bottom-left;
+  the tab went when the servo headers became a vertical bank and freed the left edge.)
+
 ## GPIO map
 | GPIO | Pin | Use |
 |---|---|---|
@@ -94,7 +117,9 @@ The lidar was on its USB adapter. It now plugs into **J9**, a JST XH 5-pin right
 | 27 | 13 | Power off (output, high = cut power) |
 | 24 | 18 | INA226 alert (input, active low) |
 | 12 / 13 | 32 / 33 | RPLidar C1 TX / RX (UART4, `/dev/ttyAMA4`, 460800 8N1), through R28/R29 (1k) |
-| 0, 1, 4, 5, 16 | 27, 28, 7, 29, 36 | Unconnected (no ID EEPROM; GPIO4 stays unconnected so V1 scripts that toggle it do nothing; GPIO16 = UART0 CTS) |
+| 0 / 1 | 27 / 28 | Left eye display, J10 (i2c0 SDA / SCL, `dtoverlay=i2c0-pi5`) |
+| 6 / 7 | 31 / 26 | Right eye display, J11 (i2c3 SDA / SCL, `dtoverlay=i2c3-pi5`) |
+| 4, 5, 16 | 7, 29, 36 | Unconnected (GPIO4 stays unconnected so V1 scripts that toggle it do nothing; GPIO16 = UART0 CTS) |
 
 ## `config.txt`
 ```
@@ -103,8 +128,12 @@ dtoverlay=uart4-pi5
 dtoverlay=gpio-poweroff,gpiopin=27
 gpio=23=op,dh
 usb_max_current_enable=1
+dtoverlay=i2c0-pi5,baudrate=400000
+dtoverlay=i2c3-pi5,baudrate=400000
 ```
 No `gpio-shutdown` overlay: QBi software reads GPIO22 and decides between runstop and shutdown. `gpio=23=op,dh` drives the button LED on early in boot.
+The two I²C overlays are for the eye displays (i2c0 on GPIO0/1 and i2c3 on GPIO6/7 are the defaults; confirm with `dtoverlay -h i2c0-pi5` and `dtoverlay -h i2c3-pi5`).
+They default to 100 kHz, which would cut the frame rate to a quarter, hence `baudrate=400000`.
 `dtoverlay=uart4-pi5` puts UART4 on GPIO12/13 for the lidar (`/dev/ttyAMA4`). `usb_max_current_enable=1` matters because a Pi 5 powered through the GPIO header
 limits USB to 600 mA in total (speaker + gamepad dongle). The lidar no longer uses USB.
 
@@ -141,13 +170,17 @@ Every part except two is chosen from Digi-Key with **In Stock + Normally Stockin
 - **Fields:** every symbol has `Manufacturer`, `MPN` and `DigiKey` fields; test points are excluded from the BOM.
 
 **Footprints:** all 72 checked by script (J9 uses stock `Connector_JST:JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal`, added 2026-11-11): each footprint exists, every symbol pin has a pad with the same number, and the XT30's "+" pad is J2 pin 2.
+The 6 added on 2026-11-12 are stock too: J10/J11 `Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal` (with KiCad's STEP model) and R30–R33 `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder`.
+J4–J8 changed on 2026-11-13 from the right-angle Mini-SPOX 22-05-7035 (`QBi_footprints:CONN_22057035_MOL`) to the vertical 22-03-5035, stock footprint
+`Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` (same pinout; the servos' 5264 housings fit both).
 - J1 now uses KiCad's stock `PinSocket_2x20_P2.54mm_Vertical` (pad-for-pad identical to V1's copy, and its 3D model resolves).
 - U7 uses the new `QBi_footprints:BNO085_Module_10pin_P2.54mm`: V1's footprint had the header at **2.50 mm pitch**; it is now 2.54 mm. Check the module's
   mounting holes (21 mm apart) against the real board.
 - J2 and L1 are copies of stock footprints with local 3D models. U4 has the hand-solder exposed-pad vias, and F1 (Keystone 3549-2) is drawn from Keystone's catalog.
 
 **3D models (2026-11-11):** XT30, SRP7028A and Molex STEP files are in `libraries/3dmodels/` and aligned (checked with renders). F1 has a placeholder box model.
-Still missing: `QBi_V0_A_IMU_BNO085.STEP` (the owner will export it from the CAD). See `libraries/3dmodels/README.md`.
+Still missing: `QBi_V0_A_IMU_BNO085.STEP` (the owner will export it from the CAD), and the vertical Mini-SPOX (J4–J8): its stock footprint points at
+`Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical.step`, which this KiCad install doesn't have (download it from Molex if the 3D view matters). See `libraries/3dmodels/README.md`.
 Downloaded models usually need an offset/rotation tweak in the footprint editor.
 
 ## Fuse (changed 2026-11-11)
@@ -157,39 +190,44 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
   All four holes are 2.0 mm so they take either leg width (the catalog shows 1.0 and 1.8 mm legs). **Check the footprint against a real 3549-2 before ordering boards.**
 - The fuse enters from the board edge and its head sticks out about 5 mm past the edge (easy to pull; check the robot's frame doesn't block it).
 
-## PCB layout (2026-11-12)
-**Board:** 78.5 × 56 mm (98–176.5 × 67–123 mm in the file), 2 layers, 1.6 mm, 1 oz copper.
+## PCB layout (re-done 2026-11-13/14)
+**Board:** 78.5 × 56 mm (98–176.5 × 67–123 mm in the file), 2 layers, 1.6 mm, 1 oz copper. The SD-card end (x = 98) is the robot's front.
 - **Outline:** compared with V1, the extra 12 mm is on the SD-card end. The USB/Ethernet end is left alone: the USB stacks are ~16 mm tall, the same as the HAT gap.
 - **Kept from V1:** J1's pads (pin 1 at 119.87, 71.77), the Ø18 mm cutout and the Pi 5 hole pattern (115/173 × 70.5/119.5). H4 is new.
 - **H1–H4 are tied to GND.** They are board-only footprints, not in the schematic.
 
 **Placement**
 - **Edges:**
-  - Left (SD-card end): J9 lidar, J4, J5.
-  - Right: J6–J8.
+  - Left (front): J9 lidar, J11 right eye, J10 left eye.
   - Bottom long edge: J3 runstop, J2 XT30, F1 fuse. The fuse head overhangs the edge by ~5 mm.
+- **Servo bank (rear, right end):** J4–J8 are vertical Mini-SPOX headers (22-03-5035) in one stacked column at x 165.3–176.2, rows at y = 75.9 + 7·k
+  (J4 at the top). They are turned 180° so pin 1 (GND) is on the outer side, pin 2 (VSYS) in the middle and pin 3 (DATA) on the inner side, and all pins line up:
+  - DATA: one straight 0.4 mm top track through the five pin-3 pads (x = 168.25);
+  - VSYS: a top pour along the pin-2 line, fed straight from the shunt R7 below the bank;
+  - GND: the outer pins, on both ground pours;
+  - on the bottom, between the rows: C25 and C26 (22 µF bulk, VSYS to GND right at the pins) and the undervoltage divider R5, R6, C3 (R5 taps a pin-2 pad).
+  - The 7 mm pitch leaves ~2 mm between header bodies for fingers and plug housings.
+- **D1 (TVS)** stands vertically just left of the bank: its VSYS pad is on the feed from R7, its GND pad above it.
 - **IMU:** U7 is centred on the board's long centre line (y = 95). Check where the BNO085 chip itself lands once the module's STEP file arrives.
 - **Top:**
   - The buck sits between J1 and the IMU: U4, input caps C8/C9 at VIN, C12 at BST, L1, output caps C15–C17, and C19 at the Pi's 5 V pins.
   - The feedback divider R15/R16 is at U4's FB pin.
-  - The power path runs along the bottom right (F1 → Q2 → R7), with C6/C7 and TP1/TP2.
-  - C25 and C26 sit on the servo VSYS columns.
-  - D1 (TVS) is at the foot of the left VSYS column, with its GND pad in the bottom-left ground.
+  - The power path runs along the bottom right (F1 → Q2 → R7), with TP1/TP2 and C6/C7 (standing, VSYS pad in the band, GND pad above it).
   - R25 (bus pull-up) is next to a small separate +5V pad area. TP3–TP8 are below J1.
 - **Bottom** (≤ 1.8 mm tall; the gap to the Pi's cooler is ~6 mm):
   - The servo-bus cluster (U8, U9, C22–C24, R22–R24, D4) is under the IMU.
   - The button logic (U1, C1, C2, R2) is under the VSYS band.
   - The INA226 (U3, with R8 and C5) is under the shunt R7, with Kelvin connections from R7's pads. Q3/R4 are next to it.
   - U2 + R3 are below J1.
-  - The undervoltage divider R5/R6/C3 is next to J7: R5 taps J7's VSYS pin and R6 returns to J7's GND pin.
   - The buck's input, enable and compensation parts are under U4: C10 under VIN, plus C11, C13, C14, R13, R14, R17.
-  - R28/R29, C27, C4 and R26 are near J9/H4. Q7, R27 and D5 are near J3.
+  - R28/R29, C27, C4 and R26 are near J9/H4. Q7, R27 and D5 are near J3. R30–R33 (eye pull-ups, not fitted) are under J10/J11.
 
 **Power copper** (top layer, pads connected solid)
 
 | Net | Copper |
 |---|---|
-| VSYS (servos) | At least 4.3 mm wide everywhere (~10 A at 1 oz): a right column past J6–J8, a band below the IMU, and a left column to J4/J5 and the buck input. It stays ≥ 10 mm from the BNO085 to spare its magnetometer |
+| VSYS, servos | Short: R7's VSYS pad → a feed pour → the bank's pin-2 line (2.7 mm between the DATA and GND pads, wider between rows). Servo current never crosses the board and stays far from the IMU's magnetometer |
+| VSYS, buck | A 2.8 mm band under the IMU and a 2.8 mm left column to the buck input caps C8/C9 (the buck draws at most ~5 A, at the lowest battery voltage) |
 | VBAT_IN / VBAT / VSW | XT30+ → F1, F1 → Q2 (plus TP1), Q2 → R7. Pours at least 3.5 mm wide |
 | +5V_HAT | Buck output → strip under J1 → the Pi's pins 2/4 (doubled on the bottom where it necks past H4) and J9. A separate small zone (+5V_MINI) feeds R25/R3/U2. 0.4 mm tracks run R15 → C17 → the servo cluster's feed via |
 | BUCK_SW | Small pour from U4 pin 8 to L1 |
@@ -197,56 +235,40 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
 The fuse limits the battery path to 10 A. The pours carry that continuously (about a 20 °C rise) and 15 A briefly. For 15 A continuous, use 2 oz copper.
 
 **Ground**
-- **Pours:** a bottom pour over the whole board, and a top fill wherever there's no power copper. Both use 0.2 mm clearance and 0.2 mm minimum width.
+- **Pours:** a ground pour on both layers over the whole board (on top, wherever there's no power copper), 0.2 mm clearance and 0.2 mm minimum width.
   Thermal reliefs (0.4 mm spokes, one spoke accepted) keep the pads hand-solderable.
-- **168 ground vias:**
-  - a ~3 mm stitching grid wherever both layers are ground;
-  - a via next to every top-side ground pad of a decoupling cap;
-  - extra vias where an island or a pad needed one.
-- **Reserved during routing:** three top areas were kept free of signal traces: the bottom-left corner, around the XT30's GND pin, and a corridor south of the cutout.
+- **~135 ground vias:** a ~3 mm stitching grid wherever both layers are ground, a via next to every top-side ground pad, and the repair links below.
+- **Fixed links placed before routing:** J1 pin 9 → the top-edge ground strip, and C27 (lidar cap) → J9 pin 4.
+- **Every ground pad is on the main ground** (DRC: 0 unconnected items). The last two pockets were joined after routing:
+  - U7-2 and C23-2 by a new 0.2 mm ground link with 3 vias, threaded through existing gaps;
+  - R14-2 by a ground link that needed BUCK_EN re-routed around it (local rip-up).
 - **Top-edge strip:** a thin ground strip along the top edge links J1's outer-row ground pins to H2 and H4.
 
 **Routing**
-- **Signals:** routed headless by Freerouting 2.5.0. The power and ground nets were left out and the pours turned into keepouts. The result was imported and
-  the hand-placed power copper re-added.
-- **Tracks and vias:** tracks are 0.25 mm, with some neck-downs to 0.12 mm in tight spots. Vias are 0.6/0.3 mm.
+- **Signals:** routed headless by Freerouting 2.5.0 (fan-out stage off). The power and ground nets were left out and the pours turned into keepouts.
+  The result was imported and the scripted power copper re-added. Ground was stitched, then the remaining pockets were joined by a 0.1 mm-grid maze router
+  (two layers, vias allowed) that either only adds copper, or rips up and re-routes just the signal track chains in the way. A rip-up is kept only if the
+  refilled board shows the pocket joined and no new one.
+- **Tracks and vias:** tracks are 0.25 mm (0.2 mm for repair links and re-routed segments), with some neck-downs to 0.12 mm in tight spots. Vias are 0.6/0.3 mm.
 - **U4's exposed pad:** a 1.0 mm centre hole, 4 × 0.3 mm vias and an exposed back pad. Heat the back pad with the iron and feed solder into the hole, or use hot air.
 - **Rules (`QBi_PHAT.kicad_pro`):**
   - default 0.15 mm clearance and 0.25 mm tracks;
   - net class *Power* (VBAT, VBAT_IN, VSW, VSYS) at 1.0 mm and *Power5V* (+5V_HAT, BUCK_SW) at 0.6 mm, assigned per net because patterns misbehave with `+5V_HAT`;
   - minimum track 0.12 mm, minimum thermal spokes 1.
-
-### To fix in the GUI
-With the autorouted signals, these ground pads sit in small islands that aren't joined to the main ground (DRC reports 10 unconnected items). Each one needs
-a short trace and/or a via to the main ground, usually after nudging a signal trace aside. The "nearest main ground" column is the closest ground via or pad
-that is connected.
-
-| Ground pad | Side | At (mm) | Nearest main ground |
-|---|---|---|---|
-| U7-2 (IMU GND) | through-hole | (139.4, 88.6) | via at (144.5, 92.8), 6.6 mm |
-| U8-2 | bottom | (135.7, 92.2) | via at (129.0, 97.8), 8.7 mm |
-| C22-2 | bottom | (133.6, 91.2) | via at (129.6, 85.4), 7.0 mm |
-| C23-2 | bottom | (139.4, 92.2) | via at (144.5, 92.8), 5.1 mm |
-| R22-2 | bottom | (137.2, 95.6) | via at (144.5, 92.8), 7.8 mm |
-| C1-2 | bottom | (134.5, 103.0) | via at (130.5, 101.3), 4.3 mm |
-| C2-2 | bottom | (137.6, 99.0) | via at (144.1, 101.9), 7.2 mm |
-| U1-1, U1-4 | bottom | (140.9, 103.0–105.0) | via at (144.1, 101.9), 3.9 mm |
-| U2-2 | bottom | (155.2, 77.3) | via at (161.4, 75.1), 6.6 mm |
-| TP4-1 (GND test point) | top | (150.0, 76.4) | via at (150.3, 71.8), 4.6 mm |
-
-Also:
-- Remove the 1 dangling via.
-- Tidy the silkscreen (~90 warnings: reference text over pads or other text). The connectors' silkscreen crossing the board edge is expected, since they sit flush with or over the edge.
-- Refill zones (B), then run DRC.
-- Run F8 once. The footprints were placed by script with their symbol paths, so it should only sync fields.
+- **Silkscreen:** references are 0.8 mm, placed clear of pads, vias, other text, footprint outlines, the edge and the cutout. Eight are hidden on the silkscreen
+  (kept on the Fab layer): H1–H4, plus C11, U8, U9 and R23, which have no free spot in the clusters under U4 and the IMU.
+- **Scripts:** the layout pipeline is kept in `tools/qbi_phat_layout/` (see its README).
 
 ## Layout notes
-- **Low height on top:** XT30PW-M and Mini-SPOX are right-angle, the fuse holder is 5.8 mm and the SRP7028A inductor is 2.8 mm.
+- **Height on top:** XT30PW-M is right-angle, the fuse holder is 5.8 mm and the SRP7028A inductor is 2.8 mm. The servo bank is vertical: 5.9 mm headers,
+  but ~20 mm with plugs and the cable bend, so check the clearance above the HAT at the rear.
 - **Bulk ceramics:** keep the 1206s away from the board edge, the mounting holes and the XT30, because flex cracking would short VSYS. Heat both pads evenly when hand soldering.
 - **Hand soldering:** all passives use 0805/1206 `_HandSolder` footprints.
 
 ## Open items
-- **Ground islands, silkscreen, F8:** see *To fix in the GUI*.
+- **PCB:** done (DRC clean apart from the expected edge-silkscreen warnings). Run F8 once if you like (it should only sync fields), then generate the fab outputs.
+- **Eye displays:** check each module's pin order (GND VCC SCL SDA expected) before crimping the J10/J11 cables. QBi_Core: eyes process on i2c0/i2c3
+  (`luma.oled`), add the two `i2c*-pi5` overlays to `config.txt`.
 - **Fab outputs** (Gerbers, drill files, BOM, position files) into `released/` once DRC is clean.
 - **J1 2×20 socket:** SparkFun PRT-16764 was chosen for 16 mm stacking. Check it on the real Pi 5 + cooler; use PRT-16763 if more clearance is needed.
 - **Fuse holder:** check the Keystone 3549-2 footprint against a real part (it's drawn from the catalog). Check the fuse head (~5 mm past the edge) clears the frame.
@@ -263,7 +285,7 @@ Also:
   Resume with sync-read → goal = present → torque on → `ramp_from_measured()`. It must own (or talk to the owner of) the servo serial port.
 
 ## Bill of materials
-<details><summary>77 BOM lines: 67 fitted parts on the board, D5 not fitted, F2 (fuse, BOM only), 8 test-point pads (generated 2026-11-11)</summary>
+<details><summary>83 BOM lines: 69 fitted parts on the board, D5 and R30–R33 not fitted, F2 (fuse, BOM only), 8 test-point pads (generated 2026-11-11, eye displays added 2026-11-12)</summary>
 
 | Qty | References | Value | Footprint | Manufacturer | MPN | Digi-Key |
 |---:|---|---|---|---|---|---|
@@ -280,8 +302,9 @@ Also:
 | 1 | J1 | RPi5_GPIO | `PinSocket_2x20_P2.54mm_Vertical` | SparkFun Electronics | PRT-16764 |  |
 | 1 | J2 | XT30PW-M (BATTERY) | `AMASS_XT30PW-M_1x02_P2.50mm_Horizontal` | AMASS | XT30PW-M | not at Digi-Key (LCSC / Amazon) |
 | 1 | J3 | RUNSTOP_BTN | `JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal` | JST Sales America | S4B-PH-K-S(LF)(SN) | 455-1721-ND |
-| 5 | J4, J5, J6, J7, J8 | SERVO1-5 | `CONN_22057035_MOL` | Molex | 0022057035 | WM18901-ND |
+| 5 | J4, J5, J6, J7, J8 | SERVO1-5 | `Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` | Molex | 0022035035 | WM18887-ND |
 | 1 | J9 | LIDAR | `JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal` | JST Sales America | S5B-XH-A(LF)(SN) | 455-2242-ND |
+| 2 | J10, J11 | EYE_L, EYE_R | `JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal` | JST Sales America | S4B-XH-A(LF)(SN) | 455-2243-ND |
 | 1 | L1 | 3.3u (SRP7028A-3R3M) | `L_Bourns_SRP7028A_7.3x6.6mm` | Bourns | SRP7028A-3R3M |  |
 | 1 | Q2 | AO4407A | `SOIC-8_3.9x4.9mm_P1.27mm` | Alpha & Omega Semiconductor | AO4407A | 785-1022-1-ND |
 | 2 | Q3, Q7 | 2N7002 | `SOT-23` | onsemi | 2N7002LT1G | 2N7002LT1GOSCT-ND |
@@ -296,6 +319,7 @@ Also:
 | 1 | R23 | 33 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0733RL | 311-33.0CRCT-ND |
 | 1 | R26 | 470 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Stackpole Electronics | RMCF0805FT470R | RMCF0805FT470RCT-ND |
 | 2 | R28, R29 | 1k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-071KL | 311-1.00KCRCT-ND |
+| 4 | R30, R31, R32, R33 | 2.2k (not fitted) | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-072K2L | 311-2.20KCRCT-ND |
 | 1 | U1 | LTC2955ITS8-2 | `TSOT-23-8` | Analog Devices | LTC2955ITS8-2#TRMPBF |  |
 | 1 | U2 | TPS3808G01-Q1 | `SOT-23-6` | Texas Instruments | TPS3808G01QDBVRQ1 | 296-24775-1-ND |
 | 1 | U3 | INA226 | `TSSOP-10_3x3mm_P0.5mm` | Texas Instruments | INA226AIDGSR | 296-29034-1-ND |

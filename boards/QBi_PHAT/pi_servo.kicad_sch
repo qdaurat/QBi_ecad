@@ -968,6 +968,222 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector_Generic:Conn_01x04"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x04"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x04_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector_Generic:Conn_01x05"
 			(pin_names
 				(offset 1.016)
@@ -3239,7 +3455,7 @@
 		)
 		(uuid "3a4c01b1-2891-4d90-ae63-ee137bdab7c5")
 	)
-	(text "5V pins are fed directly by the HAT's buck (no ideal diode: don't plug the Pi's USB-C in while the HAT is fitted).\n3V3 comes from the Pi. GPIO14/15/17 = servo UART TX/RX/direction (uart0-pi5,ctsrts). GPIO22 = button interrupt,\nGPIO23 = button LED (low = off), GPIO25 = direct button sense (D5, not fitted), GPIO27 = power off,\nGPIO24 = battery alert. GPIO12/13 = lidar UART4 TX/RX (uart4-pi5). GPIO0/1, 4/5 and 16 are unconnected."
+	(text "5V pins are fed directly by the HAT's buck (no ideal diode: don't plug the Pi's USB-C in while the HAT is fitted).\n3V3 comes from the Pi. GPIO14/15/17 = servo UART TX/RX/direction (uart0-pi5,ctsrts). GPIO22 = button interrupt,\nGPIO23 = button LED (low = off), GPIO25 = direct button sense (D5, not fitted), GPIO27 = power off,\nGPIO24 = battery alert. GPIO12/13 = lidar UART4 TX/RX (uart4-pi5).\nGPIO0/1 = left eye display (i2c0-pi5), GPIO6/7 = right eye display (i2c3-pi5). GPIO4/5 and 16 are unconnected."
 		(exclude_from_sim no)
 		(at 16 27 0)
 		(effects
@@ -3262,7 +3478,7 @@
 		)
 		(uuid "53bb62f8-432a-4515-a16d-2f68a831cf54")
 	)
-	(text "SERVO CONNECTORS (Molex Mini-SPOX 22-05-7035, same pinout as V1)"
+	(text "SERVO CONNECTORS (Molex Mini-SPOX 22-03-5035 vertical, same pinout as V1)"
 		(exclude_from_sim no)
 		(at 226 124.6 0)
 		(effects
@@ -3318,7 +3534,7 @@
 		)
 		(uuid "7b9b99f3-ae8d-42fe-a197-15c5abb7d63b")
 	)
-	(text "1 = GND, 2 = VSYS (battery after the main switch), 3 = DATA. ~3 A per contact."
+	(text "1 = GND, 2 = VSYS (battery after the main switch), 3 = DATA. ~3 A per contact.\nOn the PCB the five headers are one stacked bank at the rear (right) end, next to the shunt R7, with all pin 1s, 2s and 3s in line,\nso VSYS, GND and DATA are each one straight run and servo current stays away from the IMU."
 		(exclude_from_sim no)
 		(at 226 128.6 0)
 		(effects
@@ -3362,10 +3578,6 @@
 		(uuid "ff5d579b-2f78-4407-bee9-5b0f1a0a8731")
 	)
 	(no_connect
-		(at 104.14 53.34)
-		(uuid "018f73f4-5342-4907-800d-86ebd5220152")
-	)
-	(no_connect
 		(at 38.1 88.9)
 		(uuid "1412f690-65d2-440b-973a-e1a10a87f96d")
 	)
@@ -3388,10 +3600,6 @@
 	(no_connect
 		(at 38.1 73.66)
 		(uuid "79359fcd-5518-4caf-a349-8b0e0e23a3ee")
-	)
-	(no_connect
-		(at 104.14 55.88)
-		(uuid "86d328fa-2733-4b23-b27b-0c924537d596")
 	)
 	(no_connect
 		(at 241.3 64.77)
@@ -3434,10 +3642,6 @@
 		(uuid "d6d3eeb2-f19f-4fa4-a944-603fca362ae2")
 	)
 	(no_connect
-		(at 104.14 78.74)
-		(uuid "dedc76f9-245a-4e81-892b-e7e1e3d10165")
-	)
-	(no_connect
 		(at 38.1 66.04)
 		(uuid "ed2bb628-4804-4692-a674-d6396869a633")
 	)
@@ -3448,10 +3652,6 @@
 	(no_connect
 		(at 38.1 68.58)
 		(uuid "f504d219-7a97-4fac-b080-e378d7098928")
-	)
-	(no_connect
-		(at 104.14 73.66)
-		(uuid "f9946c0b-9f02-4791-ba56-e13935a15c90")
 	)
 	(wire
 		(pts
@@ -7357,7 +7557,7 @@
 				)
 			)
 		)
-		(property "Footprint" "QBi_footprints:CONN_22057035_MOL"
+		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 307.34 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -7368,7 +7568,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22057035?display=pdf"
+		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22035035?display=pdf"
 			(at 307.34 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -7379,7 +7579,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Servo bus connector: Molex Mini-SPOX 5267 vertical header, 3 pins (1 GND, 2 VSYS, 3 DATA)"
 			(at 307.34 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -7390,7 +7590,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18901-ND"
+		(property "DigiKey" "WM18887-ND"
 			(at 307.34 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -7412,7 +7612,7 @@
 				)
 			)
 		)
-		(property "MPN" "0022057035"
+		(property "MPN" "0022035035"
 			(at 307.34 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -8971,7 +9171,7 @@
 				)
 			)
 		)
-		(property "Footprint" "QBi_footprints:CONN_22057035_MOL"
+		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 241.3 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -8982,7 +9182,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22057035?display=pdf"
+		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22035035?display=pdf"
 			(at 241.3 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -8993,7 +9193,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Servo bus connector: Molex Mini-SPOX 5267 vertical header, 3 pins (1 GND, 2 VSYS, 3 DATA)"
 			(at 241.3 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9004,7 +9204,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18901-ND"
+		(property "DigiKey" "WM18887-ND"
 			(at 241.3 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9026,7 +9226,7 @@
 				)
 			)
 		)
-		(property "MPN" "0022057035"
+		(property "MPN" "0022035035"
 			(at 241.3 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9353,7 +9553,7 @@
 				)
 			)
 		)
-		(property "Footprint" "QBi_footprints:CONN_22057035_MOL"
+		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 340.36 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9364,7 +9564,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22057035?display=pdf"
+		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22035035?display=pdf"
 			(at 340.36 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9375,7 +9575,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Servo bus connector: Molex Mini-SPOX 5267 vertical header, 3 pins (1 GND, 2 VSYS, 3 DATA)"
 			(at 340.36 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9386,7 +9586,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18901-ND"
+		(property "DigiKey" "WM18887-ND"
 			(at 340.36 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9408,7 +9608,7 @@
 				)
 			)
 		)
-		(property "MPN" "0022057035"
+		(property "MPN" "0022035035"
 			(at 340.36 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9468,7 +9668,7 @@
 				)
 			)
 		)
-		(property "Footprint" "QBi_footprints:CONN_22057035_MOL"
+		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 373.38 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9479,7 +9679,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22057035?display=pdf"
+		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22035035?display=pdf"
 			(at 373.38 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9490,7 +9690,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Servo bus connector: Molex Mini-SPOX 5267 vertical header, 3 pins (1 GND, 2 VSYS, 3 DATA)"
 			(at 373.38 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9501,7 +9701,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18901-ND"
+		(property "DigiKey" "WM18887-ND"
 			(at 373.38 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9523,7 +9723,7 @@
 				)
 			)
 		)
-		(property "MPN" "0022057035"
+		(property "MPN" "0022035035"
 			(at 373.38 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9583,7 +9783,7 @@
 				)
 			)
 		)
-		(property "Footprint" "QBi_footprints:CONN_22057035_MOL"
+		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 274.32 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9594,7 +9794,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22057035?display=pdf"
+		(property "Datasheet" "https://www.molex.com/en-us/products/part-detail-pdf/22035035?display=pdf"
 			(at 274.32 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9605,7 +9805,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Servo bus connector: Molex Mini-SPOX 5267 vertical header, 3 pins (1 GND, 2 VSYS, 3 DATA)"
 			(at 274.32 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9616,7 +9816,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18901-ND"
+		(property "DigiKey" "WM18887-ND"
 			(at 274.32 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9638,7 +9838,7 @@
 				)
 			)
 		)
-		(property "MPN" "0022057035"
+		(property "MPN" "0022035035"
 			(at 274.32 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -10392,5 +10592,1672 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 104.14 53.34) (xy 106.68 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d0bb3966-5e38-4f76-8be9-68e2265de536")
+	)
+	(label "EYE_L_SDA"
+		(at 106.68 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2be02521-8575-445b-9957-9aa30810ccdb")
+	)
+	(wire
+		(pts
+			(xy 104.14 55.88) (xy 106.68 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2817bb71-e628-462e-8981-8fd84548b2d1")
+	)
+	(label "EYE_L_SCL"
+		(at 106.68 55.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b6807349-0a15-4a70-9b9e-8dd5b01838b1")
+	)
+	(wire
+		(pts
+			(xy 104.14 73.66) (xy 106.68 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14758c89-1a93-4a0c-a467-a9a65a659b52")
+	)
+	(label "EYE_R_SDA"
+		(at 106.68 73.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "92e523b7-526e-4221-bd7b-62bf3574200c")
+	)
+	(wire
+		(pts
+			(xy 104.14 78.74) (xy 106.68 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a33e856c-d78c-40a5-8bc5-336e06c73e75")
+	)
+	(label "EYE_R_SCL"
+		(at 106.68 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8fa67165-6d49-41c3-9ed7-342864905c5e")
+	)
+	(rectangle
+		(start 225 302)
+		(end 405 362)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "4659f1f2-95c6-4414-8cd9-08cddf4281fc")
+	)
+	(text "EYE DISPLAYS (2x 0.96in SSD1306 OLED, 128x64, I2C 0x3C; one I2C bus per eye)"
+		(exclude_from_sim no)
+		(at 226 304 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "a2a28a55-ba7e-45bd-b7dd-4a55e9d9ea84")
+	)
+	(text "J10 = left eye on i2c0 (GPIO0 = SDA, GPIO1 = SCL; dtoverlay=i2c0-pi5). J11 = right eye on i2c3 (GPIO6 = SDA, GPIO7 = SCL; dtoverlay=i2c3-pi5).\nSeparate buses: a full frame is 1 KB (~23 ms at 400 kHz) and must not hold up the IMU/INA226 on I2C1, and both modules keep address 0x3C.\nPowered from 3V3, so the modules' own SDA/SCL pull-ups can't pull the Pi's pins to 5 V (~10-30 mA per display).\nJ10/J11 = JST XH 4-pin right-angle (S4B-XH-A): 1 = GND, 2 = 3V3, 3 = SCL, 4 = SDA, the module's pin order, so the cable is straight through.\nR30-R33 are not fitted (the modules have pull-ups): fit them if a long cable or 10k module pull-ups make the edges too slow at 400 kHz."
+		(exclude_from_sim no)
+		(at 226 308.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "fa5b42e1-76f9-412b-ac12-92b06602d5ca")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 289.56 335.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "74e5e8fa-d98e-4a4b-a126-ed172b2c5a90")
+		(property "Reference" "J10"
+			(at 289.56 330.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EYE_L"
+			(at 289.56 342.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal"
+			(at 289.56 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+			(at 289.56 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Eye display (left), 0.96in SSD1306 OLED: JST XH 4-pin right-angle header (1 GND, 2 3V3, 3 SCL, 4 SDA)"
+			(at 289.56 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "455-2243-ND"
+			(at 289.56 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S4B-XH-A(LF)(SN)"
+			(at 289.56 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST Sales America"
+			(at 289.56 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "877a6808-c692-47ef-b1fa-146fc156bf70")
+		)
+		(pin "2"
+			(uuid "f1c506eb-803a-451f-bd92-46a55de37a7d")
+		)
+		(pin "3"
+			(uuid "c517ed56-6198-4144-807e-f82a42e979a9")
+		)
+		(pin "4"
+			(uuid "204586c8-51e2-43b6-9912-dd3290c4759d")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "J10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 284.48 332.74) (xy 279.4 332.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "918bd46e-418b-47f1-abbb-aea753e6abb6")
+	)
+	(wire
+		(pts
+			(xy 284.48 335.28) (xy 279.4 335.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7eb7ae91-e16b-450d-9d85-fbe47c553d32")
+	)
+	(wire
+		(pts
+			(xy 284.48 337.82) (xy 269.24 337.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "17e882db-6f3e-442d-97cb-b5be70e25071")
+	)
+	(wire
+		(pts
+			(xy 284.48 340.36) (xy 269.24 340.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b8b43e7-3a01-45a6-8192-cd87011b4f30")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 279.4 332.74 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e5037db1-c7ed-4393-9308-04a3a07a4a38")
+		(property "Reference" "#PWR091"
+			(at 279.4 332.74 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 275 332.74 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 279.4 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 279.4 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 279.4 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a0360070-9d6f-4c43-bb81-47f7217e757b")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR091")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 279.4 335.28 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5de9807b-6acc-431f-9c11-31fa8e5bcec2")
+		(property "Reference" "#PWR092"
+			(at 279.4 335.28 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 275 335.28 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 279.4 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 279.4 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 279.4 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f9f77e8f-edda-433b-9ee9-739939960942")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR092")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "EYE_L_SCL"
+		(at 269.24 337.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3f6dcfda-9cbe-4cd7-a986-b117045b2c42")
+	)
+	(label "EYE_L_SDA"
+		(at 269.24 340.36 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e2338c0e-ff3c-40d3-b402-d5e638bf17a5")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 236.22 340.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "a7722be8-ec53-4a47-8f5f-e1526547f255")
+		(property "Reference" "R30"
+			(at 238.506 339.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2k"
+			(at 238.506 341.63 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 236.22 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor (optional SCL pull-up for the left eye, not fitted)"
+			(at 236.22 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "311-2.20KCRCT-ND"
+			(at 236.22 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-072K2L"
+			(at 236.22 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 236.22 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2a36bbb7-9b96-486e-b2f4-3507dbc5407c")
+		)
+		(pin "2"
+			(uuid "31b13ccc-39a3-46e6-b616-04b05efa8693")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "R30")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 236.22 336.55) (xy 236.22 334.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e8d461c6-6380-4739-91a4-48ad96b1f0ce")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 236.22 334.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "194d1dba-8f0c-4557-a407-2fed63b933d8")
+		(property "Reference" "#PWR093"
+			(at 236.22 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 236.22 329.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 236.22 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 236.22 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c35a6c47-eee4-4d94-84d8-cbdf1da269d9")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR093")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 236.22 344.17) (xy 236.22 346.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6715a4b2-7e00-4cb8-ac69-b460f9d341a6")
+	)
+	(label "EYE_L_SCL"
+		(at 236.22 346.71 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "cd789249-3322-4b4a-8151-85090b7bf93b")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 246.38 340.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "3911a191-c9f5-4dec-a05d-a274c763a041")
+		(property "Reference" "R31"
+			(at 248.666 339.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2k"
+			(at 248.666 341.63 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 246.38 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 246.38 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor (optional SDA pull-up for the left eye, not fitted)"
+			(at 246.38 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "311-2.20KCRCT-ND"
+			(at 246.38 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-072K2L"
+			(at 246.38 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 246.38 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f4e31103-ed50-4245-bf6d-96b1cfd6aaf7")
+		)
+		(pin "2"
+			(uuid "4d639222-a4a4-4f6c-a29c-28ee264a0135")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "R31")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 246.38 336.55) (xy 246.38 334.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8487b10f-e90e-4e7a-a047-272efc91b1f1")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 246.38 334.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f0408259-6f40-4e11-bd45-7b6986fd2f1f")
+		(property "Reference" "#PWR094"
+			(at 246.38 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 246.38 329.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 246.38 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 246.38 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 246.38 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "08cf8fcf-d88d-4467-8702-985db2a1c232")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR094")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 246.38 344.17) (xy 246.38 346.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "115f505d-f708-4138-ab74-f83abebebce8")
+	)
+	(label "EYE_L_SDA"
+		(at 246.38 346.71 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b3f14478-48b3-4d9f-9442-c5122ef0dd26")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 381 335.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "12715416-c1ba-4b12-b7c7-45003dc981e4")
+		(property "Reference" "J11"
+			(at 381 330.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "EYE_R"
+			(at 381 342.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal"
+			(at 381 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+			(at 381 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Eye display (right), 0.96in SSD1306 OLED: JST XH 4-pin right-angle header (1 GND, 2 3V3, 3 SCL, 4 SDA)"
+			(at 381 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "455-2243-ND"
+			(at 381 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S4B-XH-A(LF)(SN)"
+			(at 381 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST Sales America"
+			(at 381 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "985af865-a8ab-4f19-8914-e98959177a2c")
+		)
+		(pin "2"
+			(uuid "6ce5c3b1-58e2-4512-931f-fcedce2e7025")
+		)
+		(pin "3"
+			(uuid "c8653857-f1fc-4db4-b5f5-9d6ced4d8fb3")
+		)
+		(pin "4"
+			(uuid "2b8a7efd-f9ab-498b-892d-715bd076cb02")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "J11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 375.92 332.74) (xy 370.84 332.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fbab8c9f-a2e7-484f-89a1-6bb4f3c7cd35")
+	)
+	(wire
+		(pts
+			(xy 375.92 335.28) (xy 370.84 335.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cd4b05f8-244b-4db9-a53c-3b7707060f9f")
+	)
+	(wire
+		(pts
+			(xy 375.92 337.82) (xy 360.68 337.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa2005a3-5358-4f36-99a0-6c055b82d8f6")
+	)
+	(wire
+		(pts
+			(xy 375.92 340.36) (xy 360.68 340.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02348b02-2397-4af5-b9fe-10dd82d8db39")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 370.84 332.74 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4a7d8324-cda2-4b22-8fdd-f08ab40a3d95")
+		(property "Reference" "#PWR095"
+			(at 370.84 332.74 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 366.44 332.74 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 370.84 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 370.84 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 370.84 332.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "970fe62b-9e18-40fb-9f6c-f95f79d203ab")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR095")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 370.84 335.28 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4b221350-9214-450a-8aeb-e87d8541db62")
+		(property "Reference" "#PWR096"
+			(at 370.84 335.28 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 366.44 335.28 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 370.84 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 370.84 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 370.84 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9dc2df7e-61e2-4826-b41b-688c70d27bb0")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR096")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "EYE_R_SCL"
+		(at 360.68 337.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "05d08c34-ad6d-4a30-bff6-c0c06a1ffc6e")
+	)
+	(label "EYE_R_SDA"
+		(at 360.68 340.36 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "955e95ba-8d7f-453b-90c2-ec545bafa761")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 327.66 340.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "0645eb4e-9556-48fe-a2d3-c25c50eff22c")
+		(property "Reference" "R32"
+			(at 329.946 339.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2k"
+			(at 329.946 341.63 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 327.66 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 327.66 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor (optional SCL pull-up for the right eye, not fitted)"
+			(at 327.66 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "311-2.20KCRCT-ND"
+			(at 327.66 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-072K2L"
+			(at 327.66 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 327.66 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c3960721-b81c-4e4f-aa0a-05a9584aa72a")
+		)
+		(pin "2"
+			(uuid "0edc390e-1f78-4393-aaec-3d5d426bf1f7")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "R32")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 327.66 336.55) (xy 327.66 334.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3fedfd25-4a28-4c40-82d8-d8c251c81350")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 327.66 334.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4de51fdd-ebf1-4ff6-9b10-837c466b7316")
+		(property "Reference" "#PWR097"
+			(at 327.66 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 327.66 329.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 327.66 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 327.66 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 327.66 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b4155b3d-c04a-4bf5-b9c4-b28b5e4ef3f1")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR097")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 327.66 344.17) (xy 327.66 346.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "edeb24a7-4f39-4fce-bb46-9e7e49d5624d")
+	)
+	(label "EYE_R_SCL"
+		(at 327.66 346.71 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0e26eb4f-eabf-4731-9fb8-5d5c0af2c936")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 337.82 340.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "ab1c8951-b355-43c3-b832-731de6419ea4")
+		(property "Reference" "R33"
+			(at 340.106 339.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2k"
+			(at 340.106 341.63 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 337.82 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 337.82 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor (optional SDA pull-up for the right eye, not fitted)"
+			(at 337.82 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "311-2.20KCRCT-ND"
+			(at 337.82 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-072K2L"
+			(at 337.82 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 337.82 340.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "574def37-0b27-45ab-b85a-7f6a15dc66f6")
+		)
+		(pin "2"
+			(uuid "af8fc709-f72d-4f6d-804e-d841f01f78a7")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "R33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 337.82 336.55) (xy 337.82 334.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55877eeb-7fb8-468d-8596-36e04df192da")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 337.82 334.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bfe55629-888d-4281-a884-a15c40387da1")
+		(property "Reference" "#PWR098"
+			(at 337.82 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 337.82 329.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 337.82 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 337.82 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 337.82 334.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "faf537e4-43a7-4615-97de-be4d279fa24e")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/783bffd1-b6fa-43b2-906a-38757248e221"
+					(reference "#PWR098")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 337.82 344.17) (xy 337.82 346.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ffb791a-bae8-4b18-a058-483408703bc3")
+	)
+	(label "EYE_R_SDA"
+		(at 337.82 346.71 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "54a53533-e118-4972-87ce-0b0783ae63b0")
 	)
 )
