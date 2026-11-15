@@ -243,15 +243,15 @@
 		(uuid "b7d6c867-38fb-4609-9b94-418c7e4e85ff")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../../libraries/3dmodels/022057035.stp"
+	(model "${KIPRJMOD}/../../libraries/3dmodels/022057035.step"
 		(offset
-			(xyz 0 -9.8 1.8)
+			(xyz 0 0 0)
 		)
 		(scale
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz 90 0 0)
+			(xyz -90 0 0)
 		)
 	)
 )

@@ -146,7 +146,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.1524,
+        "min_clearance": 0.15,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.5,
         "min_groove_width": 0.0,
@@ -154,12 +154,12 @@
         "min_hole_to_hole": 0.25,
         "min_microvia_diameter": 0.0,
         "min_microvia_drill": 0.0,
-        "min_resolved_spokes": 2,
+        "min_resolved_spokes": 1,
         "min_silk_clearance": 0.0,
         "min_text_height": 0.8,
         "min_text_thickness": 0.08,
-        "min_through_hole_diameter": 0.254,
-        "min_track_width": 0.1524,
+        "min_through_hole_diameter": 0.3,
+        "min_track_width": 0.12,
         "min_via_annular_width": 0.127,
         "min_via_diameter": 0.508,
         "solder_mask_to_copper_clearance": 0.0,
@@ -214,11 +214,12 @@
       ],
       "track_widths": [
         0.0,
-        0.254,
-        0.508,
-        0.762,
-        1.016,
-        2.032
+        0.25,
+        0.4,
+        0.6,
+        1.0,
+        1.5,
+        2.0
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -252,12 +253,16 @@
           "drill": 0.0
         },
         {
-          "diameter": 0.6858,
-          "drill": 0.3302
+          "diameter": 0.6,
+          "drill": 0.3
         },
         {
-          "diameter": 0.889,
-          "drill": 0.381
+          "diameter": 0.8,
+          "drill": 0.4
+        },
+        {
+          "diameter": 0.9,
+          "drill": 0.5
         }
       ],
       "zones_allow_external_fillets": false
@@ -498,6 +503,7 @@
       "pin_to_pin": "warning",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
@@ -524,7 +530,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.1524,
+        "clearance": 0.15,
         "diff_pair_gap": 0.1524,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.1524,
@@ -535,10 +541,48 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.1524,
+        "track_width": 0.25,
         "tuning_profile": "",
-        "via_diameter": 0.508,
-        "via_drill": 0.254,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.1524,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.1524,
+        "line_style": 0,
+        "microvia_diameter": 0.6858,
+        "microvia_drill": 0.254,
+        "name": "Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.0,
+        "tuning_profile": "",
+        "via_diameter": 0.9,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.1524,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.1524,
+        "line_style": 0,
+        "microvia_diameter": 0.6858,
+        "microvia_drill": 0.254,
+        "name": "Power5V",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
         "wire_width": 6
       }
     ],
@@ -546,7 +590,26 @@
       "version": 5
     },
     "net_colors": {},
-    "netclass_assignments": {},
+    "netclass_assignments": {
+      "/Power + 5V/VBAT": [
+        "Power"
+      ],
+      "/Power + 5V/VBAT_IN": [
+        "Power"
+      ],
+      "/Power + 5V/VSW": [
+        "Power"
+      ],
+      "VSYS": [
+        "Power"
+      ],
+      "+5V_HAT": [
+        "Power5V"
+      ],
+      "/Power + 5V/BUCK_SW": [
+        "Power5V"
+      ]
+    },
     "netclass_patterns": []
   },
   "pcbnew": {
@@ -681,8 +744,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "QBi_RPi5_Hat.kicad_sch",
-        "name": "Root",
+        "filename": "QBi_PHAT.kicad_sch",
+        "name": "QBi_PHAT",
         "uuid": "1f0c67af-7a6d-46b1-96fe-4475516782ed"
       }
     ],
@@ -691,24 +754,16 @@
   },
   "sheets": [
     [
-      "2e9c6804-3141-4926-ba52-3d10d827be97",
-      "Root"
+      "1f0c67af-7a6d-46b1-96fe-4475516782ed",
+      "QBi_PHAT"
     ],
     [
       "8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b",
-      "Power"
-    ],
-    [
-      "51747454-4eed-46f3-89cf-2fc5bf6d83bd",
-      "Regulator 5V"
+      "Power + 5V"
     ],
     [
       "783bffd1-b6fa-43b2-906a-38757248e221",
-      "Pi Interface"
-    ],
-    [
-      "2deefdec-b2ba-49de-b91c-dee49b4cdc20",
-      "Servo Bus"
+      "Pi + Servo Bus"
     ]
   ],
   "text_variables": {},
