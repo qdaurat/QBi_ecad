@@ -5,31 +5,40 @@ The software lives in `~/repos/QBi_Core`; read its CLAUDE.md, especially "Known 
 hardware problems were diagnosed. This file keeps the design context and lessons per board, so a new session can
 pick up where the last one stopped. **Record requirement changes here.** V2's scope changed several times.
 
-## ▶ Resume here (last session: 2026-11-14, design audit on the Windows PC)
-**Design audit (2026-11-14, second session that day; README "Design audit" has the table):**
+## ▶ Resume here (last session: 2026-11-15, compact re-placement on the Windows PC)
+**Compact re-placement (2026-11-15; owner: "rework the layout, don't do the routing, I can do it", "outline as small as possible"):**
+- The owner removed the Ø18 mm fan cutout after thermal tests (the Pi 5 doesn't need it). **The board is now 65 × 56 mm** (111.5–176.5 × 67–123): the HAT size,
+  and the smallest board that keeps the four Pi holes with 3.5 mm margins. **Placed, NOT routed. The owner routes it.** Only the two GND zones are in, unfilled.
+- **Moves:** J3 runstop to the bottom edge next to the fuse (J2 | F1 | J3 | D1). The front column (J9 lidar, J11, J10) moved down between H4 and the XT30. The IMU moved right
+  (still centred on y = 95, header toward J1). The buck is a vertical column right of J9 with its output at the top beside the Pi's 5 V pins. Q2/R7/TP1 sit in a line above J3.
+  J1, H1–H4 and the servo bank did not move. README "PCB layout" has the table and a **routing plan**.
+- **J10/J11 → JST PH 4-pin right-angle S4B-PH-K-S (455-1721-ND), the same part as J3** (owner's suggestion), pinout unchanged. Now 30 Digi-Key BOM lines.
+- Placement DRC: no clearance/courtyard/hole errors; 193 unconnected; 22 `silk_edge_clearance` (edge-connector outlines). ERC 0/0. Parity: the usual 96 F8-syncable items.
+- **Branch `phat-compact-layout`:** commit `115a723` = the audit + the owner's cutout removal (was uncommitted); the re-placement is committed on top. Not pushed, no PR yet.
+- Scripts: `tools/qbi_phat_layout/place3.py`, `silk3.py`, `render_place.py`, `eyes_ph_sch.py`.
+
+**Design audit (2026-11-14, second session that day; README "Design audit" has the table; its routing is gone with the re-placement, its rules stay):**
 - Every circuit was checked against its datasheet and the PCB against the netlist. The wiring was correct.
 - **Buck ground:** four signals crossed the bottom copper under U4 and left its exposed pad on a <1 mm ground neck. Nine nets were re-routed
   (`tools/qbi_phat_layout/audit_route.py`); the bottom under U4/C8–C10 is ground only now.
 - **Removed:** R13/R14 (EN tied to VIN), D5 + BTN_SENSE (GPIO25 free), TP6–TP8. **Changed:** R28/R29 1k → 470 Ω, U7 header pads 2.0 → 1.7 mm (footprint library too).
 - Now 76 parts, 40 nets, 31 Digi-Key BOM lines. ERC 0/0. DRC: 0 unconnected, no errors, the same 14 edge-silkscreen warnings.
-- **The changes are uncommitted in the working tree (branch `main` was checked out).** Commit them on a branch and open a PR, as before.
+- Committed on 2026-11-15 as `115a723` (branch `phat-compact-layout`).
 - **Waiting on the owner:** the Q2 gate network (3 parts, offered, not applied) and the two schematic notes (answers are in the README's audit section / last chat).
 
 **State:**
 - **Schematic:** QBi_PHAT (V2) is finished (2 sheets, ERC clean). RPLidar C1 is on J9 (UART4) and the eye displays on J10/J11 (i2c0/i2c3).
   Servo headers J4–J8 are vertical Molex Mini-SPOX 22-03-5035 since 2026-11-13.
 - **Parts:** every part is sourced from Digi-Key with `Manufacturer`/`MPN`/`DigiKey` fields. Approved exceptions: J2 XT30PW-M and U7, the owner's BNO085 module.
-- **PCB: done, re-laid out 2026-11-13/14** (78.5 × 56, no tab).
-  - Servo headers in one vertical bank at the rear (right) end.
-  - Eye connectors on the front (left) edge.
-  - Every signal routed and **the ground fully connected**.
-  - DRC: 0 unconnected, no errors. The only warnings are 14 `silk_edge_clearance` from the edge connectors' front outlines, which is expected.
-  - **The owner's GUI pass is no longer needed.** README "PCB layout" has the details.
+- **PCB: re-placed 2026-11-15 on 65 × 56, not routed** (see above). The routed 78.5 × 56 layout of 2026-11-13/14 is in git history (`115a723`).
+  - Servo headers in one vertical bank at the rear (right) end; lidar and eye connectors on the front (left) edge; XT30, fuse, runstop on the bottom edge.
 - **Layout scripts:** `tools/qbi_phat_layout/` (README there): placement, power copper, Freerouting pipeline, GND maze router with verified local rip-up,
   dangling-copper cleanup, silkscreen placement.
 - **Branch:** work happens on `add-qbi-boards` and goes into `main` by GitHub pull request (PR #1 on 2026-11-08; the eye displays and the re-layout on 2026-11-14).
 
 **Owner's to-do list (manual; tick off as they come back):**
+- [ ] **Route the 65 × 56 board** (README "PCB layout" → *Routing plan*: J1 signals east on top under J1, +5V up the H4 channel, eye/lidar lanes west on the bottom,
+  no signals on the bottom under U4/C8–C10). Fill the GND zones (B). Then Claude can review it (net-coloured picture, buck ground, DRC).
 - [ ] **Check the room above the HAT at the rear:** the vertical servo plugs need ~20 mm with the cable bend (the owner's "minimise height" rule; accepted for the bank).
 - [ ] Optional: run F8 once (footprints carry the symbol paths, so it should only sync fields).
 - [ ] Upload `boards/QBi_PHAT/QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager and report any line that isn't in stock (stock was read from search snapshots).
@@ -41,16 +50,19 @@ pick up where the last one stopped. **Record requirement changes here.** V2's sc
 - [ ] Wire/crimp the **runstop button harness** to the Marionette J4 pinout (1 GND, 2 LED−, 3 LED+, 4 switch) with **no resistor across the switch**.
 - [ ] **Eye cables:** check each OLED module's pin order on its silkscreen (expected GND VCC SCL SDA = J10/J11 pins 1–4, straight through), then crimp XHP-4 ↔ 4-way Dupont.
   If a module says VCC GND SCL SDA, swap wires 1 and 2 at the Dupont end. **J11 (upper) = right eye, J10 (lower) = left eye.**
+  Since 2026-11-15 the board end is **JST PH** (PHR-4 housing, SPH-002T crimps), the same as the runstop harness, no longer XHP-4.
 - [ ] Delete the notes on the servo-bus part of `pi_servo.kicad_sch` once read. Answers (audit, 2026-11-14): **R23, keep** (33 Ω limits the current when U8 and a servo
   both drive the bus during turnaround, and damps the edge on the cable). **D4, optional** (it clamps cable ringing and ESD to the rails; U8/U9 have their own ESD
   diodes, so the bus works without it. It does not protect against a VSYS-to-DATA short on a servo plug.) The "A to 5V0" one was answered earlier: keep VCCA at 3V3.
 - [ ] **Decide on the Q2 gate network** (100k + 100 nF gate-to-source, 10k in series with `~EN`; 3 parts, values already in the BOM). It hardens the off state against
-  flux leakage and cuts the turn-on inrush from roughly 75 A to 15–25 A. There is room on the bottom under Q2.
+  flux leakage and cuts the turn-on inrush from roughly 75 A to 15–25 A. U1 sits under Q2 since 2026-11-15; the bottom under F1's body, between its legs, is free.
 - [ ] QBi_Core: switch the IMU from `BNO_REPORT_ROTATION_VECTOR` to `BNO_REPORT_GAME_ROTATION_VECTOR` (the magnetometer sits ~10 mm from the buck's supply loop).
 - [ ] **Close KiCad before Claude edits project files.** An open session saving later overwrites scripted edits. On 2026-11-13, KiCad closing
   rewrote `QBi_PHAT.kicad_pro` and dropped the six per-net class assignments. They were restored by hand.
 
 **Claude's next steps, in order:**
+0. When the owner has routed the board: review it (net-coloured SVG of zone fills/tracks, ground under U4/C8–C10, the +5V channel past H4, GND islands, DRC),
+   then push `phat-compact-layout` and open the PR (ask first).
 1. Generate fab outputs into `released/` (Gerbers, drill, BOM, positions) with `kicad-cli` once the owner confirms the rear clearance and the BOM stock.
 2. When the BNO085 STEP arrives: align it (render method in `libraries/3dmodels/README.md`) and check the BNO085 chip sits on y = 95 (the robot's centre line).
 3. Apply whatever the Digi-Key upload turns up: swap parts, keeping the symbol fields, the README BOM and the CSV in sync.
@@ -102,6 +114,9 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - `kicad-cli pcb drc --schematic-parity` reports ~96 "footprint errors" on this board: field differences and NC-pin net names that F8 would sync. They were there before the audit (104).
 - A project copy for scripted work: copy `boards/QBi_PHAT` to `<scratch>\w\boards\QBi_PHAT` and make a junction `<scratch>\w\libraries` → the repo's `libraries`
   (`cmd /c mklink /J`). Keep a known-good `.kicad_pro` beside it, and copy only the `.kicad_pcb` back.
+  **Restore that `.kicad_pro` before every `kicad-cli pcb drc`** (2026-11-15): a `Save()` in the copy rewrote it and DRC reported false 0.2 mm clearance errors on U1's pins.
+- Stock footprints on Windows: `C:\Program Files\KiCad\10.0\share\kicad\footprints\<lib>.pretty` (`pcbnew.FootprintLoad`).
+- Placement review picture: `tools/qbi_phat_layout/render_place.py` (courtyards per side, net-coloured pads, ratsnest) and `kicad-cli pcb render --side top/bottom`.
 
 ## Tooling (macOS, KiCad 10.0.x)
 - CLI: `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`.
@@ -170,7 +185,17 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   - **Missing protection and sensing:** no battery sense, no power switch, no reverse-battery protection.
 - **Known leftovers:** 3 mounting holes all named `REF**`, and the `Raspberry_Pi_4` symbol differs from the current library. Left as-is, because V1 is archival.
 
-## QBi_PHAT (V2, "Power HAT"): schematic done, PCB done (re-laid out 2026-11-13/14, audited 2026-11-14)
+## QBi_PHAT (V2, "Power HAT"): schematic done, PCB re-placed on 65 × 56 (2026-11-15), routing by the owner
+**Requirement changes (owner, 2026-11-15):**
+- **Fan cutout removed** (thermal tests: the Pi 5 doesn't need it) → **smallest outline**: 65 × 56, set by the four Pi holes. Supersedes the 2026-11-11 outline rule
+  ("extend only along the long axis, on the SD-card end") and the "keep clear of the Ø18 mm cutout" rule for bottom parts.
+- **J3 next to the fuse** on the bottom edge; **lidar and eye connectors lower** on the front edge; **IMU to the right** (rotation was offered; kept header-up, toward J1).
+- **Eye connectors J10/J11 = JST PH 4-pin, the same part as J3** (smaller than XH, one BOM line less). Same pinout.
+- **No routing by Claude** this time: the owner routes. Placement only, with a routing plan in the README.
+- Why the front column fits only in this order and height: H4's courtyard ends at y 73.5 and the XT30 reaches 16 mm into the board (to y 107.6), so J9 + J11 + J10
+  (38 mm of courtyard) fill 73.7–111.9 and J2 had to move 1.6 mm right to clear J10. With J9 at the bottom of the column it would have needed 5.5 mm and pushed J3 against H3.
+
+
 **Design audit (2026-11-14), what was found and done:**
 - **Datasheet checks that passed:** AP64501 pinout, 5.14 V feedback, 5 V-row compensation, inductor (ripple ~1.1 A, peak 5.5 A, Isat 12 A); LTC2955 TSOT pinout,
   `~EN` has an internal 900k pull-up to VIN (no external gate resistor is required), KILL and INT are 6 V pins (5.14 V and 3.3 V on them); INA226, TPS3808, NXU0101 wiring.
@@ -201,7 +226,7 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   in KiCad (the README has the list). Details are under "PCB layout" in the README.
 - **Eye displays (owner, 2026-11-12):** 2× 0.96" SSD1306 I²C OLEDs (Hosyond, Amazon B09T6SJBV5, 0x3C) as the robot's eyes, "worst case I won't use them".
   J10 (left) on i2c0 = GPIO0 SDA / GPIO1 SCL (J1 pins 27/28), J11 (right) on i2c3 = GPIO6 SDA / GPIO7 SCL (pins 31/26); JST XH 4-pin right-angle S4B-XH-A
-  (455-2243-ND), pinout 1 GND, 2 3V3, 3 SCL, 4 SDA (the module's order). R30–R33 2.2k pull-ups, DNP. Now 82 parts, 42 nets, 22 pins left unconnected.
+  (455-2243-ND; **JST PH S4B-PH-K-S since 2026-11-15**), pinout 1 GND, 2 3V3, 3 SCL, 4 SDA (the module's order). R30–R33 2.2k pull-ups, DNP. Now 82 parts, 42 nets, 22 pins left unconnected.
   - **Why separate buses** (owner chose "both buses"): a 1 KB frame takes ~23 ms at 400 kHz, so on I2C1 it would stall the IMU/INA226 reads; two buses keep both
     modules identical at 0x3C and give each eye the full frame rate. **Why 3V3:** some modules pull SDA/SCL up to VCC, so 5 V would reach the Pi's pins.
   - **PCB (2026-11-12, replaced on 11-13 by the left-edge placement above):** every edge was full (left J9/J4/J5, right J6–J8, bottom J3/XT30/F1/Q2/R7, top J1), so the outline grew a **tab at the bottom-left under J5**
@@ -300,7 +325,7 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - PWR_FLAGs: VBAT and VSYS each need one, because ERC can't see through Q2. +5V_HAT needs none, because the Pi header's 5V pins are power outputs in the symbol (a flag there is an ERC error).
 
 **Open items:**
-- PCB: done. Check the rear clearance for the vertical servo plugs (~20 mm), optionally run F8, then fab outputs.
+- PCB: placed on 65 × 56 (2026-11-15); the owner routes it. Check the rear clearance for the vertical servo plugs (~20 mm), optionally run F8, then fab outputs.
 - Eye displays: check each module's pin order before crimping; QBi_Core needs an eyes process (i2c0/i2c3, `luma.oled`, own process because a frame blocks ~20 ms;
   keep the eyes moving and dim them when idle, because OLEDs burn in) and the two `i2c*-pi5` overlays in `config.txt`.
 - Check that `gpio-poweroff` works on the Pi 5. Fallback: drive GPIO27 from a shutdown hook.
@@ -363,5 +388,9 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - **Maze routing one net at a time fails where routing them together works.** Each net alone had a clean 20–50 mm path; in sequence they blocked each other in any order.
   Negotiated routing (route all, raise the cost of clashing cells, repeat) converged in 6 rounds. A "local link" routed without vias fenced the whole corridor: don't.
 - **Test points on signals that are already on a through-hole header are free to delete,** and they can cost a lot of routing (the three nets got ~300 mm shorter once the pads and the detour around the buck were gone).
+- **When a board must shrink, find what sets the minimum first.** Here the four Pi holes with their margins fix 65 × 56; after that it's only a question of
+  fitting each edge. List each edge's connectors with their courtyard length *and depth*: the XT30's 16 mm depth, not the front edge's length, decided the front column.
+- **Place the regulator output beside the load's pins, not under the header.** The buck output now meets the Pi's 5 V pins through the channel past H4, and the
+  band right under J1 stays free on top for its signals (the audit's fault, avoided at placement time instead of fixed by re-routing).
 - **Time-box autorouter iterations and report early.** After about three rounds that only move the problem, stop and give the owner the trade-off
   (4 layers, a manual touch-up, or more time) instead of iterating silently.

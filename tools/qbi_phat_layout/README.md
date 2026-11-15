@@ -46,6 +46,17 @@ No Freerouting here: `audit_route.py` has its own router. Both scripts are one-o
    wherever both layers are ground and a via fits.
 7. `islands2.py` and `kicad-cli pcb drc` to check. Save to a scratch folder and copy only the `.kicad_pcb` back.
 
+## Compact re-placement (2026-11-15, Windows, KiCad's Python): placement only, no routing
+The owner removed the fan cutout and asked for the smallest board; the owner routes it. These supersede the 78.5 × 56 layout above (in git history, `115a723`).
+1. `eyes_ph_sch.py <boards/QBi_PHAT>`: J10/J11 symbol fields from JST XH to JST PH 4-pin (the same part as J3). Text-level, already applied. Check with ERC.
+2. `place3.py IN OUT`: 65 × 56 outline (111.5–176.5 × 67–123), new J10/J11 footprints (fields and nets copied), every other move, all tracks/vias/power zones
+   removed, `GND_F`/`GND_B` re-shaped to the outline and unfilled. J1, H1–H4 and the servo bank stay put. Positions are commented in the script.
+3. `silk3.py IN OUT`: `silk2.py` without the cutout (outline read from the board); servo-bank references inside each header's outline.
+4. `render_place.py BOARD OUT.svg [--gnd]`: placement picture (courtyards per side, pads coloured per net, MST ratsnest), then
+   `msedge --headless=new --screenshot=out.png --window-size=W,H file:///OUT.svg` (it prints W H).
+Run them on a project copy (`w/boards/QBi_PHAT` + `w/libraries` junction), put the known-good `.kicad_pro` back before `kicad-cli pcb drc` (pcbnew's `Save()`
+rewrote it again and DRC then reported false clearance errors on U1's 0.65 mm pitch), and copy only the `.kicad_pcb` back.
+
 ## Freerouting 2.5.0 notes
 - An `(autoroute_settings ...)` block in the DSN aborts its parser: everything after it is lost, so it reports "outline missing" or routes nothing.
 - A `.rules` file (`-dr`) must be named after the DSN's base name, as in `(rules PCB r_prep ...)`.

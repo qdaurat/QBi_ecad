@@ -3581,7 +3581,7 @@
 		)
 		(uuid "f1c6b39a-7c23-4a49-8728-d6ded5df7351")
 	)
-	(text "J10 = left eye on i2c0 (GPIO0 = SDA, GPIO1 = SCL; dtoverlay=i2c0-pi5). J11 = right eye on i2c3 (GPIO6 = SDA, GPIO7 = SCL; dtoverlay=i2c3-pi5).\nSeparate buses: a full frame is 1 KB (~23 ms at 400 kHz) and must not hold up the IMU/INA226 on I2C1, and both modules keep address 0x3C.\nPowered from 3V3, so the modules' own SDA/SCL pull-ups can't pull the Pi's pins to 5 V (~10-30 mA per display).\nJ10/J11 = JST XH 4-pin right-angle (S4B-XH-A): 1 = GND, 2 = 3V3, 3 = SCL, 4 = SDA, the module's pin order, so the cable is straight through.\nR30-R33 are not fitted (the modules have pull-ups): fit them if a long cable or 10k module pull-ups make the edges too slow at 400 kHz."
+	(text "J10 = left eye on i2c0 (GPIO0 = SDA, GPIO1 = SCL; dtoverlay=i2c0-pi5). J11 = right eye on i2c3 (GPIO6 = SDA, GPIO7 = SCL; dtoverlay=i2c3-pi5).\nSeparate buses: a full frame is 1 KB (~23 ms at 400 kHz) and must not hold up the IMU/INA226 on I2C1, and both modules keep address 0x3C.\nPowered from 3V3, so the modules' own SDA/SCL pull-ups can't pull the Pi's pins to 5 V (~10-30 mA per display).\nJ10/J11 = JST PH 4-pin right-angle (S4B-PH-K-S, the same part as the runstop J3): 1 = GND, 2 = 3V3, 3 = SCL, 4 = SDA, the module's pin order, so the cable is straight through.\nR30-R33 are not fitted (the modules have pull-ups): fit them if a long cable or 10k module pull-ups make the edges too slow at 400 kHz."
 		(exclude_from_sim no)
 		(at 226 308.9 0)
 		(effects
@@ -6206,7 +6206,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal"
 			(at 381 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -6217,7 +6217,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf"
 			(at 381 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -6228,7 +6228,7 @@
 				)
 			)
 		)
-		(property "Description" "Eye display (right), 0.96in SSD1306 OLED: JST XH 4-pin right-angle header (1 GND, 2 3V3, 3 SCL, 4 SDA)"
+		(property "Description" "Eye display (right), 0.96in SSD1306 OLED: JST PH 4-pin right-angle header, same part as J3 (1 GND, 2 3V3, 3 SCL, 4 SDA)"
 			(at 381 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -6239,7 +6239,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "455-2243-ND"
+		(property "DigiKey" "455-1721-ND"
 			(at 381 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -6250,7 +6250,7 @@
 				)
 			)
 		)
-		(property "MPN" "S4B-XH-A(LF)(SN)"
+		(property "MPN" "S4B-PH-K-S(LF)(SN)"
 			(at 381 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -8914,7 +8914,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal"
 			(at 289.56 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -8925,7 +8925,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf"
 			(at 289.56 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -8936,7 +8936,7 @@
 				)
 			)
 		)
-		(property "Description" "Eye display (left), 0.96in SSD1306 OLED: JST XH 4-pin right-angle header (1 GND, 2 3V3, 3 SCL, 4 SDA)"
+		(property "Description" "Eye display (left), 0.96in SSD1306 OLED: JST PH 4-pin right-angle header, same part as J3 (1 GND, 2 3V3, 3 SCL, 4 SDA)"
 			(at 289.56 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -8947,7 +8947,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "455-2243-ND"
+		(property "DigiKey" "455-1721-ND"
 			(at 289.56 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -8958,7 +8958,7 @@
 				)
 			)
 		)
-		(property "MPN" "S4B-XH-A(LF)(SN)"
+		(property "MPN" "S4B-PH-K-S(LF)(SN)"
 			(at 289.56 335.28 0)
 			(hide yes)
 			(show_name no)

@@ -1,14 +1,14 @@
 # QBi_PHAT — Raspberry Pi 5 Power HAT (V2)
 
-V2 of [QBi_RPi5_Hat](../QBi_RPi5_Hat). V1's outline extended 12 mm over the Pi's SD-card end (78.5 × 56 mm; J1, the Ø18 mm cutout and the Pi 5 hole pattern unchanged; now 4× M2.5 holes).
+V2 of [QBi_RPi5_Hat](../QBi_RPi5_Hat). Standard 65 × 56 mm HAT outline since 2026-11-15 (the fan cutout is gone; V1 and the first V2 layout reached further over the SD-card end). J1 and the Pi 5 hole pattern as V1, 4× M2.5 holes.
 All 40 GPIO pins, 5 servo connectors (one vertical bank) on a 5 V half-duplex bus, 5 V/5 A buck on board, illuminated runstop/power button, battery monitor,
 RPLidar C1 on UART4, two eye displays on their own I²C buses. **The SD-card end (left in the PCB editor) is the robot's front.**
 
-**Status (2026-11-14, after the design audit below):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 76 parts, R30–R33 not fitted, F2 is the BOM-only fuse). Every part is sourced from
+**Status (2026-11-15):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 76 parts, R30–R33 not fitted, F2 is the BOM-only fuse). Every part is sourced from
 Digi-Key with a checked footprint, except J2 (XT30PW-M) and U7 (owner's BNO085 module), both approved exceptions (see *Parts, footprints and 3D models*).
-**PCB done on 2 layers (re-laid out 2026-11-13/14):** every signal routed and **the ground fully connected** (DRC: 0 unconnected items, no clearance, short,
-courtyard or hole errors). The only DRC warnings left are 14 `silk_edge_clearance`: the front outlines of the edge connectors (J2, J3, J9, J10, J11) sit on the board edge, as expected.
-**Next step:** fab outputs (Gerbers, drill, BOM, positions) into `released/`. Running *Update PCB from Schematic* (F8) once is optional: the footprints carry their symbol paths.
+**PCB re-placed on 2026-11-15, not routed:** the owner removed the fan cutout, so the board shrank to 65 × 56 mm, J3 moved next to the fuse, the lidar and eye
+connectors moved down the front edge, the IMU moved right, and the eye connectors became JST PH (the same part as J3). Placement DRC: no clearance, courtyard or hole
+errors (see *PCB layout*). **Next step:** the owner routes it (*Routing plan* under *PCB layout*), then fab outputs (Gerbers, drill, BOM, positions) into `released/`.
 
 ## Files
 | File | Contents |
@@ -17,7 +17,7 @@ courtyard or hole errors). The only DRC warnings left are 14 `silk_edge_clearanc
 | `power.kicad_sch` | Sheet "Power + 5V" (A2): battery input, 10 A fuse, LTC2955-2 button controller, runstop/power button connector + LED driver, main switch, INA226 monitor, UV backstop, TVS, AP64501 5 V/5 A buck |
 | `pi_servo.kicad_sch` | Sheet "Pi + Servo Bus" (A2): 40-pin GPIO socket, BNO085 module, NXU0101 TX/RX, bus protection, 5× vertical Mini-SPOX on VSYS, bulk caps, test points, RPLidar C1 connector (UART4), eye-display connectors J10/J11 (i2c0, i2c3) |
 | `QBi_PHAT_digikey_bom.csv` | Digi-Key BOM Manager upload (one board; every line is a Digi-Key part; J2 and U7 are left out) |
-| `QBi_PHAT.kicad_pcb` | 2 layers, 1.6 mm, 1 oz copper. Fully routed: signals by Freerouting, power and ground pours by script, the last ground pockets joined by a maze router with local rip-up (see *PCB layout*) |
+| `QBi_PHAT.kicad_pcb` | 2 layers, 1.6 mm, 1 oz copper, 65 × 56 mm. Placed, not routed (2026-11-15); only the two GND zones are in (see *PCB layout*) |
 | `../../libraries/symbols/QBi_symbols.kicad_sym` | New custom symbols: NXU0101, LTC2955-2, AP64501, AO4407A |
 | `../../libraries/footprints/` | One flat footprint folder, nickname `QBi_footprints` (no `.pretty` sub-folders): XT30, SRP7028A, AP64501 SO-8EP, Keystone 3549-2 fuse holder, BNO085 module, Molex Mini-SPOX, V1 parts |
 
@@ -27,7 +27,7 @@ The wiring was correct. What changed:
 
 | Change | Why |
 |---|---|
-| **Ground under the buck cleared and 9 nets re-routed** | The autorouter had threaded PI_TXD, PI_RXD, PWR_OFF and BTN_LED across the bottom copper under U4 (BTN_LED between the pads of C10). U4's exposed pad, its heat path and main ground return, reached the rest of the ground through a neck under 1 mm wide. The bottom under U4, C8–C10 is now one ground area. See *PCB layout* |
+| **Ground under the buck cleared and 9 nets re-routed** | The autorouter had threaded PI_TXD, PI_RXD, PWR_OFF and BTN_LED across the bottom copper under U4 (BTN_LED between the pads of C10). U4's exposed pad, its heat path and main ground return, reached the rest of the ground through a neck under 1 mm wide. The bottom under U4, C8–C10 was made one ground area. That routing went with the 2026-11-15 re-placement; the rule is in its routing plan |
 | **R13, R14 removed, EN tied to VIN** | The divider's UVLO (on 5.77 V, off 4.92 V, datasheet eq. 2/3) sat below U2's 5.67 V cut-off, so it never acted. The datasheet allows EN on VIN (42 V rated). Pins 2 and 3 are bridged on the top layer |
 | **D5 and the BTN_SENSE net (GPIO25) removed** | The open question is answered by the LTC2955 datasheet (Operation, fig. 4): if the button is released while the timer runs, "the INT pin is forced high immediately". GPIO25 is free again |
 | **TP6, TP7, TP8 removed** | PI_TXD, PI_RXD and BUS_DIR can be probed on J1 pins 8, 10 and 11 (their solder joints are on the top side). The detour to the three pads made those tracks 70–165 mm long |
@@ -46,7 +46,7 @@ the servo-bus level shifting, the power-path copper widths.
   60 A pulsed rating; (3) plugging the battery in couples a ~2 V gate pulse through Q2's own capacitance. The network cuts the inrush to about 15–25 A.
 - **R2, R8 could go** (the Pi's internal pull-ups on GPIO22/24, `gpio=22,24=ip,pu`). Kept: hardware pull-ups don't depend on `config.txt`.
 
-**For QBi_Core:** it enables `BNO_REPORT_ROTATION_VECTOR`, which fuses the magnetometer. The buck's supply current (up to ~4 A in a loop that passes ~10 mm from the IMU)
+**For QBi_Core:** it enables `BNO_REPORT_ROTATION_VECTOR`, which fuses the magnetometer. The buck's supply current (up to ~4 A; since the 2026-11-15 re-placement the buck is ~25 mm from the IMU, but its VSYS feed runs just below the module)
 and 12 servo motors will bend that field as the load changes. Use `BNO_REPORT_GAME_ROTATION_VECTOR` (gyro + accelerometer) unless absolute heading is needed.
 
 ## What changed from V1, and why
@@ -120,9 +120,10 @@ The owner may not fit them ("worst case I won't use them"); the connectors cost 
   - GPIO0/1 are the HAT ID-EEPROM pins; there's no EEPROM on this HAT. The firmware probes 0x50 there at boot, which the displays ignore.
 - **Power: 3V3** from the Pi (~10–30 mA per display, depending on how many pixels are lit). Not 5 V: on some module batches the SDA/SCL pull-ups go to VCC,
   which would put 5 V on the Pi's pins.
-- **Connectors:** J10/J11 = **JST XH 4-pin right-angle, S4B-XH-A(LF)(SN)** (Digi-Key 455-2243-ND), stock footprint
-  `Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal`. Pinout **1 = GND, 2 = 3V3, 3 = SCL, 4 = SDA**: the module's own pin order (GND VCC SCL SDA),
-  so the cable is straight through (XHP-4 housing on the board end, 4-way 2.54 mm Dupont housing on the module end).
+- **Connectors:** J10/J11 = **JST PH 4-pin right-angle, S4B-PH-K-S(LF)(SN)** (Digi-Key 455-1721-ND), stock footprint
+  `Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal`: the same part as the runstop connector J3 (owner, 2026-11-15: smaller, and one BOM line less;
+  it was JST XH S4B-XH-A, 12.4 mm wide against PH's 9.9 mm). Pinout **1 = GND, 2 = 3V3, 3 = SCL, 4 = SDA**: the module's own pin order (GND VCC SCL SDA),
+  so the cable is straight through (PHR-4 housing and SPH-002T crimps on the board end, 4-way 2.54 mm Dupont housing on the module end).
   **Check the module's silkscreen before crimping:** some batches are VCC GND SCL SDA, in which case swap wires 1 and 2 at the Dupont end.
 - **R30–R33 (2.2k, not fitted):** extra pull-ups (SCL and SDA of each eye, to 3V3), on the bottom under J10/J11. The modules have their own; fit these only if a long
   cable or 10k module pull-ups make the edges too slow at 400 kHz (fast mode wants ≤300 ns rise; with ~60 pF of cable and pins, 4.7k gives ~240 ns, 10k ~500 ns).
@@ -130,8 +131,8 @@ The owner may not fit them ("worst case I won't use them"); the connectors cost 
   own process fed by the controller (expressions such as blink, look, sleepy, runstop), because each frame blocks ~20 ms. Use `luma`'s diff-to-previous framebuffer
   so blinks only send the changed area. OLEDs burn in: keep the eyes moving, dim them when idle, blank them at rest.
 - **Placement:** on the left (front) edge below J9, plugs facing forward. **J11 (right eye) is the upper one, J10 (left eye) the lower one**: with the front at the
-  SD-card end, the robot's right side is the board's top. R30–R33 sit under them on the bottom. (From 2026-11-12 to 11-13 they were on a tab at the bottom-left;
-  the tab went when the servo headers became a vertical bank and freed the left edge.)
+  SD-card end, the robot's right side is the board's top. R30–R33 sit on the bottom just east of their pins. (From 2026-11-12 to 11-13 they were on a tab at the
+  bottom-left; since 2026-11-15 the whole front column sits lower, between H4 and the XT30.)
 
 ## GPIO map
 | GPIO | Pin | Use |
@@ -197,7 +198,7 @@ Every part except two is chosen from Digi-Key with **In Stock + Normally Stockin
 - **Fields:** every symbol has `Manufacturer`, `MPN` and `DigiKey` fields; test points are excluded from the BOM.
 
 **Footprints:** all 72 checked by script (J9 uses stock `Connector_JST:JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal`, added 2026-11-11): each footprint exists, every symbol pin has a pad with the same number, and the XT30's "+" pad is J2 pin 2.
-The 6 added on 2026-11-12 are stock too: J10/J11 `Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal` (with KiCad's STEP model) and R30–R33 `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder`.
+The 6 added on 2026-11-12 are stock too: J10/J11 (since 2026-11-15 `Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal`, the same as J3, with KiCad's STEP model) and R30–R33 `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder`.
 J4–J8 changed on 2026-11-13 from the right-angle Mini-SPOX 22-05-7035 (`QBi_footprints:CONN_22057035_MOL`) to the vertical 22-03-5035, stock footprint
 `Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` (same pinout; the servos' 5264 housings fit both).
 - J1 now uses KiCad's stock `PinSocket_2x20_P2.54mm_Vertical` (pad-for-pad identical to V1's copy, and its 3D model resolves).
@@ -217,84 +218,51 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
   All four holes are 2.0 mm so they take either leg width (the catalog shows 1.0 and 1.8 mm legs). **Check the footprint against a real 3549-2 before ordering boards.**
 - The fuse enters from the board edge and its head sticks out about 5 mm past the edge (easy to pull; check the robot's frame doesn't block it).
 
-## PCB layout (re-done 2026-11-13/14)
-**Board:** 78.5 × 56 mm (98–176.5 × 67–123 mm in the file), 2 layers, 1.6 mm, 1 oz copper. The SD-card end (x = 98) is the robot's front.
-- **Outline:** compared with V1, the extra 12 mm is on the SD-card end. The USB/Ethernet end is left alone: the USB stacks are ~16 mm tall, the same as the HAT gap.
-- **Kept from V1:** J1's pads (pin 1 at 119.87, 71.77), the Ø18 mm cutout and the Pi 5 hole pattern (115/173 × 70.5/119.5). H4 is new.
-- **H1–H4 are tied to GND.** They are board-only footprints, not in the schematic.
+## PCB layout (compact re-placement 2026-11-15, not routed)
+**Board:** 65 × 56 mm (111.5–176.5 × 67–123 mm in the file), 2 layers, 1.6 mm, 1 oz copper. The SD-card end (x = 111.5) is the robot's front.
+- **Why this size:** the owner removed the Ø18 mm fan cutout (tests showed the Pi 5's cooler doesn't need it) and asked for the smallest outline. The four Pi 5 holes
+  with 3.5 mm margins set it: 65 × 56 is the official HAT size and the smallest board that keeps all four holes. The front edge is now flush with the Pi's SD-card end
+  (the routed layout was 13.5 mm longer, 78.5 × 56).
+- **Unchanged:** J1's pads (pin 1 at 119.87, 71.77), H1–H4 (115/173 × 70.5/119.5, tied to GND), the servo bank J4–J8 and the parts in its gaps (C25, C26, R5, R6, C3).
+- **Routing: none, the owner routes it.** All tracks, vias and power pours were removed. The two GND zones (`GND_F`, `GND_B`: whole board, same settings as before)
+  are kept on the new outline and left unfilled (press B).
+- **DRC:** no clearance, courtyard or hole errors. 193 unconnected items (nothing is routed). 22 `silk_edge_clearance` warnings, all from the outlines of the edge
+  connectors (J2, J3, J9, J10, J11), which sit flush with the edge on purpose. Schematic parity: the same 96 F8-syncable items as before (field differences, NC-pin names).
+- The routed 78.5 × 56 layout of 2026-11-13/14 and the audit re-route are in git history (commit `115a723`).
 
-**Placement**
-- **Edges:**
-  - Left (front): J9 lidar, J11 right eye, J10 left eye.
-  - Bottom long edge: J3 runstop, J2 XT30, F1 fuse. The fuse head overhangs the edge by ~5 mm.
-- **Servo bank (rear, right end):** J4–J8 are vertical Mini-SPOX headers (22-03-5035) in one stacked column at x 165.3–176.2, rows at y = 75.9 + 7·k
-  (J4 at the top). They are turned 180° so pin 1 (GND) is on the outer side, pin 2 (VSYS) in the middle and pin 3 (DATA) on the inner side, and all pins line up:
-  - DATA: one straight 0.4 mm top track through the five pin-3 pads (x = 168.25);
-  - VSYS: a top pour along the pin-2 line, fed straight from the shunt R7 below the bank;
-  - GND: the outer pins, on both ground pours;
-  - on the bottom, between the rows: C25 and C26 (22 µF bulk, VSYS to GND right at the pins) and the undervoltage divider R5, R6, C3 (R5 taps a pin-2 pad).
-  - The 7 mm pitch leaves ~2 mm between header bodies for fingers and plug housings.
-- **D1 (TVS)** stands vertically just left of the bank: its VSYS pad is on the feed from R7, its GND pad above it.
-- **IMU:** U7 is centred on the board's long centre line (y = 95). Check where the BNO085 chip itself lands once the module's STEP file arrives.
-- **Top:**
-  - The buck sits between J1 and the IMU: U4, input caps C8/C9 at VIN, C12 at BST, L1, output caps C15–C17, and C19 at the Pi's 5 V pins.
-  - The feedback divider R15/R16 is at U4's FB pin.
-  - The power path runs along the bottom right (F1 → Q2 → R7), with TP1/TP2 and C6/C7 (standing, VSYS pad in the band, GND pad above it).
-  - R25 (bus pull-up) is next to a small separate +5V pad area. TP3–TP5 are below J1 (probe PI_TXD, PI_RXD and BUS_DIR on J1 pins 8, 10, 11).
-- **Bottom** (≤ 1.8 mm tall; the gap to the Pi's cooler is ~6 mm):
-  - The servo-bus cluster (U8, U9, C22–C24, R22–R24, D4) is under the IMU.
-  - The button logic (U1, C1, C2, R2) is under the VSYS band.
-  - The INA226 (U3, with R8 and C5) is under the shunt R7, with Kelvin connections from R7's pads. Q3/R4 are next to it.
-  - U2 + R3 are below J1.
-  - The buck's decoupling, soft-start and compensation parts are under U4: C10 under VIN, plus C11, C13, C14, R17. EN (pin 3) is bridged to VIN (pin 2) on top.
-  - R28/R29, C27, C4 and R26 are near J9/H4. Q7 and R27 are near J3. R30–R33 (eye pull-ups, not fitted) are under J10/J11.
+**Placement** (top = component side)
 
-**Power copper** (top layer, pads connected solid)
-
-| Net | Copper |
+| Where | What |
 |---|---|
-| VSYS, servos | Short: R7's VSYS pad → a feed pour → the bank's pin-2 line (2.7 mm between the DATA and GND pads, wider between rows). Servo current never crosses the board and stays far from the IMU's magnetometer |
-| VSYS, buck | A 2.8 mm band under the IMU and a 2.8 mm left column to the buck input caps C8/C9 (the buck draws at most ~5 A, at the lowest battery voltage) |
-| VBAT_IN / VBAT / VSW | XT30+ → F1, F1 → Q2 (plus TP1), Q2 → R7. Pours at least 3.5 mm wide |
-| +5V_HAT | Buck output → strip under J1 → the Pi's pins 2/4 (doubled on the bottom where it necks past H4) and J9. A separate small zone (+5V_MINI) feeds R25/R3/U2. 0.4 mm tracks run R15 → C17 → the servo cluster's feed via |
-| BUCK_SW | Small pour from U4 pin 8 to L1 |
+| Front edge, top to bottom | J9 lidar (pin 1 at 120.74, 76.70), J11 right eye, J10 left eye. Plugs face forward. They moved down below H4 so they fit between H4 and the XT30 |
+| Bottom edge, left to right | J2 XT30, F1 fuse holder (fuse head ~5 mm past the edge), J3 runstop next to the fuse, D1 TVS standing in the corner by H3 |
+| Just above the bottom edge | TP1 (VBAT), Q2 and R7 in a line: F1's VBAT legs → TP1 → Q2 pins 1–3; Q2 pins 5–8 → R7 pad 1 (2 mm). R7 pad 2 (VSYS) sits right under J8 pin 2, the bank's VSYS line |
+| Buck: a vertical column right of J9 | C19 and TP3 at the top, L1 with C15–C17 east of it, U4 turned 90° (VIN pins down, SW/GND/COMP/FB up), C12 (BST) west of U4, R15/R16 at FB, C8/C9 lying under the VIN pins with their GND pads outboard, C6/C7 standing below. Bottom: C10 under C8/C9's VSYS pads, R17/C13/C14/C11 east of U4. U4's back pad stays clear |
+| IMU | U7 moved right (body 138.9–164.5 × 87.3–102.7), still centred on y = 95, header toward J1 (pins 1–4 at its right end). Module centre ~25 mm from L1 (was ~15 mm). Its mounting holes are at (141.2, 100.2) and (162.2, 100.2) |
+| Bottom, under the IMU | The servo-bus cluster (U8, U9, R22–R24, C22–C24, D4), same arrangement as before, 22 mm further right. R25 joined it (it was on top with a small +5V island) |
+| Bottom, rear corner | U1 (with C1, C2, R2) under Q2; U3 (with R8, C5) under R7 for the Kelvin taps; U2/R3 and Q3/R4 (KILL_N) between them and the IMU; Q7, R26, R27 under J3's body |
+| Bottom, front | R28/R29 on J9's pin 2/3 rows, C27 and C4 below them; R30–R33 (eye pull-ups, not fitted) east of J11's and J10's pins |
+| Test points | TP1 VBAT, TP2 VSYS (in the band), TP3 +5V (in the output copper), TP4 GND, TP5 SERVO_DATA next to J4 |
 
-The fuse limits the battery path to 10 A. The pours carry that continuously (about a 20 °C rise) and 15 A briefly. For 15 A continuous, use 2 oz copper.
-
-**Ground**
-- **Pours:** a ground pour on both layers over the whole board (on top, wherever there's no power copper), 0.2 mm clearance and 0.2 mm minimum width.
-  Thermal reliefs (0.4 mm spokes, one spoke accepted) keep the pads hand-solderable.
-- **~140 ground vias:** a ~3 mm stitching grid wherever both layers are ground, a via next to every top-side ground pad, and the repair links below.
-- **Fixed links placed before routing:** J1 pin 9 → the top-edge ground strip, and C27 (lidar cap) → J9 pin 4.
-- **Every ground pad is on the main ground** (DRC: 0 unconnected items). The last two pockets were joined after routing:
-  - U7-2 and C23-2 by a new 0.2 mm ground link with 3 vias, threaded through existing gaps;
-  - R14-2 by a ground link that needed BUCK_EN re-routed around it (local rip-up). R14 and that link's reason are gone since the audit.
-  - C23-2 again after the audit re-route (one 0.2 mm link with a via).
-- **Top-edge strip:** a thin ground strip along the top edge links J1's outer-row ground pins to H2 and H4.
-
-**Routing**
-- **Signals:** routed headless by Freerouting 2.5.0 (fan-out stage off). The power and ground nets were left out and the pours turned into keepouts.
-  The result was imported and the scripted power copper re-added. Ground was stitched, then the remaining pockets were joined by a 0.1 mm-grid maze router
-  (two layers, vias allowed) that either only adds copper, or rips up and re-routes just the signal track chains in the way. A rip-up is kept only if the
-  refilled board shows the pocket joined and no new one.
-- **Audit re-route (2026-11-14):** `tools/qbi_phat_layout/audit_route.py`.
-  - **Why:** see *Design audit*. The cause was structural: the +5 V strip covers the top layer right below J1, so every signal leaves J1 on the bottom, and the two I²C
-    tracks ran diagonally across that exit. The pins east of them (TXD, RXD, DIR, PWR_OFF) had one single-track channel left, and the autorouter went through the buck instead.
-  - **What:** PI_TXD, PI_RXD, BUS_DIR, PWR_OFF, BTN_LED, PWR_BTN_N, UART4_RXD and the J1 → U7 legs of I2C_SDA/SCL were ripped up and routed together as one bundle that
-    drops from J1 past the east side of U4, under L1 on the bottom, and through the IMU header gaps. Nothing but ground is left on the bottom under U4, C8–C10
-    (reserved: x 116.6–128.3, y 75.9–84.3), and no signal runs on top under L1.
-  - **How:** negotiated routing on a 0.1 mm grid: all nets are routed, clashing cells get more expensive, repeat until no two paths clash (6 rounds).
-  - **Result:** PI_TXD 164 → 25 mm (9 → 0 vias), PI_RXD 160 → 26 mm (11 → 2), BUS_DIR 72 → 41 mm, PWR_OFF 92 → 63 mm, BTN_LED 75 → 57 mm, PWR_BTN_N 53 → 45 mm,
-    UART4_RXD 86 → 56 mm. C8/C9's ground pads are tied together with three vias to the cleared bottom ground; the corridor was re-stitched.
-- **Tracks and vias:** tracks are 0.25 mm (0.2 mm with 0.2 mm spacing for repair links and the audit re-route), with some neck-downs to 0.12 mm in tight spots. Vias are 0.6/0.3 mm.
+**Routing plan** (what the placement was made for; the owner decides):
+- **J1's signals leave on top.** Nothing sits on the top layer right under J1 (y 72.6–75.7), so SDA/SCL, TXD/RXD/DIR, PWR_OFF, PWR_BTN_N, BTN_LED and BATT_ALERT can run
+  east on top and turn south into the free area above the IMU. The outer-row pins (8, 10, 16, 18) come out between inner-row pads (one 0.25 mm track per gap).
+  This is the audit's lesson: last time a +5 V strip there forced every J1 signal onto the bottom and through the buck's ground.
+- **+5V to the Pi:** L1 pad 2 → C19 → J9 pin 1 → up the 1.3 mm channel between H4 and J1 pin 1 → pins 2 and 4, poured on both layers in the channel (~2 mΩ).
+  C15–C17 and TP3 sit on the same pour. A 0.4 mm track is enough for the small +5V loads (servo cluster, U2/R3, R26).
+- **VSYS:** the bank pour on the pin-2 line from R7 pad 2, as before. The buck branch is a band (≥ 2.8 mm) along y ≈ 103.5–107 from R7 / J8 pin 2 (passing under
+  J8 pin 3) to C6/C7 and C8/C9. It runs just below the IMU module, ~8 mm from its centre: one more reason for `GAME_ROTATION_VECTOR`.
+- **VBAT / VSW:** pours F1 → TP1 → Q2 → R7, all within 10 mm.
+- **Eyes and lidar** (6 signals from J1 pins 26–33, at the rear end of J1) **go west on the bottom** at y ≈ 74–77, just below the socket body. The lidar pair ends in R28/R29
+  east of J9. The eye pairs pass above J9 pin 1 and run south on the bottom under J9's and J11's bodies (x 112–117, nothing else is there) into the eye connectors'
+  pins from the west; R30–R33 hang on the same pins from the east.
+- **Buck ground:** keep the bottom under U4, C8, C9 and C10 ground only (no signals), with vias at C8/C9's GND pads, the output caps' GND pads and around the back pad.
+- **Rules (`QBi_PHAT.kicad_pro`, unchanged):** default 0.15 mm clearance and 0.25 mm tracks; net class *Power* (VBAT, VBAT_IN, VSW, VSYS) at 1.0 mm and *Power5V*
+  (+5V_HAT, BUCK_SW) at 0.6 mm, assigned per net because patterns misbehave with `+5V_HAT`; minimum track 0.12 mm, minimum thermal spokes 1.
 - **U4's exposed pad:** a 1.0 mm centre hole, 4 × 0.3 mm vias and an exposed back pad. Heat the back pad with the iron and feed solder into the hole, or use hot air.
-- **Rules (`QBi_PHAT.kicad_pro`):**
-  - default 0.15 mm clearance and 0.25 mm tracks;
-  - net class *Power* (VBAT, VBAT_IN, VSW, VSYS) at 1.0 mm and *Power5V* (+5V_HAT, BUCK_SW) at 0.6 mm, assigned per net because patterns misbehave with `+5V_HAT`;
-  - minimum track 0.12 mm, minimum thermal spokes 1.
-- **Silkscreen:** references are 0.8 mm, placed clear of pads, vias, other text, footprint outlines, the edge and the cutout. Eight are hidden on the silkscreen
-  (kept on the Fab layer): H1–H4, plus C11, U8, U9 and R23, which have no free spot in the clusters under U4 and the IMU.
-- **Scripts:** the layout pipeline is kept in `tools/qbi_phat_layout/` (see its README).
+- **Silkscreen:** references are 0.8 mm, clear of pads, the edge and footprint outlines (`silk3.py`). The servo-bank references sit inside each header's outline,
+  below the pins. H1–H4 and J9 are hidden (J9's outline covers its whole body).
+- **Scripts:** `tools/qbi_phat_layout/place3.py` (this placement), `silk3.py`, `render_place.py` (net-coloured placement picture with ratsnest). See its README.
 
 ## Layout notes
 - **Height on top:** XT30PW-M is right-angle, the fuse holder is 5.8 mm and the SRP7028A inductor is 2.8 mm. The servo bank is vertical: 5.9 mm headers,
@@ -303,7 +271,7 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
 - **Hand soldering:** all passives use 0805/1206 `_HandSolder` footprints.
 
 ## Open items
-- **PCB:** done (DRC clean apart from the expected edge-silkscreen warnings). Run F8 once if you like (it should only sync fields), then generate the fab outputs.
+- **PCB:** placed on the 65 × 56 outline (2026-11-15), **not routed**: the owner routes it (*Routing plan* under *PCB layout*). Then DRC, F8 if you like (it should only sync fields), and the fab outputs.
 - **Eye displays:** check each module's pin order (GND VCC SCL SDA expected) before crimping the J10/J11 cables. QBi_Core: eyes process on i2c0/i2c3
   (`luma.oled`), add the two `i2c*-pi5` overlays to `config.txt`.
 - **Fab outputs** (Gerbers, drill files, BOM, position files) into `released/` once DRC is clean.
@@ -316,7 +284,7 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
 - **Button harness:** wire it to the Marionette J4 pinout (1 = GND, 2 = LED−, 3 = LED+, 4 = switch) with **no resistor across the switch**. The ELE-E035 drawing doesn't
   match the Marionette board, and the owner says it is wrong.
 - **Bring-up:** watch `~INT` (GPIO22) on a short press: low 32 ms after the press, high again on release (per the datasheet; D5 was removed).
-- **Decide on the Q2 gate network** (3 parts, see *Design audit*). There is free room on the bottom under Q2.
+- **Decide on the Q2 gate network** (3 parts, see *Design audit*). U1 now sits under Q2 on the bottom; the bottom under F1's body, between its legs, is free.
 - **QBi_Core:** switch the IMU to `BNO_REPORT_GAME_ROTATION_VECTOR` unless absolute heading is needed.
 - Confirm `gpio-poweroff` behaviour on the Pi 5 during bring-up. Fallback: drive GPIO27 from a systemd shutdown hook.
 - QBi_Core: `BUS_DIRECTION_GPIO` changes from 4 to 17, try the kernel's RS-485 mode and lower `Return_Delay_Time`. Add an INA226 battery driver in place of the servo-voltage proxy (count charge in software).
@@ -324,7 +292,7 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
   Resume with sync-read → goal = present → torque on → `ramp_from_measured()`. It must own (or talk to the owner of) the servo serial port.
 
 ## Bill of materials
-<details><summary>67 fitted parts on the board, R30–R33 not fitted, F2 (fuse, BOM only), 5 test-point pads (generated 2026-11-11, eye displays added 2026-11-12, audit changes 2026-11-14)</summary>
+<details><summary>67 fitted parts on the board, R30–R33 not fitted, F2 (fuse, BOM only), 5 test-point pads (generated 2026-11-11, eye displays added 2026-11-12, audit changes 2026-11-14, eye connectors = J3's part 2026-11-15)</summary>
 
 | Qty | References | Value | Footprint | Manufacturer | MPN | Digi-Key |
 |---:|---|---|---|---|---|---|
@@ -339,10 +307,9 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
 | 1 | F2 | 10A MINI fuse (BOM only, goes in F1) | (none) | Littelfuse | 0297010.WXNV |  |
 | 1 | J1 | RPi5_GPIO | `PinSocket_2x20_P2.54mm_Vertical` | SparkFun Electronics | PRT-16764 |  |
 | 1 | J2 | XT30PW-M (BATTERY) | `AMASS_XT30PW-M_1x02_P2.50mm_Horizontal` | AMASS | XT30PW-M | not at Digi-Key (LCSC / Amazon) |
-| 1 | J3 | RUNSTOP_BTN | `JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal` | JST Sales America | S4B-PH-K-S(LF)(SN) | 455-1721-ND |
+| 3 | J3, J10, J11 | RUNSTOP_BTN, EYE_L, EYE_R | `JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal` | JST Sales America | S4B-PH-K-S(LF)(SN) | 455-1721-ND |
 | 5 | J4, J5, J6, J7, J8 | SERVO1-5 | `Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` | Molex | 0022035035 | WM18887-ND |
 | 1 | J9 | LIDAR | `JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal` | JST Sales America | S5B-XH-A(LF)(SN) | 455-2242-ND |
-| 2 | J10, J11 | EYE_L, EYE_R | `JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal` | JST Sales America | S4B-XH-A(LF)(SN) | 455-2243-ND |
 | 1 | L1 | 3.3u (SRP7028A-3R3M) | `L_Bourns_SRP7028A_7.3x6.6mm` | Bourns | SRP7028A-3R3M |  |
 | 1 | Q2 | AO4407A | `SOIC-8_3.9x4.9mm_P1.27mm` | Alpha & Omega Semiconductor | AO4407A | 785-1022-1-ND |
 | 2 | Q3, Q7 | 2N7002 | `SOT-23` | onsemi | 2N7002LT1G | 2N7002LT1GOSCT-ND |
