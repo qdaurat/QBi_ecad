@@ -194,6 +194,11 @@ Every part except two is chosen from Digi-Key with **In Stock + Normally Stockin
 - **Price check (Digi-Key snapshots, 2026-11-11, qty 1):** LTC2955 ~$8 (the priciest part, kept: it is the button/runstop core), WSL2512 2 mΩ ~$2.50,
   AP64501 ~$2.15, SRP7028A ~$1, NXU0101 ~$0.27, passives $0.10–1.00. Contradictory snapshots: SRP7028A (140 vs 4,481 in stock) and C13 Yageo 2.7 nF (~3,000,
   20-week lead). If the BOM Manager flags C13, KEMET C0805C272J5GACTU (~9k in stock) is the drop-in.
+- **Full cost, one board (Digi-Key snapshots, 2026-11-15):** **≈ $41.70** for the fitted Digi-Key parts (+ $0.40 for R30–R33 if fitted), before shipping;
+  plus the XT30PW-M (LCSC/Amazon) and the owner's BNO085 module. ICs $16.11 (LTC2955 $7.90, INA226 $3.19, TPS3808-Q1 $2.33, AP64501 $2.15, 2× NXU0101 $0.54),
+  capacitors $11.03 (11× 22 µF $7.38, 2× KEMET 1 µF $2.76), power path $6.85 (R7 $2.54, L1 $1.16, Q2 $1.09, F1 holder $1.03–1.41, D1 $0.64, fuse $0.39),
+  connectors $5.15 (J1 $3.25), resistors $1.82, small transistors/diodes $0.74. The KEMET 1 µF (C2, C3) at $1.38 each is the outlier: a $0.10-class
+  0805 1 µF 50 V X7R would save ~$2.50 if one is in stock. TPS3808G01QDBVRQ1 stock disagreed between snapshots (1,901 vs 0, next stock Jan 2027).
 - **Digi-Key part numbers** are filled in where confirmed; the BOM Manager matches the rest by MPN.
 - **Fields:** every symbol has `Manufacturer`, `MPN` and `DigiKey` fields; test points are excluded from the BOM.
 
