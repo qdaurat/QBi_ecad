@@ -200,15 +200,17 @@ Every part except two is chosen from Digi-Key with **In Stock + Normally Stockin
 **Footprints:** all 72 checked by script (J9 uses stock `Connector_JST:JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal`, added 2026-11-11): each footprint exists, every symbol pin has a pad with the same number, and the XT30's "+" pad is J2 pin 2.
 The 6 added on 2026-11-12 are stock too: J10/J11 (since 2026-11-15 `Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal`, the same as J3, with KiCad's STEP model) and R30–R33 `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder`.
 J4–J8 changed on 2026-11-13 from the right-angle Mini-SPOX 22-05-7035 (`QBi_footprints:CONN_22057035_MOL`) to the vertical 22-03-5035, stock footprint
-`Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` (same pinout; the servos' 5264 housings fit both).
+`Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` (same pinout; the servos' 5264 housings fit both). Since 2026-11-15 they use a copy of it,
+`QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical`, that carries Molex's STEP.
 - J1 now uses KiCad's stock `PinSocket_2x20_P2.54mm_Vertical` (pad-for-pad identical to V1's copy, and its 3D model resolves).
 - U7 uses the new `QBi_footprints:BNO085_Module_10pin_P2.54mm`: V1's footprint had the header at **2.50 mm pitch**; it is now 2.54 mm. Check the module's
   mounting holes (21 mm apart) against the real board.
 - J2 and L1 are copies of stock footprints with local 3D models. U4 has the hand-solder exposed-pad vias, and F1 (Keystone 3549-2) is drawn from Keystone's catalog.
 
-**3D models (2026-11-11):** XT30, SRP7028A and Molex STEP files are in `libraries/3dmodels/` and aligned (checked with renders). F1 has a placeholder box model.
-Still missing: `QBi_V0_A_IMU_BNO085.STEP` (the owner will export it from the CAD), and the vertical Mini-SPOX (J4–J8): its stock footprint points at
-`Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical.step`, which this KiCad install doesn't have (download it from Molex if the 3D view matters). See `libraries/3dmodels/README.md`.
+**3D models (complete since 2026-11-15):** every part has one. The custom ones are in `libraries/3dmodels/` and aligned with renders (values in its README):
+XT30, SRP7028A (2026-11-11), and on 2026-11-15 the BNO085 module (owner's CAD export), the Keystone 3549-2 (Keystone's STEP, replacing the placeholder boxes)
+and the vertical Mini-SPOX 22-03-5035 (Molex's STEP; KiCad's own model for the stock footprint isn't installed, so J4–J8 use a local copy of the footprint).
+The BNO085 STEP puts the chip at the footprint origin, so U7 was moved 3.46 mm to put the chip itself on the robot's centre line (y = 95).
 Downloaded models usually need an offset/rotation tweak in the footprint editor.
 
 ## Fuse (changed 2026-11-11)
@@ -238,8 +240,8 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
 | Bottom edge, left to right | J2 XT30, F1 fuse holder (fuse head ~5 mm past the edge), J3 runstop next to the fuse, D1 TVS standing in the corner by H3 |
 | Just above the bottom edge | TP1 (VBAT), Q2 and R7 in a line: F1's VBAT legs → TP1 → Q2 pins 1–3; Q2 pins 5–8 → R7 pad 1 (2 mm). R7 pad 2 (VSYS) sits right under J8 pin 2, the bank's VSYS line |
 | Buck: a vertical column right of J9 | C19 and TP3 at the top, L1 with C15–C17 east of it, U4 turned 90° (VIN pins down, SW/GND/COMP/FB up), C12 (BST) west of U4, R15/R16 at FB, C8/C9 lying under the VIN pins with their GND pads outboard, C6/C7 standing below. Bottom: C10 under C8/C9's VSYS pads, R17/C13/C14/C11 east of U4. U4's back pad stays clear |
-| IMU | U7 moved right (body 138.9–164.5 × 87.3–102.7), still centred on y = 95, header toward J1 (pins 1–4 at its right end). Module centre ~25 mm from L1 (was ~15 mm). Its mounting holes are at (141.2, 100.2) and (162.2, 100.2) |
-| Bottom, under the IMU | The servo-bus cluster (U8, U9, R22–R24, C22–C24, D4), same arrangement as before, 22 mm further right. R25 joined it (it was on top with a small +5V island) |
+| IMU | U7 moved right, header toward J1 (pins 1–4 at its right end). **The BNO085 chip is on y = 95** (U7 origin at 151.70, 95.00; the module's STEP puts the chip at the footprint origin), so the module body is 138.9–164.5 × 83.8–99.3. ~25 mm from L1 (was ~15 mm). Its mounting holes are at (141.2, 96.75) and (162.2, 96.75); the bottom parts stay > 2.5 mm from them |
+| Bottom, under the IMU | The servo-bus cluster (U8, U9, R22–R24, C22–C24, D4), same arrangement as before, 22 mm further right and 2 mm up. R25 joined it (it was on top with a small +5V island) |
 | Bottom, rear corner | U1 (with C1, C2, R2) under Q2; U3 (with R8, C5) under R7 for the Kelvin taps; U2/R3 and Q3/R4 (KILL_N) between them and the IMU; Q7, R26, R27 under J3's body |
 | Bottom, front | R28/R29 on J9's pin 2/3 rows, C27 and C4 below them; R30–R33 (eye pull-ups, not fitted) east of J11's and J10's pins |
 | Test points | TP1 VBAT, TP2 VSYS (in the band), TP3 +5V (in the output copper), TP4 GND, TP5 SERVO_DATA next to J4 |
@@ -250,8 +252,8 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
   This is the audit's lesson: last time a +5 V strip there forced every J1 signal onto the bottom and through the buck's ground.
 - **+5V to the Pi:** L1 pad 2 → C19 → J9 pin 1 → up the 1.3 mm channel between H4 and J1 pin 1 → pins 2 and 4, poured on both layers in the channel (~2 mΩ).
   C15–C17 and TP3 sit on the same pour. A 0.4 mm track is enough for the small +5V loads (servo cluster, U2/R3, R26).
-- **VSYS:** the bank pour on the pin-2 line from R7 pad 2, as before. The buck branch is a band (≥ 2.8 mm) along y ≈ 103.5–107 from R7 / J8 pin 2 (passing under
-  J8 pin 3) to C6/C7 and C8/C9. It runs just below the IMU module, ~8 mm from its centre: one more reason for `GAME_ROTATION_VECTOR`.
+- **VSYS:** the bank pour on the pin-2 line from R7 pad 2, as before. The buck branch is a band (≥ 2.8 mm) along y ≈ 100.5–107 from R7 / J8 pin 2 (passing under
+  J8 pin 3) to C6/C7 and C8/C9. It runs just below the IMU module, ~6–10 mm from the chip: one more reason for `GAME_ROTATION_VECTOR`.
 - **VBAT / VSW:** pours F1 → TP1 → Q2 → R7, all within 10 mm.
 - **Eyes and lidar** (6 signals from J1 pins 26–33, at the rear end of J1) **go west on the bottom** at y ≈ 74–77, just below the socket body. The lidar pair ends in R28/R29
   east of J9. The eye pairs pass above J9 pin 1 and run south on the bottom under J9's and J11's bodies (x 112–117, nothing else is there) into the eye connectors'
@@ -279,7 +281,7 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
 - **Fuse holder:** check the Keystone 3549-2 footprint against a real part (it's drawn from the catalog). Check the fuse head (~5 mm past the edge) clears the frame.
 - **Digi-Key:** upload `QBi_PHAT_digikey_bom.csv` to the BOM Manager and re-check stock. Buy the XT30PW-M from LCSC/Amazon.
 - **QBi_Core:** point the lidar driver at `/dev/ttyAMA4` (460800) and add `dtoverlay=uart4-pi5`.
-- **3D models:** only the BNO085 module's STEP is missing.
+- **3D models:** complete (2026-11-15).
 - **BNO085 module:** confirm the header pitch (2.54 mm) and the mounting-hole spacing (21 mm) against the real board.
 - **Button harness:** wire it to the Marionette J4 pinout (1 = GND, 2 = LED−, 3 = LED+, 4 = switch) with **no resistor across the switch**. The ELE-E035 drawing doesn't
   match the Marionette board, and the owner says it is wrong.
@@ -308,7 +310,7 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
 | 1 | J1 | RPi5_GPIO | `PinSocket_2x20_P2.54mm_Vertical` | SparkFun Electronics | PRT-16764 |  |
 | 1 | J2 | XT30PW-M (BATTERY) | `AMASS_XT30PW-M_1x02_P2.50mm_Horizontal` | AMASS | XT30PW-M | not at Digi-Key (LCSC / Amazon) |
 | 3 | J3, J10, J11 | RUNSTOP_BTN, EYE_L, EYE_R | `JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal` | JST Sales America | S4B-PH-K-S(LF)(SN) | 455-1721-ND |
-| 5 | J4, J5, J6, J7, J8 | SERVO1-5 | `Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` | Molex | 0022035035 | WM18887-ND |
+| 5 | J4, J5, J6, J7, J8 | SERVO1-5 | `QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` | Molex | 0022035035 | WM18887-ND |
 | 1 | J9 | LIDAR | `JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal` | JST Sales America | S5B-XH-A(LF)(SN) | 455-2242-ND |
 | 1 | L1 | 3.3u (SRP7028A-3R3M) | `L_Bourns_SRP7028A_7.3x6.6mm` | Bourns | SRP7028A-3R3M |  |
 | 1 | Q2 | AO4407A | `SOIC-8_3.9x4.9mm_P1.27mm` | Alpha & Omega Semiconductor | AO4407A | 785-1022-1-ND |

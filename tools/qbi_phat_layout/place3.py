@@ -115,17 +115,18 @@ for ref, y in (("R17", 87.60), ("C13", 89.70), ("C14", 91.80), ("C11", 93.90)):
     place(ref, 135.60, y, 0, True)                       # compensation (U4 pin 6) and soft-start (pin 4), stacked east of U4
 
 # ------------------------------------------------ IMU: moved right, still centred on y = 95 (body 138.9..164.5 x 87.29..102.71)
-place("U7", 151.70, 98.46, 0)
+place("U7", 151.70, 95.00, 0)                           # the module STEP puts the BNO085 chip at the footprint origin: chip on y = 95
 place("TP5", 163.00, 76.50, 0)                           # SERVO_DATA, next to J4 pin 3
 
-# ------------------------------------------------ servo-bus cluster: bottom, under the IMU (same arrangement as before, +22 mm in x)
-for ref, x, y, rot in (("C22", 155.6, 92.2, 90), ("C23", 161.4, 93.2, 90), ("C24", 146.6, 92.2, 90), ("D4", 153.6, 96.4, 0),
-                       ("R22", 158.2, 95.6, 0), ("R23", 153.0, 92.6, 90), ("R24", 149.5, 95.4, 0), ("U8", 158.5, 92.2, 0),
-                       ("U9", 149.5, 92.2, 0)):
+# ------------------------------------------------ servo-bus cluster: bottom, under the IMU (same arrangement as before, +22 mm in x, -2 mm in y)
+# kept > 2.5 mm from the module's mounting holes (141.2 / 162.2, 96.75) in case they get screws or standoffs
+for ref, x, y, rot in (("C22", 155.6, 90.2, 90), ("C23", 161.4, 91.2, 90), ("C24", 146.6, 90.2, 90), ("D4", 153.6, 94.4, 0),
+                       ("R22", 158.2, 93.6, 0), ("R23", 153.0, 90.6, 90), ("R24", 149.5, 93.4, 0), ("U8", 158.5, 90.2, 0),
+                       ("U9", 149.5, 90.2, 0)):
     f = fp(ref)
     assert f.IsFlipped() and abs(f.GetOrientationDegrees() - rot) < 0.1, ref
     f.SetPosition(V(x, y))
-place("R25", 158.20, 97.80, 0, True)                     # SERVO_DATA pull-up to +5V, now with the cluster (no +5V island on top)
+place("R25", 153.60, 97.40, 0, True)                     # SERVO_DATA pull-up to +5V, now with the cluster (no +5V island on top)
 
 # ------------------------------------------------ bottom-right: button / KILL / INA226 / LED
 place("U1", 159.60, 111.30, 0, True)                     # LTC2955 under Q2 (EN_N to Q2 pin 4, PB_N to J3 pin 4)

@@ -44,9 +44,11 @@ pick up where the last one stopped. **Record requirement changes here.** V2's sc
 - [ ] Upload `boards/QBi_PHAT/QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager and report any line that isn't in stock (stock was read from search snapshots).
 - [ ] Buy the **XT30PW-M** (Amass) from LCSC or Amazon. Digi-Key doesn't sell it.
 - [ ] Check **J1 = SparkFun PRT-16764** (13.5 mm body → 16.0 mm board gap, matching V1's 16 mm standoffs, ~6 mm above the cooler). Use PRT-16763 with 18.5 mm standoffs if more room is needed.
-- [ ] Export the **BNO085 module STEP** (`QBi_V0_A_IMU_BNO085.STEP`) from the CAD into `libraries/3dmodels/`. (XT30, SRP7028A and Molex were done and aligned 2026-11-11.)
+- [x] ~~Export the BNO085 module STEP~~: done (`QBi_ELE_006_IMU_BNO085.STEP`), aligned 2026-11-15 with the Keystone 3549-2 and Molex 22-03-5035 STEPs.
 - [ ] Check the **Keystone 3549-2** fuse holder footprint against a real part (it's drawn from the catalog), and that the fuse head (~5 mm past the board edge) clears the frame.
+  (2026-11-15: Keystone's own STEP puts all four legs in the footprint's holes, so footprint and model agree.)
 - [ ] **Measure the BNO085 module:** header pitch (expected 2.54 mm; V1's footprint said 2.50) and mounting-hole spacing (expected 21 mm).
+  (2026-11-15: the owner's CAD export agrees with both, pins and holes land on the footprint; a caliper check on the real module is still worth it.)
 - [ ] Wire/crimp the **runstop button harness** to the Marionette J4 pinout (1 GND, 2 LED−, 3 LED+, 4 switch) with **no resistor across the switch**.
 - [ ] **Eye cables:** check each OLED module's pin order on its silkscreen (expected GND VCC SCL SDA = J10/J11 pins 1–4, straight through), then crimp XHP-4 ↔ 4-way Dupont.
   If a module says VCC GND SCL SDA, swap wires 1 and 2 at the Dupont end. **J11 (upper) = right eye, J10 (lower) = left eye.**
@@ -64,7 +66,7 @@ pick up where the last one stopped. **Record requirement changes here.** V2's sc
 0. When the owner has routed the board: review it (net-coloured SVG of zone fills/tracks, ground under U4/C8–C10, the +5V channel past H4, GND islands, DRC),
    then push `phat-compact-layout` and open the PR (ask first).
 1. Generate fab outputs into `released/` (Gerbers, drill, BOM, positions) with `kicad-cli` once the owner confirms the rear clearance and the BOM stock.
-2. When the BNO085 STEP arrives: align it (render method in `libraries/3dmodels/README.md`) and check the BNO085 chip sits on y = 95 (the robot's centre line).
+2. ~~Align the BNO085 STEP, chip on y = 95~~: done 2026-11-15 (the chip is at the footprint origin; U7 moved to y = 95).
 3. Apply whatever the Digi-Key upload turns up: swap parts, keeping the symbol fields, the README BOM and the CSV in sync.
 4. QBi_Core (separate repo, only when asked): INA226 driver (not INA228), the runstop/power button handler, lidar on `/dev/ttyAMA4`, the eyes process (i2c0/i2c3, `luma.oled`),
    and `config.txt` changes (see "Open items" below).
@@ -74,7 +76,7 @@ pick up where the last one stopped. **Record requirement changes here.** V2's sc
 boards/<Board>/        one KiCad project per board (+ project fp-lib-table / sym-lib-table)
 libraries/symbols/     shared symbol libraries
 libraries/footprints/  ONE flat footprint folder (owner: no sub-folders), nickname QBi_footprints
-libraries/3dmodels/    STEP/VRML models (README lists them, alignment values, and what's missing)
+libraries/3dmodels/    STEP models (README lists them and their alignment values)
 released/              fab outputs for released revisions (none yet)
 ```
 - Project lib tables use `${KIPRJMOD}/../../libraries/...`, so boards must sit exactly two levels deep.
@@ -82,7 +84,7 @@ released/              fab outputs for released revisions (none yet)
 
 | Library nickname | Contents |
 |---|---|
-| `QBi_footprints` (footprints) | **One flat folder** `libraries/footprints/` (KiCad loads a plain folder of `.kicad_mod` files; no `.pretty` needed). Holds V1's footprints (2×20 socket, `IMU_BNO085_ref`, UBEC, SN74xx126, battery pads, Keystone 3557-2), Molex 22-05-7035 Mini-SPOX, and V2's: XT30PW-M, SRP7028A, AP64501 SO-8EP (hand-solder vias), Keystone 3549-2 fuse holder, `BNO085_Module_10pin_P2.54mm`. V1's project keeps its old nicknames `rpi5_board_footprint` / `ul_22057035` as aliases of the same folder |
+| `QBi_footprints` (footprints) | **One flat folder** `libraries/footprints/` (KiCad loads a plain folder of `.kicad_mod` files; no `.pretty` needed). Holds V1's footprints (2×20 socket, `IMU_BNO085_ref`, UBEC, SN74xx126, battery pads, Keystone 3557-2), Molex 22-05-7035 Mini-SPOX, and V2's: XT30PW-M, SRP7028A, AP64501 SO-8EP (hand-solder vias), Keystone 3549-2 fuse holder, `BNO085_Module_10pin_P2.54mm`, and (2026-11-15) a copy of the stock `Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` that carries Molex's STEP (J4–J8). V1's project keeps its old nicknames `rpi5_board_footprint` / `ul_22057035` as aliases of the same folder |
 | `rpi5_hat_power_board_symbols` | V1 symbols, rebuilt from V1's schematic cache (Mini-SPOX, BNO085, SN74AHCT126, UBEC, battery input, 3557-2) |
 | `QBi_symbols` | Symbols added for V2: NXU0101, LTC2955-2, AP64501, AO4407A |
 
@@ -116,6 +118,10 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   (`cmd /c mklink /J`). Keep a known-good `.kicad_pro` beside it, and copy only the `.kicad_pcb` back.
   **Restore that `.kicad_pro` before every `kicad-cli pcb drc`** (2026-11-15): a `Save()` in the copy rewrote it and DRC reported false 0.2 mm clearance errors on U1's pins.
 - Stock footprints on Windows: `C:\Program Files\KiCad\10.0\share\kicad\footprints\<lib>.pretty` (`pcbnew.FootprintLoad`).
+- 3D alignment: `tools/qbi_phat_layout/model_check.py` (one footprint + model on a scratch board, top/front/right renders). `FOOTPRINT.Models()` is a
+  copy in SWIG, so editing it does nothing: write the `(model …)` block as text. Manufacturer STEPs come in any orientation (Molex's 22-03-5035 is upside
+  down, Keystone's 3549-2 is Y-up): read the per-axis vertex levels to find the board face before guessing offsets.
+- Datasheet pages as images: `pip install --target <scratch>\pylib pypdfium2` with KiCad's Python, then `pdf[i].render(scale=2).to_pil().save(...)`.
 - Placement review picture: `tools/qbi_phat_layout/render_place.py` (courtyards per side, net-coloured pads, ratsnest) and `kicad-cli pcb render --side top/bottom`.
 
 ## Tooling (macOS, KiCad 10.0.x)
@@ -334,7 +340,7 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - Owner: decide on the Q2 gate network (see "Resume here").
 - J1 = PRT-16764: confirm the fit over the Pi 5 + Active Cooler (owner: ~6 mm of room with 16 mm standoffs, ~8 mm possible with taller ones).
 - Owner: upload `QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager for live stock. Buy the XT30PW-M from LCSC/Amazon (not at Digi-Key).
-- STEP models: only the BNO085 module is missing (`libraries/3dmodels/README.md`). F1 uses a placeholder box model.
+- STEP models: complete since 2026-11-15 (`libraries/3dmodels/README.md` has the alignment values).
 - BNO085 module: confirm the 2.54 mm pitch and the 21 mm hole spacing on the real board.
 - QBi_Core updates: lidar driver → `/dev/ttyAMA4` at 460800 + `dtoverlay=uart4-pi5`. `BUS_DIRECTION_GPIO` 4 → 17, try kernel RS-485 mode and lower `Return_Delay_Time`, add an **INA226** battery driver (not INA228). (The GPIO23 servo enable no longer exists.)
   Add the button handler: time GPIO22, short press = runstop toggle (broadcast torque-off, then blink GPIO23 at 1 Hz), hold 2 s = `systemctl poweroff` (fast-blink first).

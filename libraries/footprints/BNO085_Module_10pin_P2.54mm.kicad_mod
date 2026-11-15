@@ -353,7 +353,7 @@
 		)
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../../libraries/3dmodels/QBi_V0_A_IMU_BNO085.STEP"
+	(model "${KIPRJMOD}/../../libraries/3dmodels/QBi_ELE_006_IMU_BNO085.STEP"
 		(offset
 			(xyz 0 0 2.6)
 		)
@@ -361,7 +361,7 @@
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz -0 -0 90)
+			(xyz 0 0 90)
 		)
 	)
 )

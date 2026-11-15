@@ -54,6 +54,9 @@ The owner removed the fan cutout and asked for the smallest board; the owner rou
 3. `silk3.py IN OUT`: `silk2.py` without the cutout (outline read from the board); servo-bank references inside each header's outline.
 4. `render_place.py BOARD OUT.svg [--gnd]`: placement picture (courtyards per side, pads coloured per net, MST ratsnest), then
    `msedge --headless=new --screenshot=out.png --window-size=W,H file:///OUT.svg` (it prints W H).
+5. `models3d.py <repo>` (text-level, run on the repo after `place3.py`/`silk3.py`): the BNO085, Keystone 3549-2 and Molex 22-03-5035 STEPs into the
+   footprints, the schematic (J4–J8 → `QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical`) and the board. Values found with
+   `model_check.py FP_DIR FP_NAME MODEL "ox,oy,oz" "rx,ry,rz" OUTDIR` (scratch board, top/front/right renders).
 Run them on a project copy (`w/boards/QBi_PHAT` + `w/libraries` junction), put the known-good `.kicad_pro` back before `kicad-cli pcb drc` (pcbnew's `Save()`
 rewrote it again and DRC then reported false clearance errors on U1's 0.65 mm pitch), and copy only the `.kicad_pcb` back.
 

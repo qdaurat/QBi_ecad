@@ -8348,7 +8348,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
+		(property "Footprint" "QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 307.34 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -10230,7 +10230,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
+		(property "Footprint" "QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 241.3 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -10689,7 +10689,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
+		(property "Footprint" "QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 340.36 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -10804,7 +10804,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
+		(property "Footprint" "QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 373.38 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -10919,7 +10919,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
+		(property "Footprint" "QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 			(at 274.32 142.24 0)
 			(hide yes)
 			(show_name no)
