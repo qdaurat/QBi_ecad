@@ -37,7 +37,7 @@ pick up where the last one stopped. **Record requirement changes here.** V2's sc
 - **Branch:** work happens on `add-qbi-boards` and goes into `main` by GitHub pull request (PR #1 on 2026-11-08; the eye displays and the re-layout on 2026-11-14).
 
 **Owner's to-do list (manual; tick off as they come back):**
-- [ ] **Route the 65 × 56 board** (README "PCB layout" → *Routing plan*: J1 signals east on top under J1, +5V up the H4 channel, eye/lidar lanes west on the bottom,
+- [ ] **Route the 65 × 56 board** (step-by-step guide with pad coordinates and pour widths: `boards/QBi_PHAT/ROUTING.md`; J1 signals east on top under J1, +5V up the H4 channel, eye/lidar lanes west on the bottom,
   no signals on the bottom under U4/C8–C10). Fill the GND zones (B). Then Claude can review it (net-coloured picture, buck ground, DRC).
 - [ ] **Check the room above the HAT at the rear:** the vertical servo plugs need ~20 mm with the cable bend (the owner's "minimise height" rule; accepted for the bank).
 - [ ] Optional: run F8 once (footprints carry the symbol paths, so it should only sync fields).
