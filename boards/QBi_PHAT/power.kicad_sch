@@ -3773,7 +3773,7 @@
 		)
 		(uuid "8376e847-d1ed-4a8c-8388-ada6b63f7f3c")
 	)
-	(text "J3 = runstop/power button, Marionette J4 pinout: 1 = GND, 2 = LED-, 3 = LED+, 4 = switch -> PB_N.\nLED: R26 from +5V_HAT, switched by Q7. R27 holds Q7 on, so the LED is solid from power-up; the Pi pulls\nGPIO23 low to blink it (1 Hz = runstop). No resistor across the switch in the harness: it would hold PB_N low.\nD5 (not fitted): fit it to read the button directly on GPIO25 if ~INT turns out to latch."
+	(text "J3 = runstop/power button, Marionette J4 pinout: 1 = GND, 2 = LED-, 3 = LED+, 4 = switch -> PB_N.\nLED: R26 from +5V_HAT, switched by Q7. R27 holds Q7 on, so the LED is solid from power-up; the Pi pulls\nGPIO23 low to blink it (1 Hz = runstop). No resistor across the switch in the harness: it would hold PB_N low.\n~INT goes high again as soon as the button is released (LTC2955 datasheet, fig. 4)."
 		(exclude_from_sim no)
 		(at 16 189 0)
 		(effects
@@ -3807,7 +3807,7 @@
 		)
 		(uuid "66a73e40-6838-4cc4-aed2-a2bc32f53c8b")
 	)
-	(text "Values from the AP64501 datasheet 5 V reference design. Vout = 0.8 V x (1 + R15/R16) = 5.14 V.\nR13/R14 set the start-up UVLO to ~5.8 V. C11 = ~40 ms soft-start. Exposed pad (pin 9) to GND through thermal vias\n(solder it from the back with an iron, or use hot air).\n+5V_HAT goes straight to the Pi's 5V pins (no ideal diode): don't plug the Pi's own USB-C in while the HAT is fitted."
+	(text "Values from the AP64501 datasheet 5 V reference design. Vout = 0.8 V x (1 + R15/R16) = 5.14 V.\nEN is tied to VIN: the buck starts with VSYS (U2 is the undervoltage cut-off). C11 = ~19 ms soft-start. Exposed pad (pin 9) to GND through thermal vias\n(solder it from the back with an iron, or use hot air).\n+5V_HAT goes straight to the Pi's 5V pins (no ideal diode): don't plug the Pi's own USB-C in while the HAT is fitted."
 		(exclude_from_sim no)
 		(at 16 255.6 0)
 		(effects
@@ -3881,12 +3881,16 @@
 		(uuid "07ecd75d-878d-433d-987f-0cc24a765695")
 	)
 	(no_connect
-		(at 198.12 215.9)
-		(uuid "36459b36-c4ab-433c-9a90-0ec1066dc61a")
+		(at 62.23 55.88)
+		(uuid "41923bd2-b6af-4bff-abb8-6f5a4f34b60f")
 	)
 	(no_connect
 		(at 111.76 170.18)
 		(uuid "564f222a-05b3-4fd3-8f8c-0ed74a1d9fe2")
+	)
+	(no_connect
+		(at 54.61 55.88)
+		(uuid "73c4b831-1a10-4f94-8fd4-de16bad2aafb")
 	)
 	(wire
 		(pts
@@ -4010,16 +4014,6 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 271.78) (xy 161.29 271.78)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2077006b-454a-4c0e-9bd0-93e2688d9ffe")
-	)
-	(wire
-		(pts
 			(xy 149.86 109.22) (xy 147.32 109.22)
 		)
 		(stroke
@@ -4047,16 +4041,6 @@
 			(type default)
 		)
 		(uuid "27db0f5f-cfbb-4fab-a286-ac62f09bea58")
-	)
-	(wire
-		(pts
-			(xy 151.13 271.78) (xy 148.59 271.78)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "295a897d-cbea-4caa-ad26-b2ebe6500927")
 	)
 	(wire
 		(pts
@@ -4157,16 +4141,6 @@
 			(type default)
 		)
 		(uuid "43690ff2-8ec2-470c-adc0-c11ddbd92e57")
-	)
-	(wire
-		(pts
-			(xy 177.8 280.67) (xy 177.8 278.13)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "43c75be5-6cae-4892-be7c-dc7e2d4271fc")
 	)
 	(wire
 		(pts
@@ -4640,16 +4614,6 @@
 	)
 	(wire
 		(pts
-			(xy 190.5 220.98) (xy 190.5 223.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a01343c8-be14-4e79-aaaa-c398aeff3827")
-	)
-	(wire
-		(pts
 			(xy 361.95 40.64) (xy 359.41 40.64)
 		)
 		(stroke
@@ -4697,16 +4661,6 @@
 			(type default)
 		)
 		(uuid "a8ed4642-3f7c-4452-a8f9-102d6715c7fe")
-	)
-	(wire
-		(pts
-			(xy 182.88 215.9) (xy 180.34 215.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ad4aca46-c2ce-43e0-9fc1-645f1f47462c")
 	)
 	(wire
 		(pts
@@ -5050,16 +5004,6 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 288.29) (xy 177.8 290.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f7bd3048-5a9e-4a4f-812f-985b61383c7a")
-	)
-	(wire
-		(pts
 			(xy 233.68 48.26) (xy 233.68 45.72)
 		)
 		(stroke
@@ -5268,16 +5212,6 @@
 		)
 		(uuid "5904a5fb-3881-4880-bbe6-b5ab80a41672")
 	)
-	(label "PB_N"
-		(at 190.5 223.52 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "5ecf34e5-a184-41bc-b9c8-8b93a8e796d3")
-	)
 	(label "BTN_LED_K"
 		(at 147.32 104.14 180)
 		(effects
@@ -5348,16 +5282,6 @@
 		)
 		(uuid "81950cf4-1290-4bb6-91fa-959b638f63d0")
 	)
-	(label "BUCK_EN"
-		(at 161.29 271.78 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "893b0db9-ef8e-4047-9a97-406e730d2588")
-	)
 	(label "UV_SENSE"
 		(at 182.88 151.13 90)
 		(effects
@@ -5407,16 +5331,6 @@
 			(justify left bottom)
 		)
 		(uuid "a928a50b-e00c-4a57-9afa-1e66fadb34e3")
-	)
-	(label "BUCK_EN"
-		(at 177.8 278.13 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b0372a4b-57dc-4531-b441-9c0b48075209")
 	)
 	(label "VBAT"
 		(at 64.77 40.64 0)
@@ -5538,15 +5452,29 @@
 		)
 		(uuid "d88bf428-edc6-4d30-a0a1-9501ff6da0a0")
 	)
-	(label "BUCK_EN"
+	(global_label "VSYS"
+		(shape passive)
 		(at 27.94 279.4 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
-		(uuid "db5cbc00-51c2-48ca-9fd1-b01158fdc81b")
+		(uuid "532623ac-1c37-44e0-a71f-9fcea881ad93")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 27.94 279.4 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(label "BUCK_BST"
 		(at 219.71 274.32 180)
@@ -6136,30 +6064,6 @@
 			)
 		)
 	)
-	(global_label "VSYS"
-		(shape passive)
-		(at 148.59 271.78 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "97b7bdba-8299-4151-9bdb-ef0b0471d088")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 148.59 271.78 180)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(global_label "+5V_HAT"
 		(shape passive)
 		(at 231.14 318.77 90)
@@ -6253,30 +6157,6 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
-			)
-		)
-	)
-	(global_label "BTN_SENSE"
-		(shape passive)
-		(at 180.34 215.9 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "c9eaee8b-ba8e-40e1-96d9-7c9d6043a8f4")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 180.34 215.9 180)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
 			)
 		)
 	)
@@ -6927,6 +6807,118 @@
 			(project "QBi_PHAT"
 				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
 					(reference "#FLG01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 58.42 55.88 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "055aa0cc-2290-4190-944c-4e4c204b68ea")
+		(property "Reference" "F2"
+			(at 58.42 52.018 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10A MINI fuse"
+			(at 58.42 59.742 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 58.42 55.88 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 58.42 55.88 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "BOM only: the 10 A MINI blade fuse that goes in F1 (not on the board)"
+			(at 58.42 55.88 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" ""
+			(at 58.42 55.88 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 58.42 55.88 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0297010.WXNV"
+			(at 58.42 55.88 270)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7115b572-0301-4171-b087-0f53dc197a48")
+		)
+		(pin "2"
+			(uuid "3b492654-e5ab-4f14-81c4-4ae1164146bd")
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
+					(reference "F2")
 					(unit 1)
 				)
 			)
@@ -8901,121 +8893,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Diode:BAT54S")
-		(at 190.5 215.9 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp yes)
-		(uuid "4ae56e32-8fe9-4f8c-b264-f555c929c006")
-		(property "Reference" "D5"
-			(at 190.5 211.53 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "BAT54S"
-			(at 190.5 238.12 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 190.5 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds11005.pdf"
-			(at 190.5 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "NOT FITTED: direct button sense on GPIO25 (anode pin 1, cathode pin 3). Fit only if ~INT turns out to latch."
-			(at 190.5 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "DigiKey" "BAT54S-FDICT-ND"
-			(at 190.5 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "Diodes Incorporated"
-			(at 190.5 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "BAT54S-7-F"
-			(at 190.5 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0b82270a-0935-431a-958f-d2b717415240")
-		)
-		(pin "2"
-			(uuid "c52a5453-1672-4eb9-b9d2-781a321d4488")
-		)
-		(pin "3"
-			(uuid "9286a8c4-0fbd-47e1-aa65-a86d69996c6c")
-		)
-		(instances
-			(project "QBi_PHAT"
-				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
-					(reference "D5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector_Generic:Conn_01x04")
 		(at 154.94 104.14 0)
 		(unit 1)
@@ -9473,83 +9350,6 @@
 			(project "QBi_PHAT"
 				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
 					(reference "#PWR012")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 177.8 290.83 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "61fad5cf-1812-4df4-b3cc-174e10f1b9fa")
-		(property "Reference" "#PWR034"
-			(at 177.8 290.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 177.8 295.43 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 177.8 290.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 177.8 290.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 177.8 290.83 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f468cf34-e13f-4061-a4fd-06e28ed5bcee")
-		)
-		(instances
-			(project "QBi_PHAT"
-				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
-					(reference "#PWR034")
 					(unit 1)
 				)
 			)
@@ -11273,120 +11073,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 177.8 284.48 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a1a95051-1584-4c10-8972-532b15335242")
-		(property "Reference" "R14"
-			(at 180.086 283.21 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "24.9k"
-			(at 180.086 285.75 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 177.8 284.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 177.8 284.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 177.8 284.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "DigiKey" "311-24.9KCRCT-ND"
-			(at 177.8 284.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "RC0805FR-0724K9L"
-			(at 177.8 284.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "YAGEO"
-			(at 177.8 284.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f7aef6d4-2912-47bf-83da-4077dd9c5206")
-		)
-		(pin "2"
-			(uuid "ad6593d5-c738-4fdb-9adf-344b69a2c1b0")
-		)
-		(instances
-			(project "QBi_PHAT"
-				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
-					(reference "R14")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "QBi_symbols:AO4407A")
 		(at 231.14 53.34 0)
 		(unit 1)
@@ -12180,118 +11866,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 154.94 271.78 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c17f4ab3-c58b-47cd-a666-bd3a2ab36725")
-		(property "Reference" "R13"
-			(at 154.94 267.664 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100k"
-			(at 154.94 275.896 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 154.94 271.78 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 154.94 271.78 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 154.94 271.78 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "DigiKey" "311-100KCRCT-ND"
-			(at 154.94 271.78 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "RC0805FR-07100KL"
-			(at 154.94 271.78 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "YAGEO"
-			(at 154.94 271.78 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ffb8ff6f-eae4-4a07-87bf-e47266b2a52a")
-		)
-		(pin "2"
-			(uuid "37fa535e-9b13-4a7d-90ca-19ac906c5c0c")
-		)
-		(instances
-			(project "QBi_PHAT"
-				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
-					(reference "R13")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:Fuse")
 		(at 58.42 40.64 90)
 		(unit 1)
@@ -12398,119 +11972,6 @@
 			(project "QBi_PHAT"
 				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
 					(reference "F1")
-					(unit 1)
-				)
-			)
-		)
-	)
-
-	(symbol
-		(lib_id "Device:Fuse")
-		(at 58.42 55.88 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "055aa0cc-2290-4190-944c-4e4c204b68ea")
-		(property "Reference" "F2"
-			(at 58.42 52.018 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10A MINI fuse"
-			(at 58.42 59.742 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 58.42 55.88 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 58.42 55.88 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "BOM only: the 10 A MINI blade fuse that goes in F1 (not on the board)"
-			(at 58.42 55.88 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "DigiKey" ""
-			(at 58.42 55.88 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "Littelfuse"
-			(at 58.42 55.88 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "0297010.WXNV"
-			(at 58.42 55.88 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7115b572-0301-4171-b087-0f53dc197a48")
-		)
-		(pin "2"
-			(uuid "3b492654-e5ab-4f14-81c4-4ae1164146bd")
-		)
-		(instances
-			(project "QBi_PHAT"
-				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
-					(reference "F2")
 					(unit 1)
 				)
 			)
@@ -15329,13 +14790,5 @@
 				)
 			)
 		)
-	)
-	(no_connect
-		(at 54.61 55.88)
-		(uuid "73c4b831-1a10-4f94-8fd4-de16bad2aafb")
-	)
-	(no_connect
-		(at 62.23 55.88)
-		(uuid "41923bd2-b6af-4bff-abb8-6f5a4f34b60f")
 	)
 )

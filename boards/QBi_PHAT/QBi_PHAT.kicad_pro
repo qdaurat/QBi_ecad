@@ -178,7 +178,6 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
-          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -190,7 +189,6 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
-          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -202,7 +200,6 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
-          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -589,27 +586,8 @@
     "meta": {
       "version": 5
     },
-    "net_colors": {},
-    "netclass_assignments": {
-      "/Power + 5V/VBAT": [
-        "Power"
-      ],
-      "/Power + 5V/VBAT_IN": [
-        "Power"
-      ],
-      "/Power + 5V/VSW": [
-        "Power"
-      ],
-      "VSYS": [
-        "Power"
-      ],
-      "+5V_HAT": [
-        "Power5V"
-      ],
-      "/Power + 5V/BUCK_SW": [
-        "Power5V"
-      ]
-    },
+    "net_colors": null,
+    "netclass_assignments": null,
     "netclass_patterns": []
   },
   "pcbnew": {
@@ -618,7 +596,7 @@
       "netlist": "",
       "plot": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "F:/QBi V1/QBi_Part_Catalog/QBi_ELE/QBi_PHAT.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""

@@ -5,7 +5,16 @@ The software lives in `~/repos/QBi_Core`; read its CLAUDE.md, especially "Known 
 hardware problems were diagnosed. This file keeps the design context and lessons per board, so a new session can
 pick up where the last one stopped. **Record requirement changes here.** V2's scope changed several times.
 
-## ▶ Resume here (last session: 2026-11-14)
+## ▶ Resume here (last session: 2026-11-14, design audit on the Windows PC)
+**Design audit (2026-11-14, second session that day; README "Design audit" has the table):**
+- Every circuit was checked against its datasheet and the PCB against the netlist. The wiring was correct.
+- **Buck ground:** four signals crossed the bottom copper under U4 and left its exposed pad on a <1 mm ground neck. Nine nets were re-routed
+  (`tools/qbi_phat_layout/audit_route.py`); the bottom under U4/C8–C10 is ground only now.
+- **Removed:** R13/R14 (EN tied to VIN), D5 + BTN_SENSE (GPIO25 free), TP6–TP8. **Changed:** R28/R29 1k → 470 Ω, U7 header pads 2.0 → 1.7 mm (footprint library too).
+- Now 76 parts, 40 nets, 31 Digi-Key BOM lines. ERC 0/0. DRC: 0 unconnected, no errors, the same 14 edge-silkscreen warnings.
+- **The changes are uncommitted in the working tree (branch `main` was checked out).** Commit them on a branch and open a PR, as before.
+- **Waiting on the owner:** the Q2 gate network (3 parts, offered, not applied) and the two schematic notes (answers are in the README's audit section / last chat).
+
 **State:**
 - **Schematic:** QBi_PHAT (V2) is finished (2 sheets, ERC clean). RPLidar C1 is on J9 (UART4) and the eye displays on J10/J11 (i2c0/i2c3).
   Servo headers J4–J8 are vertical Molex Mini-SPOX 22-03-5035 since 2026-11-13.
@@ -32,7 +41,12 @@ pick up where the last one stopped. **Record requirement changes here.** V2's sc
 - [ ] Wire/crimp the **runstop button harness** to the Marionette J4 pinout (1 GND, 2 LED−, 3 LED+, 4 switch) with **no resistor across the switch**.
 - [ ] **Eye cables:** check each OLED module's pin order on its silkscreen (expected GND VCC SCL SDA = J10/J11 pins 1–4, straight through), then crimp XHP-4 ↔ 4-way Dupont.
   If a module says VCC GND SCL SDA, swap wires 1 and 2 at the Dupont end. **J11 (upper) = right eye, J10 (lower) = left eye.**
-- [ ] Answer, then delete, the notes on the servo-bus part of `pi_servo.kicad_sch`: "do we need R23?" and "do we need D4?" (the "A to 5V0" one was answered: keep VCCA at 3V3).
+- [ ] Delete the notes on the servo-bus part of `pi_servo.kicad_sch` once read. Answers (audit, 2026-11-14): **R23, keep** (33 Ω limits the current when U8 and a servo
+  both drive the bus during turnaround, and damps the edge on the cable). **D4, optional** (it clamps cable ringing and ESD to the rails; U8/U9 have their own ESD
+  diodes, so the bus works without it. It does not protect against a VSYS-to-DATA short on a servo plug.) The "A to 5V0" one was answered earlier: keep VCCA at 3V3.
+- [ ] **Decide on the Q2 gate network** (100k + 100 nF gate-to-source, 10k in series with `~EN`; 3 parts, values already in the BOM). It hardens the off state against
+  flux leakage and cuts the turn-on inrush from roughly 75 A to 15–25 A. There is room on the bottom under Q2.
+- [ ] QBi_Core: switch the IMU from `BNO_REPORT_ROTATION_VECTOR` to `BNO_REPORT_GAME_ROTATION_VECTOR` (the magnetometer sits ~10 mm from the buck's supply loop).
 - [ ] **Close KiCad before Claude edits project files.** An open session saving later overwrites scripted edits. On 2026-11-13, KiCad closing
   rewrote `QBi_PHAT.kicad_pro` and dropped the six per-net class assignments. They were restored by hand.
 
@@ -75,6 +89,19 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - **2 layers, 1.6 mm, 1 oz copper** unless there's a reason otherwise.
 - **Battery:** 2S 3000 mAh hobby LiPo (6.0–8.4 V), **charged off the robot**. Servo current measured at ≤1 A each and ≤2 A total in use.
 - STS3215 bus: half-duplex TTL at 1 Mbaud (QBi_Core currently runs 250 k). The servos' internal pull-ups only reach **~3 V**.
+
+## Tooling (Windows PC, KiCad 10.0.6; used for the 2026-11-14 audit)
+- CLI `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`, KiCad's Python `C:\Program Files\KiCad\10.0\bin\python.exe` (`pcbnew` works; `pip install --target <scratch>` works).
+- `git` is not on the PATH: use GitHub Desktop's, `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. The checkout has CRLF line endings (`core.autocrlf=true`):
+  scripted text edits must match `\r\n`.
+- No Java (so no Freerouting) and no poppler. PDF text: `pypdf` installed into a scratch folder. analog.com timed out; a datasheet mirror worked.
+- Board pictures: write an SVG from `pcbnew` data (zone fills, tracks, pads coloured per net), then
+  `msedge --headless=new --screenshot=out.png --window-size=W,H file:///...svg`. `kicad-cli pcb export svg` is one colour per layer, so nets can't be told apart.
+- PowerShell 5.1: `Get-Content`/`Set-Content` re-encode UTF-8 files (µ, Ω, → turn into mojibake). Edit text with `[IO.File]::ReadAllText/WriteAllText` or Python.
+  Filter pcbnew's `swig/python detected a memory leak` lines (hundreds after a `Remove()`).
+- `kicad-cli pcb drc --schematic-parity` reports ~96 "footprint errors" on this board: field differences and NC-pin net names that F8 would sync. They were there before the audit (104).
+- A project copy for scripted work: copy `boards/QBi_PHAT` to `<scratch>\w\boards\QBi_PHAT` and make a junction `<scratch>\w\libraries` → the repo's `libraries`
+  (`cmd /c mklink /J`). Keep a known-good `.kicad_pro` beside it, and copy only the `.kicad_pcb` back.
 
 ## Tooling (macOS, KiCad 10.0.x)
 - CLI: `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`.
@@ -143,8 +170,21 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   - **Missing protection and sensing:** no battery sense, no power switch, no reverse-battery protection.
 - **Known leftovers:** 3 mounting holes all named `REF**`, and the `Raspberry_Pi_4` symbol differs from the current library. Left as-is, because V1 is archival.
 
-## QBi_PHAT (V2, "Power HAT"): schematic done, PCB done (re-laid out 2026-11-13/14)
-**Status (2026-11-14):**
+## QBi_PHAT (V2, "Power HAT"): schematic done, PCB done (re-laid out 2026-11-13/14, audited 2026-11-14)
+**Design audit (2026-11-14), what was found and done:**
+- **Datasheet checks that passed:** AP64501 pinout, 5.14 V feedback, 5 V-row compensation, inductor (ripple ~1.1 A, peak 5.5 A, Isat 12 A); LTC2955 TSOT pinout,
+  `~EN` has an internal 900k pull-up to VIN (no external gate resistor is required), KILL and INT are 6 V pins (5.14 V and 3.3 V on them); INA226, TPS3808, NXU0101 wiring.
+- **`~INT` is confirmed** (LTC2955 datasheet, Operation, fig. 4): released during the timer, "the INT pin is forced high immediately". So D5/GPIO25 went.
+- **AP64501 EN divider was redundant:** with 100k/24.9k the datasheet formulas give on 5.77 V / off 4.92 V, below U2's 5.67 V cut-off. EN is tied to VIN now.
+- **Soft-start is ~19 ms** (Css[nF] = 5.3 × tss[ms]); the earlier "~40 ms" was wrong. Still far inside the KILL blanking.
+- **Layout fault:** PI_TXD, PI_RXD, PWR_OFF and BTN_LED ran on the bottom under U4. The exposed pad's bottom copper was fenced in, with a ~0.7 mm neck to the rest of the ground.
+  - **Cause:** the +5 V strip covers the top layer right below J1, so every J1 signal leaves on the bottom; the I²C tracks ran diagonally across that exit and left one
+    single-track channel for the pins east of them. The IMU header (2.0 mm pads, 0.54 mm gaps) was a second wall.
+  - **Fix:** nine nets ripped and routed together (negotiated routing, 0.2 mm tracks, 0.2 mm spacing), a reserved ground area under U4 (x 116.6–128.3, y 75.9–84.3,
+    both layers) and no signals on top under L1. U7 pads are 1.7 mm. PI_TXD went from 164 mm / 9 vias to 25 mm / 0.
+- **Owner's rule applied:** the Q2 gate network adds parts, so it is offered, not built in.
+
+**Status (2026-11-14, before the audit):**
 - **PCB re-layout (owner, 2026-11-13: "go for a high quality pcb design before anything else"):**
   - **Servo headers:** J4–J8 became **vertical Mini-SPOX 22-03-5035** (WM18887-ND) in **one stacked column at the rear (right) edge**.
     Pin 1 is at x = 173.25, rows are 7 mm apart, and each header is turned 180°, so GND, VSYS and DATA each line up: DATA is one straight top track,
@@ -198,8 +238,8 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
     ≥ 2 s = clean shutdown, then GPIO27 (`gpio-poweroff`) pulls `KILL` low through Q3. The `gpio-shutdown` overlay is gone, because it would shut down on every press.
   - **Hold ~5.3 s (64 ms + 5.2 s/µF × C2 = 1 µF) = forced off in hardware.** This is the only stop that doesn't depend on software, so the runstop is a
     software pause with a hardware kill behind it. Blink only after the torque-off has been sent, so "solid after a press" means the stop didn't happen.
-  - **Unconfirmed:** the LTC2955 datasheet text only says `~INT` stays low "at least 32 ms". The front-page diagram (short pulse → interrupt, stays on) implies it
-    releases when the button does. D5 (BAT54S, not fitted, GPIO25 → PB_N) lets the Pi read the button directly if it doesn't. Check this at bring-up.
+  - **Confirmed from the datasheet (2026-11-14):** `~INT` stays low at least 32 ms, and if the button is released while the turn-off timer runs "the INT pin is
+    forced high immediately" (Operation, fig. 4). D5 (BAT54S, GPIO25 → PB_N, a direct button sense in case it latched) was removed.
   - `KILL` is **ignored for 304–720 ms** after turn-on, and the Pi boots more slowly than that. So `KILL` is pulled up to `+5V_HAT` and the Pi only ever pulls it low.
   - A TPS3808 (now TPS3808G01QDBVRQ1, the standard part was out of stock) also pulls `KILL` low if VSYS drops below ~5.67 V (R5/R6 = 1.3M/100k, filtered by C3),
     in case the Pi hangs. It was 5.95 V with 1.37M, which wasn't confirmed in stock; 5.67 V is still above the buck's ~5.3 V dropout.
@@ -230,8 +270,8 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   stay at V1's positions (H4 added). Servo + lidar connectors on the short edges (left: J9 lidar, J4, J5; right: J6–J8); XT30 + fuse (and J3) on the long bottom edge.
   IMU on the long centre line (y = 95), the robot's front-to-back centre line.
 - **IMU placement:** the BNO085 breakout stays on top (owner's choice). Estimated top-side courtyard area was ~66% without it and ~77% with it (before the 2026-11-09 removals), so small passives and ICs go on the **bottom**. Keep them clear of the Pi 5 cooler and the Ø18 mm cutout zone, and ≤1.8 mm tall.
-- **GPIO:** GPIO4 is deliberately unconnected, because old V1 scripts toggle it; that's why the lidar is on UART4 (GPIO12/13), not UART2 (GPIO4/5). The RS-485 overlay claims GPIO16 as CTS. GPIO0/1 (no EEPROM) and GPIO6/7 = eye displays (i2c0, i2c3). GPIO23 = button LED, GPIO25 = direct button sense (only with D5 fitted).
-  Still free: GPIO5, 8–11, 18–21, 26 (GPIO4 kept unconnected on purpose).
+- **GPIO:** GPIO4 is deliberately unconnected, because old V1 scripts toggle it; that's why the lidar is on UART4 (GPIO12/13), not UART2 (GPIO4/5). The RS-485 overlay claims GPIO16 as CTS. GPIO0/1 (no EEPROM) and GPIO6/7 = eye displays (i2c0, i2c3). GPIO23 = button LED.
+  Still free: GPIO5, 8–11, 18–21, 25, 26 (GPIO4 kept unconnected on purpose).
 - **Stackup: stay 2-layer** (owner, 2026-11-12). On 2 layers with this placement, the autorouter can't give both 100% routed signals and a fully connected ground pour.
   A 4-layer stackup (solid inner GND) was offered and declined; the owner fixes the last ground islands by hand. Don't re-propose it unless asked.
 - **Routing decisions (2026-11-12):**
@@ -265,7 +305,8 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   keep the eyes moving and dim them when idle, because OLEDs burn in) and the two `i2c*-pi5` overlays in `config.txt`.
 - Check that `gpio-poweroff` works on the Pi 5. Fallback: drive GPIO27 from a shutdown hook.
 - Button harness: wire it to the Marionette J4 pinout with no resistor across the switch.
-- Bring-up: confirm `~INT` (GPIO22) goes back high on release after a short press. If not, fit D5 and read the button on GPIO25 (`gpio=25=ip,pu`).
+- Bring-up: watch `~INT` (GPIO22) on a short press (low 32 ms after the press, high again on release, per the datasheet). D5 was removed.
+- Owner: decide on the Q2 gate network (see "Resume here").
 - J1 = PRT-16764: confirm the fit over the Pi 5 + Active Cooler (owner: ~6 mm of room with 16 mm standoffs, ~8 mm possible with taller ones).
 - Owner: upload `QBi_PHAT_digikey_bom.csv` to Digi-Key's BOM Manager for live stock. Buy the XT30PW-M from LCSC/Amazon (not at Digi-Key).
 - STEP models: only the BNO085 module is missing (`libraries/3dmodels/README.md`). F1 uses a placeholder box model.
@@ -314,5 +355,13 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   - a top area kept free of signals above each crowded bottom cluster;
   - parts placed so their ground pad faces a ground region (D1 into the corner ground, R6 onto J7's GND pin);
   - short ground ties under IC bodies.
+- **Audit what the autorouter did around a switching regulator.** DRC said "ground connected" while the buck's exposed pad hung on a 0.7 mm neck. Before routing,
+  reserve the copper under the regulator, its input caps and the path between them (a keepout on both layers), and look at a net-coloured picture afterwards.
+- **A power strip on the top layer right under a connector forces every pin out on the other layer.** Then two tracks that run diagonally across that exit box in all
+  the pins behind them. Plan the pin escape before placing the strip.
+- **Check pad size against pitch on every header.** 2.0 mm pads at 2.54 mm leave 0.54 mm; 1.7 mm pads leave 0.84 mm, which is one track.
+- **Maze routing one net at a time fails where routing them together works.** Each net alone had a clean 20–50 mm path; in sequence they blocked each other in any order.
+  Negotiated routing (route all, raise the cost of clashing cells, repeat) converged in 6 rounds. A "local link" routed without vias fenced the whole corridor: don't.
+- **Test points on signals that are already on a through-hole header are free to delete,** and they can cost a lot of routing (the three nets got ~300 mm shorter once the pads and the detour around the buck were gone).
 - **Time-box autorouter iterations and report early.** After about three rounds that only move the problem, stop and give the owner the trade-off
   (4 layers, a manual touch-up, or more time) instead of iterating silently.

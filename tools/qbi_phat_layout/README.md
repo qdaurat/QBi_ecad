@@ -29,6 +29,23 @@ $QBI_LAYOUT_WORK/
 5. `finish.py` (dangling vias from a DRC report), then `dangle.py` in a DRC loop (trims T-junction stubs, removes dead chains), then `silk2.py` (references).
 6. `analyze.py` (track length per layer, vias) and `islands2.py BOARD [NET]` (copper islands of a net) for checking.
 
+## Design-audit scripts (2026-11-14, run on Windows with `C:\Program Files\KiCad\10.0\bin\python.exe`)
+No Freerouting here: `audit_route.py` has its own router. Both scripts are one-off and already applied.
+1. `audit_sch.py <boards/QBi_PHAT>`: schematic edits (R13, R14, D5, TP6–TP8 out; EN to VSYS; R28/R29 = 470 Ω; notes). Text-level, so the rest of the files is untouched.
+   Check with ERC and a netlist diff.
+2. `audit_route.py strip IN OUT`: removes those footprints, rips PI_TXD, PI_RXD, BUS_DIR, PWR_OFF, BTN_LED, PWR_BTN_N, UART4_RXD, the J1 → U7 legs of I2C_SDA/SCL and the
+   loose GND stitching vias in the corridor. Removals only, then save (SWIG).
+3. `audit_route.py route IN OUT`: bridges U4 pin 3 to pin 2, shrinks U7's header pads to 1.7 mm, then routes the nine nets **together**:
+   - every net is routed with the others' paths as soft obstacles; cells where two paths clash get more expensive each round, until nothing clashes (6 rounds, ~30 s);
+   - `RESERVED` keeps both layers under U4 and the top under L1 free of signals;
+   - 0.2 mm tracks, 0.2 mm spacing, 0.6/0.3 vias.
+   - `audit_route.py probe IN x NET,NET` prints each net's cheapest path alone and which signal tracks it would have to cross (to find what fences a corridor).
+4. `gnd_maze.py IN OUT`: joined the one ground pocket the re-route left (C23-2).
+5. `audit_route.py tidy IN OUT`: J1 pin 22 to no net, R28/R29 values, and the stubs left where R13 and D5 were.
+6. `audit_route.py vias IN OUT x,y ...`: GND vias at the given points (C8/C9 ground pads, south of U4), then a 2.4 mm stitching grid over the buck area and the corridor
+   wherever both layers are ground and a via fits.
+7. `islands2.py` and `kicad-cli pcb drc` to check. Save to a scratch folder and copy only the `.kicad_pcb` back.
+
 ## Freerouting 2.5.0 notes
 - An `(autoroute_settings ...)` block in the DSN aborts its parser: everything after it is lost, so it reports "outline missing" or routes nothing.
 - A `.rules` file (`-dr`) must be named after the DSN's base name, as in `(rules PCB r_prep ...)`.

@@ -4,7 +4,7 @@ V2 of [QBi_RPi5_Hat](../QBi_RPi5_Hat). V1's outline extended 12 mm over the Pi's
 All 40 GPIO pins, 5 servo connectors (one vertical bank) on a 5 V half-duplex bus, 5 V/5 A buck on board, illuminated runstop/power button, battery monitor,
 RPLidar C1 on UART4, two eye displays on their own I²C buses. **The SD-card end (left in the PCB editor) is the robot's front.**
 
-**Status (2026-11-14):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 82 parts, D5 and R30–R33 not fitted, F2 is the BOM-only fuse). Every part is sourced from
+**Status (2026-11-14, after the design audit below):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 76 parts, R30–R33 not fitted, F2 is the BOM-only fuse). Every part is sourced from
 Digi-Key with a checked footprint, except J2 (XT30PW-M) and U7 (owner's BNO085 module), both approved exceptions (see *Parts, footprints and 3D models*).
 **PCB done on 2 layers (re-laid out 2026-11-13/14):** every signal routed and **the ground fully connected** (DRC: 0 unconnected items, no clearance, short,
 courtyard or hole errors). The only DRC warnings left are 14 `silk_edge_clearance`: the front outlines of the edge connectors (J2, J3, J9, J10, J11) sit on the board edge, as expected.
@@ -20,6 +20,34 @@ courtyard or hole errors). The only DRC warnings left are 14 `silk_edge_clearanc
 | `QBi_PHAT.kicad_pcb` | 2 layers, 1.6 mm, 1 oz copper. Fully routed: signals by Freerouting, power and ground pours by script, the last ground pockets joined by a maze router with local rip-up (see *PCB layout*) |
 | `../../libraries/symbols/QBi_symbols.kicad_sym` | New custom symbols: NXU0101, LTC2955-2, AP64501, AO4407A |
 | `../../libraries/footprints/` | One flat footprint folder, nickname `QBi_footprints` (no `.pretty` sub-folders): XT30, SRP7028A, AP64501 SO-8EP, Keystone 3549-2 fuse holder, BNO085 module, Molex Mini-SPOX, V1 parts |
+
+## Design audit (2026-11-14)
+Every circuit was checked against its datasheet (AP64501 Rev. 5-2, LTC2955, INA226, TPS3808, NXU0101) and the PCB against the netlist.
+The wiring was correct. What changed:
+
+| Change | Why |
+|---|---|
+| **Ground under the buck cleared and 9 nets re-routed** | The autorouter had threaded PI_TXD, PI_RXD, PWR_OFF and BTN_LED across the bottom copper under U4 (BTN_LED between the pads of C10). U4's exposed pad, its heat path and main ground return, reached the rest of the ground through a neck under 1 mm wide. The bottom under U4, C8–C10 is now one ground area. See *PCB layout* |
+| **R13, R14 removed, EN tied to VIN** | The divider's UVLO (on 5.77 V, off 4.92 V, datasheet eq. 2/3) sat below U2's 5.67 V cut-off, so it never acted. The datasheet allows EN on VIN (42 V rated). Pins 2 and 3 are bridged on the top layer |
+| **D5 and the BTN_SENSE net (GPIO25) removed** | The open question is answered by the LTC2955 datasheet (Operation, fig. 4): if the button is released while the timer runs, "the INT pin is forced high immediately". GPIO25 is free again |
+| **TP6, TP7, TP8 removed** | PI_TXD, PI_RXD and BUS_DIR can be probed on J1 pins 8, 10 and 11 (their solder joints are on the top side). The detour to the three pads made those tracks 70–165 mm long |
+| **R28, R29: 1k → 470 Ω** | Same part as R26, one BOM line less. The lidar's 3.5 V high level can't push current into a 3.3 V pin through either value |
+| **U7 header pads 2.0 → 1.7 mm** | 2.0 mm pads on a 2.54 mm pitch left 0.54 mm gaps, so the IMU header was a 25 mm wall on both layers. 1.7 mm (the Pi header's pad size) lets one track pass between two pins |
+| **Soft-start is ~19 ms, not ~40 ms** | Css[nF] = 5.3 × tss[ms] (datasheet eq. 7) with C11 = 100 nF. Still far inside the 304 ms KILL blanking |
+
+BOM: 33 → 31 Digi-Key lines, 69 → 67 fitted parts. Checked and left alone: buck feedback (5.14 V), compensation (datasheet 5 V row), inductor (ripple ~1.1 A,
+peak 5.5 A against Isat 12 A and a 6.8 A minimum current limit), LTC2955 pinout and KILL/INT levels (both ≤ 6 V pins), INA226 wiring and address, TPS3808 threshold and delay,
+the servo-bus level shifting, the power-path copper widths.
+
+**Offered, not applied** (they add parts; say the word):
+- **Q2 gate network (3 parts, values already in the BOM):** 100k + 100 nF from gate to source and 10k in series with `~EN`. Today the gate is held off only by the
+  LTC2955's internal 900k pull-up, which the datasheet intends, but: (1) 900k is easily beaten by flux residue on a hand-soldered board (1 MΩ of leakage to ground
+  turns Q2 half on); (2) Q2 switches on in under a microsecond into ~130 µF of ceramics plus the servos, an inrush peak of roughly 75 A against the AO4407A's
+  60 A pulsed rating; (3) plugging the battery in couples a ~2 V gate pulse through Q2's own capacitance. The network cuts the inrush to about 15–25 A.
+- **R2, R8 could go** (the Pi's internal pull-ups on GPIO22/24, `gpio=22,24=ip,pu`). Kept: hardware pull-ups don't depend on `config.txt`.
+
+**For QBi_Core:** it enables `BNO_REPORT_ROTATION_VECTOR`, which fuses the magnetometer. The buck's supply current (up to ~4 A in a loop that passes ~10 mm from the IMU)
+and 12 servo motors will bend that field as the load changes. Use `BNO_REPORT_GAME_ROTATION_VECTOR` (gyro + accelerometer) unless absolute heading is needed.
 
 ## What changed from V1, and why
 QBi_Core's notes (CLAUDE.md "Known issues") show where V1 fell short:
@@ -40,7 +68,7 @@ QBi_Core's notes (CLAUDE.md "Known issues") show where V1 fell short:
   The second review turned it into a runstop as well (next section).
 - **No HAT+ ID EEPROM** (GPIO0/1 unconnected), and no extra IMU cap (the breakout has its own).
 - **All-ceramic, consolidated capacitors.** Every bulk cap is now 22 µF 25 V X5R 1206 (Yageo CC1206MKX5R8BB226): 6 on VSYS, 4 on +5V_HAT.
-  The three 100 µF tantalums are gone. All 100 nF parts are 100 nF 50 V. C11 (soft-start) went from 10 nF to 100 nF, so soft-start is ~40 ms.
+  The three 100 µF tantalums are gone. All 100 nF parts are 100 nF 50 V. C11 (soft-start) went from 10 nF to 100 nF, so soft-start is ~19 ms.
   R24 went from 1k to 10k. The 5 V LED (D3/R18) was dropped, because the button LED shows the same thing.
 
 ## Power / runstop button (LTC2955-2 + Pi), second review 2026-11-09
@@ -59,8 +87,8 @@ One illuminated momentary button (the one used on the Marionette encoder board) 
   (no blink = the stop did not happen). Holding ~5.3 s always cuts power.
 - **Button timing:** while on, every press pulls `~INT` (GPIO22) low 32 ms after the press, until release. The LTC2955's front-page timing shows a short press giving an
   interrupt pulse while power stays on. QBi software times the low pulse. There is **no** `gpio-shutdown` overlay any more, because it would shut down on every press.
-- **D5 (BAT54S, not fitted):** if `~INT` turns out to stay latched after a short press (datasheet text isn't explicit), fit D5 (anode on GPIO25, cathode on `PB_N`)
-  and read the button directly on GPIO25 with its pull-up (`gpio=25=ip,pu`).
+- **`~INT` follows the button** (LTC2955 datasheet, Operation, fig. 4): it goes low 32 ms after the press, stays low at least 32 ms, and is "forced high immediately"
+  when the button is released before the turn-off timer ends. D5 and GPIO25 (a direct button sense, in case `~INT` latched) were removed on 2026-11-14.
 - **LED:** R26 (470 Ω) from +5V_HAT to LED+, Q7 (2N7002) switches LED−. R27 (10k) pulls Q7's gate to 3V3, so the LED is on by default; GPIO23 low = LED off.
   About 4–6 mA, depending on the LED colour.
 - Low battery: the Pi reads the INA226, shuts down and pulls `KILL` the same way. **Backstop:** U2 (TPS3808) pulls `KILL` low if VSYS < ~5.67 V (R5/R6 = 1.3M/100k), filtered over about 0.1 s.
@@ -74,8 +102,8 @@ The lidar was on its USB adapter. It now plugs into **J9**, a JST XH 5-pin right
 - **Pinout** (C1 datasheet p.12; the cable has only 4 wires crimped): 1 = VCC (red), 2 = TX, lidar out (yellow), 3 = RX, lidar in (green), 4 = GND (black), 5 = not used.
 - **Why on the HAT:** at start-up the lidar draws 800 mA, more than the 600 mA total USB budget of a Pi 5 powered through the header. +5V_HAT (5.14 V from a 5 A buck)
   sits inside its 4.8–5.2 V window. It also removes the adapter dongle and frees a USB port.
-- **Signals:** 3.3 V TTL at 460800 8N1, so it wires straight to the Pi with no level shifter. R28/R29 (1k in series) limit current, because the lidar can drive
-  up to 3.5 V into the Pi's 3.3 V input. The RC with the pin capacitance is ~10 ns, which is nothing at 460800 baud.
+- **Signals:** 3.3 V TTL at 460800 8N1, so it wires straight to the Pi with no level shifter. R28/R29 (470 Ω in series, the same part as R26) limit current, because the lidar can drive
+  up to 3.5 V into the Pi's 3.3 V input. The RC with the pin capacitance is ~5 ns, which is nothing at 460800 baud.
 - **Power:** 230–260 mA running, 800 mA at start-up, ripple <150 mV. C27 (22 µF) goes right at J9. No power switch (owner's call): the motor only spins while a
   scan command is active.
 - **Servos vs lidar:** they never share wires. The RP1 has five independent UARTs. Servos are on UART0 (`/dev/ttyAMA0`, half-duplex, addressed by ID); the lidar is on
@@ -113,13 +141,12 @@ The owner may not fit them ("worst case I won't use them"); the connectors cost 
 | 17 | 11 | Servo bus direction (UART0 RTS) |
 | 22 | 15 | Button interrupt (LTC2955 `~INT`, input, active low; timed by QBi software) |
 | 23 | 16 | Button LED (output; low = off, R27 holds it on by default) |
-| 25 | 22 | Direct button sense (input with pull-up; only if D5 is fitted) |
 | 27 | 13 | Power off (output, high = cut power) |
 | 24 | 18 | INA226 alert (input, active low) |
-| 12 / 13 | 32 / 33 | RPLidar C1 TX / RX (UART4, `/dev/ttyAMA4`, 460800 8N1), through R28/R29 (1k) |
+| 12 / 13 | 32 / 33 | RPLidar C1 TX / RX (UART4, `/dev/ttyAMA4`, 460800 8N1), through R28/R29 (470 Ω) |
 | 0 / 1 | 27 / 28 | Left eye display, J10 (i2c0 SDA / SCL, `dtoverlay=i2c0-pi5`) |
 | 6 / 7 | 31 / 26 | Right eye display, J11 (i2c3 SDA / SCL, `dtoverlay=i2c3-pi5`) |
-| 4, 5, 16 | 7, 29, 36 | Unconnected (GPIO4 stays unconnected so V1 scripts that toggle it do nothing; GPIO16 = UART0 CTS) |
+| 4, 5, 16, 25 | 7, 29, 36, 22 | Unconnected (GPIO4 stays unconnected so V1 scripts that toggle it do nothing; GPIO16 = UART0 CTS) |
 
 ## `config.txt`
 ```
@@ -148,7 +175,7 @@ Every part except two is chosen from Digi-Key with **In Stock + Normally Stockin
 | U3 | INA228AIDGSR | **INA226AIDGSR** | INA228 (and INA238) 0 in stock until 2027. INA226 is pin-for-pin the same in VSSOP-10 and keeps address 0x40; 16-bit, no hardware charge counter |
 | U2 | TPS3808G01DBVR | **TPS3808G01QDBVRQ1** | Standard part out of stock until Jan 2027; the automotive version is the same die, package and pinout |
 | L1 | XAL7030-332MEB | **Bourns SRP7028A-3R3M** | XAL7030 no longer at Digi-Key. 3.3 µH, Isat 12 A (2× the 5.5 A peak), 30 mΩ, 2.8 mm tall. Footprint changed to `L_Bourns_SRP7028A_7.3x6.6mm` |
-| D4, D5 | BAT54S,215 (Nexperia) | **BAT54S-7-F** (Diodes) | Nexperia part out of stock until 2027; same SOT-23 pinout |
+| D4 | BAT54S,215 (Nexperia) | **BAT54S-7-F** (Diodes) | Nexperia part out of stock until 2027; same SOT-23 pinout |
 | Q3, Q7 | 2N7002,215 | **2N7002LT1G** (onsemi) | Either works (SOT-23 G-S-D = 1-2-3); onsemi showed the steadier stock |
 | C6–C9, C15–C17, C19, C25, C26 | GRM31CR61E226KE15L | **Yageo CC1206MKX5R8BB226** | Murata part obsolete; 22 µF 25 V X5R 1206, ±20 % |
 | R7 | WSL2512R0020FEA (1 W) | **WSL25122L000FEA18** (2 W) | The 1 W 2 mΩ had 1 piece in stock (48-week lead time); same 2512 size |
@@ -213,14 +240,14 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
   - The buck sits between J1 and the IMU: U4, input caps C8/C9 at VIN, C12 at BST, L1, output caps C15–C17, and C19 at the Pi's 5 V pins.
   - The feedback divider R15/R16 is at U4's FB pin.
   - The power path runs along the bottom right (F1 → Q2 → R7), with TP1/TP2 and C6/C7 (standing, VSYS pad in the band, GND pad above it).
-  - R25 (bus pull-up) is next to a small separate +5V pad area. TP3–TP8 are below J1.
+  - R25 (bus pull-up) is next to a small separate +5V pad area. TP3–TP5 are below J1 (probe PI_TXD, PI_RXD and BUS_DIR on J1 pins 8, 10, 11).
 - **Bottom** (≤ 1.8 mm tall; the gap to the Pi's cooler is ~6 mm):
   - The servo-bus cluster (U8, U9, C22–C24, R22–R24, D4) is under the IMU.
   - The button logic (U1, C1, C2, R2) is under the VSYS band.
   - The INA226 (U3, with R8 and C5) is under the shunt R7, with Kelvin connections from R7's pads. Q3/R4 are next to it.
   - U2 + R3 are below J1.
-  - The buck's input, enable and compensation parts are under U4: C10 under VIN, plus C11, C13, C14, R13, R14, R17.
-  - R28/R29, C27, C4 and R26 are near J9/H4. Q7, R27 and D5 are near J3. R30–R33 (eye pull-ups, not fitted) are under J10/J11.
+  - The buck's decoupling, soft-start and compensation parts are under U4: C10 under VIN, plus C11, C13, C14, R17. EN (pin 3) is bridged to VIN (pin 2) on top.
+  - R28/R29, C27, C4 and R26 are near J9/H4. Q7 and R27 are near J3. R30–R33 (eye pull-ups, not fitted) are under J10/J11.
 
 **Power copper** (top layer, pads connected solid)
 
@@ -237,11 +264,12 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
 **Ground**
 - **Pours:** a ground pour on both layers over the whole board (on top, wherever there's no power copper), 0.2 mm clearance and 0.2 mm minimum width.
   Thermal reliefs (0.4 mm spokes, one spoke accepted) keep the pads hand-solderable.
-- **~135 ground vias:** a ~3 mm stitching grid wherever both layers are ground, a via next to every top-side ground pad, and the repair links below.
+- **~140 ground vias:** a ~3 mm stitching grid wherever both layers are ground, a via next to every top-side ground pad, and the repair links below.
 - **Fixed links placed before routing:** J1 pin 9 → the top-edge ground strip, and C27 (lidar cap) → J9 pin 4.
 - **Every ground pad is on the main ground** (DRC: 0 unconnected items). The last two pockets were joined after routing:
   - U7-2 and C23-2 by a new 0.2 mm ground link with 3 vias, threaded through existing gaps;
-  - R14-2 by a ground link that needed BUCK_EN re-routed around it (local rip-up).
+  - R14-2 by a ground link that needed BUCK_EN re-routed around it (local rip-up). R14 and that link's reason are gone since the audit.
+  - C23-2 again after the audit re-route (one 0.2 mm link with a via).
 - **Top-edge strip:** a thin ground strip along the top edge links J1's outer-row ground pins to H2 and H4.
 
 **Routing**
@@ -249,7 +277,16 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
   The result was imported and the scripted power copper re-added. Ground was stitched, then the remaining pockets were joined by a 0.1 mm-grid maze router
   (two layers, vias allowed) that either only adds copper, or rips up and re-routes just the signal track chains in the way. A rip-up is kept only if the
   refilled board shows the pocket joined and no new one.
-- **Tracks and vias:** tracks are 0.25 mm (0.2 mm for repair links and re-routed segments), with some neck-downs to 0.12 mm in tight spots. Vias are 0.6/0.3 mm.
+- **Audit re-route (2026-11-14):** `tools/qbi_phat_layout/audit_route.py`.
+  - **Why:** see *Design audit*. The cause was structural: the +5 V strip covers the top layer right below J1, so every signal leaves J1 on the bottom, and the two I²C
+    tracks ran diagonally across that exit. The pins east of them (TXD, RXD, DIR, PWR_OFF) had one single-track channel left, and the autorouter went through the buck instead.
+  - **What:** PI_TXD, PI_RXD, BUS_DIR, PWR_OFF, BTN_LED, PWR_BTN_N, UART4_RXD and the J1 → U7 legs of I2C_SDA/SCL were ripped up and routed together as one bundle that
+    drops from J1 past the east side of U4, under L1 on the bottom, and through the IMU header gaps. Nothing but ground is left on the bottom under U4, C8–C10
+    (reserved: x 116.6–128.3, y 75.9–84.3), and no signal runs on top under L1.
+  - **How:** negotiated routing on a 0.1 mm grid: all nets are routed, clashing cells get more expensive, repeat until no two paths clash (6 rounds).
+  - **Result:** PI_TXD 164 → 25 mm (9 → 0 vias), PI_RXD 160 → 26 mm (11 → 2), BUS_DIR 72 → 41 mm, PWR_OFF 92 → 63 mm, BTN_LED 75 → 57 mm, PWR_BTN_N 53 → 45 mm,
+    UART4_RXD 86 → 56 mm. C8/C9's ground pads are tied together with three vias to the cleared bottom ground; the corridor was re-stitched.
+- **Tracks and vias:** tracks are 0.25 mm (0.2 mm with 0.2 mm spacing for repair links and the audit re-route), with some neck-downs to 0.12 mm in tight spots. Vias are 0.6/0.3 mm.
 - **U4's exposed pad:** a 1.0 mm centre hole, 4 × 0.3 mm vias and an exposed back pad. Heat the back pad with the iron and feed solder into the hole, or use hot air.
 - **Rules (`QBi_PHAT.kicad_pro`):**
   - default 0.15 mm clearance and 0.25 mm tracks;
@@ -278,14 +315,16 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
 - **BNO085 module:** confirm the header pitch (2.54 mm) and the mounting-hole spacing (21 mm) against the real board.
 - **Button harness:** wire it to the Marionette J4 pinout (1 = GND, 2 = LED−, 3 = LED+, 4 = switch) with **no resistor across the switch**. The ELE-E035 drawing doesn't
   match the Marionette board, and the owner says it is wrong.
-- **Bring-up:** confirm that `~INT` (GPIO22) goes back high when the button is released after a short press. If it stays low, fit D5 and use GPIO25.
+- **Bring-up:** watch `~INT` (GPIO22) on a short press: low 32 ms after the press, high again on release (per the datasheet; D5 was removed).
+- **Decide on the Q2 gate network** (3 parts, see *Design audit*). There is free room on the bottom under Q2.
+- **QBi_Core:** switch the IMU to `BNO_REPORT_GAME_ROTATION_VECTOR` unless absolute heading is needed.
 - Confirm `gpio-poweroff` behaviour on the Pi 5 during bring-up. Fallback: drive GPIO27 from a systemd shutdown hook.
 - QBi_Core: `BUS_DIRECTION_GPIO` changes from 4 to 17, try the kernel's RS-485 mode and lower `Return_Delay_Time`. Add an INA226 battery driver in place of the servo-voltage proxy (count charge in software).
   Add the button handler: time GPIO22, short = runstop toggle (broadcast torque-off, then blink GPIO23 at 1 Hz), hold 2 s = `systemctl poweroff`.
   Resume with sync-read → goal = present → torque on → `ramp_from_measured()`. It must own (or talk to the owner of) the servo serial port.
 
 ## Bill of materials
-<details><summary>83 BOM lines: 69 fitted parts on the board, D5 and R30–R33 not fitted, F2 (fuse, BOM only), 8 test-point pads (generated 2026-11-11, eye displays added 2026-11-12)</summary>
+<details><summary>67 fitted parts on the board, R30–R33 not fitted, F2 (fuse, BOM only), 5 test-point pads (generated 2026-11-11, eye displays added 2026-11-12, audit changes 2026-11-14)</summary>
 
 | Qty | References | Value | Footprint | Manufacturer | MPN | Digi-Key |
 |---:|---|---|---|---|---|---|
@@ -296,7 +335,6 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
 | 1 | C14 | 33p C0G | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | KEMET | C0805C330J5GACTU |  |
 | 1 | D1 | SMBJ9.0CA | `D_SMB_Handsoldering` | Vishay General Semiconductor | SMBJ9.0CA-E3/5B |  |
 | 1 | D4 | BAT54S | `SOT-23` | Diodes Incorporated | BAT54S-7-F | BAT54S-FDICT-ND |
-| 1 | D5 | BAT54S (not fitted) | `SOT-23` | Diodes Incorporated | BAT54S-7-F | BAT54S-FDICT-ND |
 | 1 | F1 | 10A MINI | `Fuseholder_Blade_Mini_Keystone_3549-2_Horizontal` | Keystone Electronics | 3549-2 | 36-3549-2-ND |
 | 1 | F2 | 10A MINI fuse (BOM only, goes in F1) | (none) | Littelfuse | 0297010.WXNV |  |
 | 1 | J1 | RPi5_GPIO | `PinSocket_2x20_P2.54mm_Vertical` | SparkFun Electronics | PRT-16764 |  |
@@ -309,16 +347,14 @@ The fuse limits the battery path to 10 A. The pours carry that continuously (abo
 | 1 | Q2 | AO4407A | `SOIC-8_3.9x4.9mm_P1.27mm` | Alpha & Omega Semiconductor | AO4407A | 785-1022-1-ND |
 | 2 | Q3, Q7 | 2N7002 | `SOT-23` | onsemi | 2N7002LT1G | 2N7002LT1GOSCT-ND |
 | 5 | R2, R8, R24, R25, R27 | 10k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0710KL | 311-10.0KCRCT-ND |
-| 5 | R3, R4, R6, R13, R22 | 100k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07100KL | 311-100KCRCT-ND |
+| 4 | R3, R4, R6, R22 | 100k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07100KL | 311-100KCRCT-ND |
 | 1 | R5 | 1.3M | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Panasonic | ERJ-6ENF1304V | P1.30MCCT-ND |
 | 1 | R7 | 2m 2W | `R_2512_6332Metric_Pad1.40x3.35mm_HandSolder` | Vishay Dale | WSL25122L000FEA18 |  |
-| 1 | R14 | 24.9k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0724K9L | 311-24.9KCRCT-ND |
 | 1 | R15 | 120k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07120KL | 311-120KCRCT-ND |
 | 1 | R16 | 22.1k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0722K1L | 311-22.1KCRCT-ND |
 | 1 | R17 | 15k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0715KL | 311-15.0KCRCT-ND |
 | 1 | R23 | 33 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0733RL | 311-33.0CRCT-ND |
-| 1 | R26 | 470 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Stackpole Electronics | RMCF0805FT470R | RMCF0805FT470RCT-ND |
-| 2 | R28, R29 | 1k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-071KL | 311-1.00KCRCT-ND |
+| 3 | R26, R28, R29 | 470 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Stackpole Electronics | RMCF0805FT470R | RMCF0805FT470RCT-ND |
 | 4 | R30, R31, R32, R33 | 2.2k (not fitted) | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-072K2L | 311-2.20KCRCT-ND |
 | 1 | U1 | LTC2955ITS8-2 | `TSOT-23-8` | Analog Devices | LTC2955ITS8-2#TRMPBF |  |
 | 1 | U2 | TPS3808G01-Q1 | `SOT-23-6` | Texas Instruments | TPS3808G01QDBVRQ1 | 296-24775-1-ND |
