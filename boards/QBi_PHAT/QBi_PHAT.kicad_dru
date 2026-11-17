@@ -1,0 +1,20 @@
+(version 1)
+# OSH Park 2-layer / Super Swift fab limits (docs.oshpark.com/services/two-layer, checked 2026-11-17).
+# Board Setup keeps 0.15 mm as the default clearance; these rules make DRC flag anything below OSH Park's minimums.
+(rule "OSH Park: copper clearance 6 mil"
+	(constraint clearance (min 0.1524mm)))
+(rule "OSH Park: track width 6 mil"
+	(condition "A.Type == 'track'")
+	(constraint track_width (min 0.1524mm)))
+(rule "OSH Park: annular ring 5 mil"
+	(constraint annular_width (min 0.127mm)))
+(rule "OSH Park: drill 10 mil"
+	(constraint hole_size (min 0.254mm)))
+(rule "OSH Park: hole to hole 5 mil"
+	(constraint hole_to_hole (min 0.127mm)))
+(rule "OSH Park: copper to edge 15 mil"
+	(constraint edge_clearance (min 0.381mm)))
+# U1 (LTC2955, TSOT-23-8, 0.65 mm pitch): its own pads are 0.150 mm apart, 0.0024 mm under 6 mil. Inside the fab tolerance; OSH Park builds it.
+(rule "U1 footprint pad pitch (TSOT-23-8)"
+	(condition "A.Parent == 'U1' && B.Parent == 'U1' && A.Type == 'pad' && B.Type == 'pad'")
+	(constraint clearance (min 0.149mm)))

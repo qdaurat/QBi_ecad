@@ -29,6 +29,12 @@ $QBI_LAYOUT_WORK/
 5. `finish.py` (dangling vias from a DRC report), then `dangle.py` in a DRC loop (trims T-junction stubs, removes dead chains), then `silk2.py` (references).
 6. `analyze.py` (track length per layer, vias) and `islands2.py BOARD [NET]` (copper islands of a net) for checking.
 
+## Compact board (65 x 56, 2026-11-17)
+`run3.sh <tag>` with `QBI_LAYOUT_WORK` set: `power3.py` (pours from ROUTING.md, hand-placed Kelvin/gate/buck copper, anchors) → DSN → `prep3.py`
+→ Freerouting (analytics off and a profile id in `freerouting.json`, see the header of run3.sh) → import → `readd.py` → `stitch2.py` → DRC.
+Then `gnd_maze.py` and `gnd_rip.py` (both read the outline from the board now) and `silk3.py`. `render_copper.py BOARD OUT.svg --fill [--win x0 y0 x1 y1]`
+draws the net-coloured copper. `sync_1116.py` brought the PCB in line with the 2026-11-16 schematic.
+
 ## Design-audit scripts (2026-11-14, run on Windows with `C:\Program Files\KiCad\10.0\bin\python.exe`)
 No Freerouting here: `audit_route.py` has its own router. Both scripts are one-off and already applied.
 1. `audit_sch.py <boards/QBi_PHAT>`: schematic edits (R13, R14, D5, TP6–TP8 out; EN to VSYS; R28/R29 = 470 Ω; notes). Text-level, so the rest of the files is untouched.

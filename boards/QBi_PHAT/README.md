@@ -4,7 +4,7 @@ V2 of [QBi_RPi5_Hat](../QBi_RPi5_Hat). Standard 65 × 56 mm HAT outline since 20
 All 40 GPIO pins, 5 servo connectors (one vertical bank) on a 5 V half-duplex bus, 5 V/5 A buck on board, illuminated runstop/power button, battery monitor,
 RPLidar C1 on UART4, two eye displays on their own I²C buses. **The SD-card end (left in the PCB editor) is the robot's front.**
 
-**Status (2026-11-15):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 76 parts, R30–R33 not fitted, F2 is the BOM-only fuse). Every part is sourced from
+**Status (2026-11-16):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 79 parts, R30–R33 and C25/C26 not fitted, F2 is the BOM-only fuse). Every part is sourced from
 Digi-Key with a checked footprint, except J2 (XT30PW-M) and U7 (owner's BNO085 module), both approved exceptions (see *Parts, footprints and 3D models*).
 **PCB re-placed on 2026-11-15, not routed:** the owner removed the fan cutout, so the board shrank to 65 × 56 mm, J3 moved next to the fuse, the lidar and eye
 connectors moved down the front edge, the IMU moved right, and the eye connectors became JST PH (the same part as J3). Placement DRC: no clearance, courtyard or hole
@@ -39,11 +39,15 @@ BOM: 33 → 31 Digi-Key lines, 69 → 67 fitted parts. Checked and left alone: b
 peak 5.5 A against Isat 12 A and a 6.8 A minimum current limit), LTC2955 pinout and KILL/INT levels (both ≤ 6 V pins), INA226 wiring and address, TPS3808 threshold and delay,
 the servo-bus level shifting, the power-path copper widths.
 
-**Offered, not applied** (they add parts; say the word):
-- **Q2 gate network (3 parts, values already in the BOM):** 100k + 100 nF from gate to source and 10k in series with `~EN`. Today the gate is held off only by the
+**Applied on 2026-11-16** (owner, after comparing with Hello Robot's S4 Pimu, which does both):
+- **INA226 input resistors R9/R10 (10 Ω):** in series with IN+ and IN−. TI's datasheet (§6.4.2) asks for them when there are no large electrolytics on either side
+  of the shunt (VSYS is all ceramic): a hard short on VSYS otherwise drives a fast edge into the inputs' ESD diodes. VBUS stays straight on VSYS.
+- **Q2 gate network R11 (10k series), R12 (100k gate–source), C18 (100 nF gate–source), formerly offered (3 parts, values already in the BOM):** 100k + 100 nF from gate to source and 10k in series with `~EN`. Today the gate is held off only by the
   LTC2955's internal 900k pull-up, which the datasheet intends, but: (1) 900k is easily beaten by flux residue on a hand-soldered board (1 MΩ of leakage to ground
   turns Q2 half on); (2) Q2 switches on in under a microsecond into ~130 µF of ceramics plus the servos, an inrush peak of roughly 75 A against the AO4407A's
   60 A pulsed rating; (3) plugging the battery in couples a ~2 V gate pulse through Q2's own capacitance. The network cuts the inrush to about 15–25 A.
+
+**Offered, not applied:**
 - **R2, R8 could go** (the Pi's internal pull-ups on GPIO22/24, `gpio=22,24=ip,pu`). Kept: hardware pull-ups don't depend on `config.txt`.
 
 **For QBi_Core:** it enables `BNO_REPORT_ROTATION_VECTOR`, which fuses the magnetometer. The buck's supply current (up to ~4 A; since the 2026-11-15 re-placement the buck is ~25 mm from the IMU, but its VSYS feed runs just below the module)
@@ -68,6 +72,8 @@ QBi_Core's notes (CLAUDE.md "Known issues") show where V1 fell short:
   The second review turned it into a runstop as well (next section).
 - **No HAT+ ID EEPROM** (GPIO0/1 unconnected), and no extra IMU cap (the breakout has its own).
 - **All-ceramic, consolidated capacitors.** Every bulk cap is now 22 µF 25 V X5R 1206 (Yageo CC1206MKX5R8BB226): 6 on VSYS, 4 on +5V_HAT.
+  **C25/C26 (VSYS at the servo bank) are not fitted since 2026-11-16:** the buck's C6–C9 sit on the same VSYS copper, so only 4 are fitted on VSYS.
+  The footprints stay; fit them if VSYS at the bank looks noisy on a scope with the servos running.
   The three 100 µF tantalums are gone. All 100 nF parts are 100 nF 50 V. C11 (soft-start) went from 10 nF to 100 nF, so soft-start is ~19 ms.
   R24 went from 1k to 10k. The 5 V LED (D3/R18) was dropped, because the button LED shows the same thing.
 
@@ -91,8 +97,10 @@ One illuminated momentary button (the one used on the Marionette encoder board) 
   when the button is released before the turn-off timer ends. D5 and GPIO25 (a direct button sense, in case `~INT` latched) were removed on 2026-11-14.
 - **LED:** R26 (470 Ω) from +5V_HAT to LED+, Q7 (2N7002) switches LED−. R27 (10k) pulls Q7's gate to 3V3, so the LED is on by default; GPIO23 low = LED off.
   About 4–6 mA, depending on the LED colour.
-- Low battery: the Pi reads the INA226, shuts down and pulls `KILL` the same way. **Backstop:** U2 (TPS3808) pulls `KILL` low if VSYS < ~5.67 V (R5/R6 = 1.3M/100k), filtered over about 0.1 s.
-- `KILL` is ignored for ~0.3–0.7 s after turn-on. R3 holds it high, because the Pi takes longer than that to boot.
+- Low battery: the Pi reads the INA226, shuts down and pulls `KILL` the same way. **Backstop (since 2026-11-16, replaces U2 TPS3808 + R3):** `KILL` is itself a
+  0.80 V comparator (0.76–0.84 V; the LTC2955 datasheet says it "can be used as a voltage monitor input"). R5/R6 = 120k/20k from VSYS hold it at VSYS/7
+  (1.2 V at 8.4 V); below VSYS ≈ 5.6 V (5.3–5.9 V with the threshold tolerance) the board turns off. C3 = 1 µF filters it (τ = 17 ms). Q3 still pulls it low.
+- `KILL` is ignored for 304–720 ms after turn-on. The divider brings it above 0.8 V as soon as VSYS is up, independent of the buck and of the Pi's boot.
 - **J3 pinout = Marionette J4 (JST PH 4-pin, S4B-PH-K-S):** 1 = GND, 2 = LED−, 3 = LED+, 4 = switch → `PB_N`.
   **The harness must not have a resistor across the switch.** The LTC2955's PB input only has a 900k pull-up, so even 470 Ω would hold it "pressed".
   The LED resistor is on the board. A resistor in series with the LED in the harness would just dim it.
@@ -174,13 +182,13 @@ Every part except two is chosen from Digi-Key with **In Stock + Normally Stockin
 | Ref | Was | Now | Why |
 |---|---|---|---|
 | U3 | INA228AIDGSR | **INA226AIDGSR** | INA228 (and INA238) 0 in stock until 2027. INA226 is pin-for-pin the same in VSSOP-10 and keeps address 0x40; 16-bit, no hardware charge counter |
-| U2 | TPS3808G01DBVR | **TPS3808G01QDBVRQ1** | Standard part out of stock until Jan 2027; the automotive version is the same die, package and pinout |
+| U2 | TPS3808G01DBVR | **removed 2026-11-16** | Both versions had doubtful stock. Its job moved to the LTC2955's KILL comparator (R5/R6 divider) |
 | L1 | XAL7030-332MEB | **Bourns SRP7028A-3R3M** | XAL7030 no longer at Digi-Key. 3.3 µH, Isat 12 A (2× the 5.5 A peak), 30 mΩ, 2.8 mm tall. Footprint changed to `L_Bourns_SRP7028A_7.3x6.6mm` |
 | D4 | BAT54S,215 (Nexperia) | **BAT54S-7-F** (Diodes) | Nexperia part out of stock until 2027; same SOT-23 pinout |
 | Q3, Q7 | 2N7002,215 | **2N7002LT1G** (onsemi) | Either works (SOT-23 G-S-D = 1-2-3); onsemi showed the steadier stock |
 | C6–C9, C15–C17, C19, C25, C26 | GRM31CR61E226KE15L | **Yageo CC1206MKX5R8BB226** | Murata part obsolete; 22 µF 25 V X5R 1206, ±20 % |
 | R7 | WSL2512R0020FEA (1 W) | **WSL25122L000FEA18** (2 W) | The 1 W 2 mΩ had 1 piece in stock (48-week lead time); same 2512 size |
-| R5 | 1.37M | **1.3M** (ERJ-6ENF1304V) | 1.37M not confirmed in stock. The TPS3808 backstop now trips at ~5.67 V instead of ~5.95 V (still above the buck's ~5.3 V dropout) |
+| R5, R6 | 1.37M / 100k | **120k / 20k** (2026-11-16) | Divider onto KILL (0.80 V) instead of the TPS3808 (0.405 V): trip 0.8 × (1 + 120/20) = 5.6 V. R6 is Stackpole (Yageo 20k out of stock) |
 | R17 | 15.8k | **15k** (RC0805FR-0715KL) | 15.8k not confirmed in stock; the buck's compensation zero moves 5 % (negligible) |
 | C2/C3, C14 | Samsung parts | KEMET C0805C105K5RACTU, C0805C330J5GACTU | Samsung 1 µF out of stock, 33 pF obsolete |
 | U7 | "Adafruit 4754" | **the owner's 10-pin BNO085 module** | Earlier BOM entry was wrong: the V1 footprint is a 10-pin single-row module, not the Adafruit board (2×6 pins) |
@@ -194,9 +202,9 @@ Every part except two is chosen from Digi-Key with **In Stock + Normally Stockin
 - **Price check (Digi-Key snapshots, 2026-11-11, qty 1):** LTC2955 ~$8 (the priciest part, kept: it is the button/runstop core), WSL2512 2 mΩ ~$2.50,
   AP64501 ~$2.15, SRP7028A ~$1, NXU0101 ~$0.27, passives $0.10–1.00. Contradictory snapshots: SRP7028A (140 vs 4,481 in stock) and C13 Yageo 2.7 nF (~3,000,
   20-week lead). If the BOM Manager flags C13, KEMET C0805C272J5GACTU (~9k in stock) is the drop-in.
-- **Full cost, one board (Digi-Key snapshots, 2026-11-15):** **≈ $41.70** for the fitted Digi-Key parts (+ $0.40 for R30–R33 if fitted), before shipping;
-  plus the XT30PW-M (LCSC/Amazon) and the owner's BNO085 module. ICs $16.11 (LTC2955 $7.90, INA226 $3.19, TPS3808-Q1 $2.33, AP64501 $2.15, 2× NXU0101 $0.54),
-  capacitors $11.03 (11× 22 µF $7.38, 2× KEMET 1 µF $2.76), power path $6.85 (R7 $2.54, L1 $1.16, Q2 $1.09, F1 holder $1.03–1.41, D1 $0.64, fuse $0.39),
+- **Full cost, one board (Digi-Key snapshots, 2026-11-15):** **≈ $38.40** for the fitted Digi-Key parts (2026-11-16: +$0.50 for R9–R12 and C18, −$2.45 for U2, R3 and the 1.3M) (+ $0.40 for R30–R33 and $1.34 for C25/C26 if fitted), before shipping;
+  plus the XT30PW-M (LCSC/Amazon) and the owner's BNO085 module. ICs $13.78 (LTC2955 $7.90, INA226 $3.19, AP64501 $2.15, 2× NXU0101 $0.54; the TPS3808-Q1 at $2.33 went on 2026-11-16),
+  capacitors $9.69 (9× 22 µF $6.04, 2× KEMET 1 µF $2.76), power path $6.85 (R7 $2.54, L1 $1.16, Q2 $1.09, F1 holder $1.03–1.41, D1 $0.64, fuse $0.39),
   connectors $5.15 (J1 $3.25), resistors $1.82, small transistors/diodes $0.74. The KEMET 1 µF (C2, C3) at $1.38 each is the outlier: a $0.10-class
   0805 1 µF 50 V X7R would save ~$2.50 if one is in stock. TPS3808G01QDBVRQ1 stock disagreed between snapshots (1,901 vs 0, next stock Jan 2027).
 - **Digi-Key part numbers** are filled in where confirmed; the BOM Manager matches the rest by MPN.
@@ -247,7 +255,7 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
 | Buck: a vertical column right of J9 | C19 and TP3 at the top, L1 with C15–C17 east of it, U4 turned 90° (VIN pins down, SW/GND/COMP/FB up), C12 (BST) west of U4, R15/R16 at FB, C8/C9 lying under the VIN pins with their GND pads outboard, C6/C7 standing below. Bottom: C10 under C8/C9's VSYS pads, R17/C13/C14/C11 east of U4. U4's back pad stays clear |
 | IMU | U7 moved right, header toward J1 (pins 1–4 at its right end). **The BNO085 chip is on y = 95** (U7 origin at 151.70, 95.00; the module's STEP puts the chip at the footprint origin), so the module body is 138.9–164.5 × 83.8–99.3. ~25 mm from L1 (was ~15 mm). Its mounting holes are at (141.2, 96.75) and (162.2, 96.75); the bottom parts stay > 2.5 mm from them |
 | Bottom, under the IMU | The servo-bus cluster (U8, U9, R22–R24, C22–C24, D4), same arrangement as before, 22 mm further right and 2 mm up. R25 joined it (it was on top with a small +5V island) |
-| Bottom, rear corner | U1 (with C1, C2, R2) under Q2; U3 (with R8, C5) under R7 for the Kelvin taps; U2/R3 and Q3/R4 (KILL_N) between them and the IMU; Q7, R26, R27 under J3's body |
+| Bottom, rear corner | U1 (with C1, C2, R2) under Q2; U3 (with R8, C5) under R7 for the Kelvin taps; Q3/R4 (KILL_N) between them and the IMU (U2/R3 removed 2026-11-16, KILL_N now runs to the R5/R6/C3 divider in the bank gaps); Q7, R26, R27 under J3's body |
 | Bottom, front | R28/R29 on J9's pin 2/3 rows, C27 and C4 below them; R30–R33 (eye pull-ups, not fitted) east of J11's and J10's pins |
 | Test points | TP1 VBAT, TP2 VSYS (in the band), TP3 +5V (in the output copper), TP4 GND, TP5 SERVO_DATA next to J4 |
 
@@ -291,7 +299,7 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
 - **Button harness:** wire it to the Marionette J4 pinout (1 = GND, 2 = LED−, 3 = LED+, 4 = switch) with **no resistor across the switch**. The ELE-E035 drawing doesn't
   match the Marionette board, and the owner says it is wrong.
 - **Bring-up:** watch `~INT` (GPIO22) on a short press: low 32 ms after the press, high again on release (per the datasheet; D5 was removed).
-- **Decide on the Q2 gate network** (3 parts, see *Design audit*). U1 now sits under Q2 on the bottom; the bottom under F1's body, between its legs, is free.
+- **Place the five parts added on 2026-11-16** after F8 (see `ROUTING.md` §6): R9/R10 next to U3 pins 10/9, R11/R12/C18 between U1 pin 7 and Q2 pin 4.
 - **QBi_Core:** switch the IMU to `BNO_REPORT_GAME_ROTATION_VECTOR` unless absolute heading is needed.
 - Confirm `gpio-poweroff` behaviour on the Pi 5 during bring-up. Fallback: drive GPIO27 from a systemd shutdown hook.
 - QBi_Core: `BUS_DIRECTION_GPIO` changes from 4 to 17, try the kernel's RS-485 mode and lower `Return_Delay_Time`. Add an INA226 battery driver in place of the servo-voltage proxy (count charge in software).
@@ -299,13 +307,13 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
   Resume with sync-read → goal = present → torque on → `ramp_from_measured()`. It must own (or talk to the owner of) the servo serial port.
 
 ## Bill of materials
-<details><summary>67 fitted parts on the board, R30–R33 not fitted, F2 (fuse, BOM only), 5 test-point pads (generated 2026-11-11, eye displays added 2026-11-12, audit changes 2026-11-14, eye connectors = J3's part 2026-11-15)</summary>
+<details><summary>68 fitted parts on the board, R30–R33 and C25/C26 not fitted, F2 (fuse, BOM only), 5 test-point pads (generated 2026-11-11, eye displays added 2026-11-12, audit changes 2026-11-14, eye connectors = J3's part 2026-11-15, INA226 input resistors, Q2 gate network and the KILL-divider backstop 2026-11-16)</summary>
 
 | Qty | References | Value | Footprint | Manufacturer | MPN | Digi-Key |
 |---:|---|---|---|---|---|---|
-| 9 | C1, C4, C5, C10, C11, C12, C22, C23, C24 | 100n 50V | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | Samsung Electro-Mechanics | CL21B104KBCNNNC | 1276-1003-1-ND |
+| 10 | C1, C4, C5, C10, C11, C12, C18, C22, C23, C24 | 100n 50V | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | Samsung Electro-Mechanics | CL21B104KBCNNNC | 1276-1003-1-ND |
 | 2 | C2, C3 | 1u 50V | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | KEMET | C0805C105K5RACTU | 399-7409-1-ND |
-| 11 | C6, C7, C8, C9, C15, C16, C17, C19, C25, C26, C27 | 22u 25V | `C_1206_3216Metric_Pad1.33x1.80mm_HandSolder` | YAGEO | CC1206MKX5R8BB226 |  |
+| 9 | C6, C7, C8, C9, C15, C16, C17, C19, C27 | 22u 25V | `C_1206_3216Metric_Pad1.33x1.80mm_HandSolder` | YAGEO | CC1206MKX5R8BB226 |  |
 | 1 | C13 | 2.7n C0G | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | YAGEO | CC0805JKNPO9BN272 |  |
 | 1 | C14 | 33p C0G | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | KEMET | C0805C330J5GACTU |  |
 | 1 | D1 | SMBJ9.0CA | `D_SMB_Handsoldering` | Vishay General Semiconductor | SMBJ9.0CA-E3/5B |  |
@@ -320,18 +328,18 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
 | 1 | L1 | 3.3u (SRP7028A-3R3M) | `L_Bourns_SRP7028A_7.3x6.6mm` | Bourns | SRP7028A-3R3M |  |
 | 1 | Q2 | AO4407A | `SOIC-8_3.9x4.9mm_P1.27mm` | Alpha & Omega Semiconductor | AO4407A | 785-1022-1-ND |
 | 2 | Q3, Q7 | 2N7002 | `SOT-23` | onsemi | 2N7002LT1G | 2N7002LT1GOSCT-ND |
-| 5 | R2, R8, R24, R25, R27 | 10k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0710KL | 311-10.0KCRCT-ND |
-| 4 | R3, R4, R6, R22 | 100k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07100KL | 311-100KCRCT-ND |
-| 1 | R5 | 1.3M | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Panasonic | ERJ-6ENF1304V | P1.30MCCT-ND |
+| 6 | R2, R8, R11, R24, R25, R27 | 10k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0710KL | 311-10.0KCRCT-ND |
+| 3 | R4, R12, R22 | 100k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07100KL | 311-100KCRCT-ND |
+| 1 | R6 | 20k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Stackpole Electronics | RMCF0805FT20K0 | RMCF0805FT20K0CT-ND |
 | 1 | R7 | 2m 2W | `R_2512_6332Metric_Pad1.40x3.35mm_HandSolder` | Vishay Dale | WSL25122L000FEA18 |  |
-| 1 | R15 | 120k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07120KL | 311-120KCRCT-ND |
+| 2 | R9, R10 | 10 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0710RL | 311-10.0CRCT-ND |
+| 2 | R5, R15 | 120k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07120KL | 311-120KCRCT-ND |
 | 1 | R16 | 22.1k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0722K1L | 311-22.1KCRCT-ND |
 | 1 | R17 | 15k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0715KL | 311-15.0KCRCT-ND |
 | 1 | R23 | 33 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0733RL | 311-33.0CRCT-ND |
 | 3 | R26, R28, R29 | 470 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Stackpole Electronics | RMCF0805FT470R | RMCF0805FT470RCT-ND |
 | 4 | R30, R31, R32, R33 | 2.2k (not fitted) | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-072K2L | 311-2.20KCRCT-ND |
 | 1 | U1 | LTC2955ITS8-2 | `TSOT-23-8` | Analog Devices | LTC2955ITS8-2#TRMPBF |  |
-| 1 | U2 | TPS3808G01-Q1 | `SOT-23-6` | Texas Instruments | TPS3808G01QDBVRQ1 | 296-24775-1-ND |
 | 1 | U3 | INA226 | `TSSOP-10_3x3mm_P0.5mm` | Texas Instruments | INA226AIDGSR | 296-29034-1-ND |
 | 1 | U4 | AP64501SP-13 | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm_ThermalVias` | Diodes Incorporated | AP64501SP-13 |  |
 | 1 | U7 | BNO085 module | `BNO085_Module_10pin_P2.54mm` | generic (owner-supplied, as V1) | GY-BNO08x 10-pin module | not at Digi-Key |

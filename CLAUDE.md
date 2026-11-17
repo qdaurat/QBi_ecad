@@ -5,7 +5,50 @@ The software lives in `~/repos/QBi_Core`; read its CLAUDE.md, especially "Known 
 hardware problems were diagnosed. This file keeps the design context and lessons per board, so a new session can
 pick up where the last one stopped. **Record requirement changes here.** V2's scope changed several times.
 
-## ▶ Resume here (last session: 2026-11-15, compact re-placement on the Windows PC)
+## ▶ Resume here (last session: 2026-11-17, board routed and OSH Park outputs made)
+**OSH Park Super Swift prep (2026-11-17, owner asked):** board re-routed for OSH Park's 6/6 mil rules and **fully connected**: DRC 0 errors, 0 unconnected
+(22 edge-silk + 1 silk-over-pad warnings, 71 F8 field mismatches). Changes: net-class clearance 0.15 → **0.16 mm**; new `boards/QBi_PHAT/QBi_PHAT.kicad_dru`
+(OSH Park: 0.1524 clearance/track, 0.127 annular, 0.254 drill, 0.127 hole-to-hole, 0.381 edge; documented exception: U1's own TSOT pads are 0.150 apart);
+solder-mask expansion 0.0508 → **0.02 mm** with min web 0.1016 (keeps the mask dams on U1/U3 at OSH Park's 4 mil); stackup finish ENIG;
+**C1/C2 swapped** (C1 at 162.9/111.3 next to U1.6 VIN, C2 at 156.5/111.3 next to U1.3 TMR) — the fix for the U1 cluster; U1's GND pins routed as a small
+GND net with the VBAT-notch via, J3-1 and H3-1 as anchors (prep3.py). Outputs: `released/QBi_PHAT_2026-11-17_oshpark/` + `.zip` (9 Gerbers + 1 drill),
+made by `tools/qbi_phat_layout/oshpark_export.sh` (refuses to export unless DRC is clean). 65.0 × 56.0 mm = 5.64 in² → Super Swift ≈ $56.43 for 3 boards
+(standard 2-layer ≈ $28.21). Upload the **Gerber zip**, not the .kicad_pcb: OSH Park's own KiCad was 9.x per their docs and this file is KiCad 10.
+
+**Routing by Claude (2026-11-17; owner chose "Claude routes all of it"):** `tools/qbi_phat_layout/run3.sh` (power3 → prep3 → Freerouting 2.5.0 → import →
+readd → stitch2) then gnd_maze/gnd_rip/silk3. Board in the repo is routed (superseded the same night by the OSH Park re-route above, fully connected). First result: DRC no errors, 1 unconnected = U1 pin 1, 22 edge-silk
+warnings, 71 F8 field mismatches. Signals 857 mm top / 468 mm bottom, 58 signal vias, 161 GND vias; bottom under U4/C8–C10 is GND/VSYS only.
+- Four routing passes (c–f) all left the U1 cluster boxed in: U1 sits under Q2 (no top escape), C2 (TMR) is east of U1 while TMR is a west pin,
+  R11/C1/R2 close the other sides. Pass c connected everything but with a 37 mm VBAT detour and a long bottom +5V track; d (kept) has the clean
+  hand-routed VBAT/+5V feeds, and a VBAT-pour notch + GND via fixed the C1.2/U1.4 pocket. **Options for U1.1:** a hand tweak in KiCad, or rotate U1 180°
+  (VBAT pin faces C1, TMR faces C2) and move R11 south-east, then re-run run3.sh.
+- Freerouting 2.5.0 CLI needs `profile.id` (any UUID) in `freerouting.json` or it crashes; it sends analytics to api.freerouting.app unless
+  `usage_and_diagnostic_data.disable_analytics` and `profile.allow_telemetry: false` are set (both set in the work folder).
+
+**Owner's schematic redraw (2026-11-16):** the owner redrew both sheets in their own style (wires between parts, few labels) and set **C25/C26 DNP**
+(R30–R33 were already DNP; the owner's eye test with the final cable length worked on the modules' own pull-ups).
+- Checked by netlist diff against `204a4cc`: same 76 parts, every pin on the same net. Claude then fixed what the redraw had moved: `#FLG01` was on VBAT_IN
+  (J2–F1) instead of VBAT (ERC error on U1 VIN); R7 and R17 were pin-swapped (harmless electrically, but F8 would have swapped R7's placed pads), so both were turned 180°;
+  TP4's GND snapped to the grid; labels VBAT_IN and BUCK_SW put back. ERC 0/0, netlist identical to `204a4cc` apart from 12 net names (ROUTING.md has the mapping).
+- **Net classes had been empty since `115a723`** (lost on the Windows PC during the audit), so DRC checked power nets at 0.25 mm. The six `netclass_assignments` are restored.
+- BOM CSV: 9× 22 µF (C25/C26 out). README updated (≈ $40.36 fitted).
+- **Later the same day, after a review against Hello Robot's S4 Pimu schematic** (owner's PDF; its INA228/INA310 and FET gates): added **R9/R10 = 10 Ω** in series with
+  the INA226 IN+/IN− (TI §6.4.2: needed with no electrolytics on either side of the shunt; RC0805FR-0710RL, 311-10.0CRCT-ND) and the **Q2 gate network**
+  (R11 10k series from EN_N, R12 100k + C18 100 nF gate–source). U3 and its parts moved 7.62 mm right on the sheet to make room. 81 parts, 65 nets, ERC 0/0, 31 BOM lines.
+  **Not in the PCB yet:** the owner runs F8 and places the five 0805s (ROUTING.md §6). The AP64501 values were checked against the datasheet's Fig. 1 and
+  its loop equations (PM 51–78° for 45–150 µF out); no change. BNO085 INT/RST: owner says the module handles it, nothing added.
+- `boards/QBi_PHAT/QBi_PHAT_design_guide.pdf` (owner asked, "still learning EE"): every part, what it does and the math. Source HTML in `tools/qbi_phat_doc/`.
+- **U2 (TPS3808) and R3 removed, same day** (owner: TPS3808 stock doubtful; both TPS3808 versions had contradictory snapshots). Its job moved to the LTC2955's own
+  KILL comparator (0.80 V, 0.76–0.84 V; datasheet: "can be used as a voltage monitor input"): R5/R6 = 120k/20k from VSYS onto KILL_N, C3 1 µF (τ 17 ms).
+  Trip 5.6 V (5.3–5.9 V). The divider also replaces R3 as KILL's pull-up (KILL is up ~50 ms after VSYS, inside the 304 ms blanking). R6 = Stackpole RMCF0805FT20K0
+  (Yageo 20k out of stock). 79 parts, 30 BOM lines, ERC 0/0. Both datasheets (LTC2955, TPS3808) were checked first: the old circuits were correct.
+  **LTC2955:** if the ITS8 (I-grade) is out of stock, LTC2955CTS8-2#TRMPBF (0–70 °C, same die/pinout) showed ~359 in stock. Not swapped yet.
+  **PCB synced and placed 2026-11-17** (`tools/qbi_phat_layout/sync_1116.py` + `silk3.py`, run on a project copy): U2/R3 out, R5/R6 values, R9/R10 right of U3,
+  R11/C18 under U1, R12 left of C1, C25/C26 DNP, all pad nets from the netlist. DRC: no clearance/courtyard errors, 195 unconnected, 22 edge-silk warnings,
+  71 field mismatches (F8 syncs them). U1's reference is hidden (no room at 0.8 mm), like J9's.
+  **The six net-class assignments were gone again** (`.kicad_pro` rewritten at 23:04 on 2026-11-16; no kicad-cli or pcbnew command reproduces it, so most likely a
+  KiCad window that was open from before the restore, saving on close). Restored 2026-11-17. Check them before routing.
+
 **Compact re-placement (2026-11-15; owner: "rework the layout, don't do the routing, I can do it", "outline as small as possible"):**
 - The owner removed the Ø18 mm fan cutout after thermal tests (the Pi 5 doesn't need it). **The board is now 65 × 56 mm** (111.5–176.5 × 67–123): the HAT size,
   and the smallest board that keeps the four Pi holes with 3.5 mm margins. **Placed, NOT routed. The owner routes it.** Only the two GND zones are in, unfilled.
@@ -56,9 +99,9 @@ pick up where the last one stopped. **Record requirement changes here.** V2's sc
 - [ ] Delete the notes on the servo-bus part of `pi_servo.kicad_sch` once read. Answers (audit, 2026-11-14): **R23, keep** (33 Ω limits the current when U8 and a servo
   both drive the bus during turnaround, and damps the edge on the cable). **D4, optional** (it clamps cable ringing and ESD to the rails; U8/U9 have their own ESD
   diodes, so the bus works without it. It does not protect against a VSYS-to-DATA short on a servo plug.) The "A to 5V0" one was answered earlier: keep VCCA at 3V3.
-- [ ] **Decide on the Q2 gate network** (100k + 100 nF gate-to-source, 10k in series with `~EN`; 3 parts, values already in the BOM). It hardens the off state against
-  flux leakage and cuts the turn-on inrush from roughly 75 A to 15–25 A. U1 sits under Q2 since 2026-11-15; the bottom under F1's body, between its legs, is free.
+- [x] ~~Decide on the Q2 gate network~~: added 2026-11-16 (R11/R12/C18), with R9/R10 on the INA226 inputs. **Run F8 and place the five new 0805s** (ROUTING.md §6).
 - [ ] QBi_Core: switch the IMU from `BNO_REPORT_ROTATION_VECTOR` to `BNO_REPORT_GAME_ROTATION_VECTOR` (the magnetometer sits ~10 mm from the buck's supply loop).
+- [ ] **Net classes are assigned by net name** in `QBi_PHAT.kicad_pro`: keep the labels VBAT, VBAT_IN, VSW, VSYS, +5V_HAT, BUCK_SW in the schematic, or the class silently drops off.
 - [ ] **Close KiCad before Claude edits project files.** An open session saving later overwrites scripted edits. On 2026-11-13, KiCad closing
   rewrote `QBi_PHAT.kicad_pro` and dropped the six per-net class assignments. They were restored by hand.
 
@@ -271,9 +314,9 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
     software pause with a hardware kill behind it. Blink only after the torque-off has been sent, so "solid after a press" means the stop didn't happen.
   - **Confirmed from the datasheet (2026-11-14):** `~INT` stays low at least 32 ms, and if the button is released while the turn-off timer runs "the INT pin is
     forced high immediately" (Operation, fig. 4). D5 (BAT54S, GPIO25 → PB_N, a direct button sense in case it latched) was removed.
-  - `KILL` is **ignored for 304–720 ms** after turn-on, and the Pi boots more slowly than that. So `KILL` is pulled up to `+5V_HAT` and the Pi only ever pulls it low.
-  - A TPS3808 (now TPS3808G01QDBVRQ1, the standard part was out of stock) also pulls `KILL` low if VSYS drops below ~5.67 V (R5/R6 = 1.3M/100k, filtered by C3),
-    in case the Pi hangs. It was 5.95 V with 1.37M, which wasn't confirmed in stock; 5.67 V is still above the buck's ~5.3 V dropout.
+  - `KILL` is **ignored for 304–720 ms** after turn-on, and the Pi boots more slowly than that. So `KILL` is held high in hardware and the Pi only ever pulls it low.
+  - **Low-battery backstop = a divider on KILL itself** (since 2026-11-16; KILL is a 0.80 V comparator): R5/R6 = 120k/20k from VSYS, C3 1 µF. Trip 5.6 V (5.3–5.9 V),
+    in case the Pi hangs. It replaced a TPS3808 + R3 (pull-up to +5V_HAT): stock doubtful, two parts fewer. Don't add a pull-up on KILL_N: it would shift the trip.
   - **J3 = Marionette encoder board J4 pinout** (Hello Robot, `Stretch 4/ECAD/Marionette_Encoder_Board`, same button): 1 = GND, 2 = LED−, 3 = LED+, 4 = switch → PB_N.
     LED: R26 470 Ω from +5V_HAT, Q7 2N7002 switches LED−, R27 10k pulls Q7's gate to 3V3, so the LED is on before Linux boots. GPIO23 low = off
     (`gpio=23=op,dh` in config.txt).
@@ -348,7 +391,8 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
   Drop `gpio-shutdown` from config.txt and add `gpio=23=op,dh`.
 
 **How the schematic was made:** a one-off Python generator (not kept) wrote it from a parts/net table.
-- Every pin has a short wire stub with a net label: local labels within a sheet, global labels across sheets, power symbols for GND and +3V3.
+- **2026-11-16: the owner redrew it by hand** (wires between parts, labels only where needed) and prefers reading it that way. Keep that style for any edit: draw wires, don't add per-pin stubs/labels.
+- Originally every pin had a short wire stub with a net label (gone since the owner's redraw).
 - The schematic is now the source of truth. Edit it in KiCad.
 - Scripted edits (2026-11-09) used a small S-expression parser that round-trips the files byte-for-byte. Pin positions are lib pin (x, −y), mirrored, then rotated
   by −angle in screen coordinates, plus the symbol position. Because each pin has its own stub and label, deleting a part means deleting its stubs and any label

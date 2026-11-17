@@ -1,7 +1,29 @@
 # QBi_PHAT routing guide (65 × 56 placement of 2026-11-15)
 
-The board is placed and not routed. This is the plan for routing it by hand. Coordinates are in mm in the PCB editor (board 111.5–176.5 × 67–123, the SD-card
+**Routed by Claude on 2026-11-17** with `tools/qbi_phat_layout/run3.sh` (power3.py pours and hand-placed copper, Freerouting for the signals,
+stitch2/gnd_maze/gnd_rip for ground), following this plan. **Fully routed; DRC against OSH Park's rules (`QBi_PHAT.kicad_dru`): 0 errors, 0 unconnected.**
+C1 and C2 swapped places (C1 east next to U1's VIN pin, C2 west next to its TMR pin): the U1 cluster could not be routed otherwise.
+Fab outputs: `released/QBi_PHAT_2026-11-17_oshpark.zip` (`tools/qbi_phat_layout/oshpark_export.sh`). The text below is the plan the scripts follow.
+
+The board was placed and not routed. This is the plan for routing it by hand. Coordinates are in mm in the PCB editor (board 111.5–176.5 × 67–123, the SD-card
 end on the left is the robot's front). Pad positions are the real ones from the placement.
+
+**Synced and placed on 2026-11-17** (`tools/qbi_phat_layout/sync_1116.py`, what F8 would do): U2 and R3 are gone, R5/R6 are 120k/20k, and the new parts sit on the
+bottom: R10 (171.75 / 173.75, 111.10) and R9 (171.75 / 173.75, 113.05) right of U3, pad 1 toward U3.9 / U3.10; R12 vertical left of C1 (VBAT 154.30, 110.30;
+gate 154.30, 112.30); C18 (VBAT 156.24, gate 154.16; y 114.30) and R11 (gate 158.90, EN_N 160.90; y 114.30) in the strip under U1/C1. F8 now only syncs part fields.
+
+**Net names (schematic cleanup, 2026-11-16):** the owner redrew the schematic with wires instead of a label on every pin, so after F8 twelve nets this guide names
+by label get KiCad's automatic name. Same pins, new name:
+
+| This guide | In pcbnew after F8 | | This guide | In pcbnew after F8 |
+|---|---|---|---|---|
+| UV_SENSE | merged into KILL_N (2026-11-16) | | BUCK_FB | `Net-(U4-FB)` |
+| BUCK_BST | `Net-(U4-BST)` | | BUCK_SS | `Net-(U4-SS)` |
+| BUCK_COMP | `Net-(U4-COMP)` | | BUCK_RC | `Net-(C13-Pad1)` |
+| BTN_LED_A / BTN_LED_K | `Net-(J3-Pin_3)` / `Net-(J3-Pin_2)` | | LIDAR_TX / LIDAR_RX | `Net-(J9-Pin_2)` / `Net-(J9-Pin_3)` |
+| TX_DRV | `Net-(U8-YB)` | | RX_IN | `Net-(U9-A)` |
+
+VBAT_IN and BUCK_SW keep their labels, because the net classes are assigned by net name (`QBi_PHAT.kicad_pro`, restored 2026-11-16).
 
 ## 0. Rules to set first (Board Setup)
 | Item | Value | Why |
@@ -74,7 +96,7 @@ The module stands on its header, so top tracks may run under it (x 138.9–164.5
 pin-3 line **x = 168.25** through J4…J8 pin 3 (75.9 … 103.9) and TP5 (163.00, 76.50). From the cluster (R23.2 153.00, 89.60; R24.1 148.50, 93.40; D4.3 154.54, 94.40;
 R25.1 152.60, 97.40) go east on the bottom to **J6 pin 3 (168.25, 89.90)** (THT, so it lands on both layers): ~15 mm.
 **+5V for the cluster** (U8.6 159.34, 90.85; C23.1 161.40, 92.24; D4.2; R25.2 154.60, 97.40): 0.4 mm from the output caps C15–C17 east on top along y ≈ 77–83,
-then a via. Same feed continues to U2.6 (165.14, 105.45), R3.2 (161.00, 103.50) and R26.2 (161.00, 119.20).
+then a via. Same feed continues to R26.2 (161.00, 119.20). (U2 and R3 were removed on 2026-11-16; F8 deletes them.)
 
 ## 5. Eye and lidar lanes (bottom, the only long bottom run)
 Six signals leave J1's rear pins and go west **on the bottom at y 73.4–77**, just below the socket body. Order them so nothing crosses: the **eye nets on the north
@@ -89,11 +111,15 @@ Pull-ups R30–R33 (not fitted) hang on the eye pins from the **east** (pads at 
 400 kHz I²C and 460800 baud. Put a GND stitching via every ~5 mm beside the lane group, on both sides.
 
 ## 6. Bottom-right cluster (all bottom, < 10 mm each)
-KILL_N: Q3.3 (157.44, 104.50), R3.1 (161.00, 105.50), U2.1 (162.86, 105.45), U1.2 (158.46, 111.62).
-UV_SENSE: R5.2 (168.40, 93.40), R6.1 (168.60, 100.40), C3.1 (170.36, 100.40) → U2.5 (165.14, 104.50).
+KILL_N (since 2026-11-16): U1.2 (158.46, 111.62), Q3.3 (157.44, 104.50) and the divider node R5.2 (168.40, 93.40) / R6.1 (168.60, 100.40) / C3.1 (170.36, 100.40).
+Keep C3 close to the R5/R6 node; the track to U1.2 is a slow DC line (0.25 mm is fine).
 EN_N: U1.7 (160.74, 111.62) → via → Q2.4 top (157.18, 113.50). PB_N: U1.5 (160.74, 110.33) → J3.4 (161.60, 116.71). PB_TMR: U1.3 → C2.1 (162.90, 112.34).
 VBAT to U1.6 (160.74, 110.97) and C1.1 (156.30, 112.34): 0.4 mm + via into the VBAT pour.
-INA226 Kelvin: **two separate 0.25 mm tracks from the inner edge of each R7 pad** (not from the pour), U3.10 ← R7.1 (VSW), U3.8/9 ← R7.2 (VSYS), routed side by side.
+INA226 Kelvin: **two separate 0.25 mm tracks from the inner edge of each R7 pad** (not from the pour), routed side by side: R7.1 (VSW) → R9 → U3.10, and R7.2 (VSYS) → R10 → U3.9;
+U3.8 (VBUS) taps R7.2 directly. Put R9/R10 right at U3's pins so the long part of each route is the Kelvin pair (since 2026-11-16).
+Q2 gate (since 2026-11-16): U1.7 (160.74, 111.62) → R11.1 (160.90, 114.30), around U1.8 on the east side; Q2-gate net = R11.2 (158.90, 114.30), C18.2 (154.16, 114.30),
+R12.2 (154.30, 112.30) and Q2.4 top (157.18, 113.50): one via just south of Q2.4 joins the bottom pads. VBAT: R12.1 (154.30, 110.30) via to TP1/Q2.1–3 on top, C18.1 → C1.1 (156.30, 112.34).
+INA226 sense: R7.1 inner-bottom corner → top track along y ≈ 112.95 (between R7 and D1) → via → R9.2 (173.75, 113.05); R9.1 → U3.10. R7.2 → R10.2 (173.75, 111.10); R10.1 → U3.9.
 LED: Q7.3 (156.54, 119.90) → J3.2 (157.60, 116.71); R26.1 (159.00, 119.20) → J3.3 (159.60, 116.71).
 
 ## 7. Buck small-signal (top + short vias)
