@@ -244,7 +244,7 @@
 	)
 	(pad "1" thru_hole circle
 		(at 11.43 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -252,7 +252,7 @@
 	)
 	(pad "2" thru_hole circle
 		(at 8.89 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -260,7 +260,7 @@
 	)
 	(pad "3" thru_hole circle
 		(at 6.35 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -268,7 +268,7 @@
 	)
 	(pad "4" thru_hole circle
 		(at 3.81 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -276,7 +276,7 @@
 	)
 	(pad "5" thru_hole circle
 		(at 1.27 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -284,7 +284,7 @@
 	)
 	(pad "6" thru_hole circle
 		(at -1.27 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -292,7 +292,7 @@
 	)
 	(pad "7" thru_hole circle
 		(at -3.81 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -300,7 +300,7 @@
 	)
 	(pad "8" thru_hole circle
 		(at -6.35 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -308,7 +308,7 @@
 	)
 	(pad "9" thru_hole circle
 		(at -8.89 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -316,7 +316,7 @@
 	)
 	(pad "10" thru_hole rect
 		(at -11.43 -9.9)
-		(size 2 2)
+		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -353,7 +353,7 @@
 		)
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../../libraries/3dmodels/QBi_V0_A_IMU_BNO085.STEP"
+	(model "${KIPRJMOD}/../../libraries/3dmodels/QBi_ELE_006_IMU_BNO085.STEP"
 		(offset
 			(xyz 0 0 2.6)
 		)
@@ -361,7 +361,7 @@
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz -0 -0 90)
+			(xyz 0 0 90)
 		)
 	)
 )

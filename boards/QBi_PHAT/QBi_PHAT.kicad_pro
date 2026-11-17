@@ -530,7 +530,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.16,
         "diff_pair_gap": 0.1524,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.1524,
@@ -549,7 +549,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.16,
         "diff_pair_gap": 0.1524,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.1524,
@@ -568,7 +568,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.16,
         "diff_pair_gap": 0.1524,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.1524,
@@ -618,7 +618,7 @@
       "netlist": "",
       "plot": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "F:/QBi V1/QBi_Part_Catalog/QBi_ELE/QBi_PHAT.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""
@@ -749,7 +749,7 @@
         "uuid": "1f0c67af-7a6d-46b1-96fe-4475516782ed"
       }
     ],
-    "used_designators": "",
+    "used_designators": "#PWR2",
     "variants": []
   },
   "sheets": [

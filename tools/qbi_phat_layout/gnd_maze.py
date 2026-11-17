@@ -12,12 +12,13 @@ mm, toMM = pcbnew.FromMM, pcbnew.ToMM
 F, B = pcbnew.F_Cu, pcbnew.B_Cu
 LAYS = (F, B)
 RES = 0.1
-X0, Y0, X1, Y1 = 98.0, 67.0, 176.5, 123.0
+_bb = b.GetBoardEdgesBoundingBox()      # outline from the board (was hard-coded for the 78.5 x 56 board)
+X0, Y0, X1, Y1 = toMM(_bb.GetX()), toMM(_bb.GetY()), toMM(_bb.GetRight()), toMM(_bb.GetBottom())
 W, H = int(round((X1 - X0) / RES)), int(round((Y1 - Y0) / RES))
 N = W * H
 CLR, TW, VD, VDR = 0.22, 0.2, 0.6, 0.3
 TINF, VINF = CLR + TW / 2, CLR + VD / 2
-CUT = (154.5, 90.0, 9.0)
+CUT = (0.0, 0.0, -1e9)                  # no fan cutout since 2026-11-15 (was (154.5, 90.0, 9.0))
 VIA_COST = 15.0
 gnd = b.FindNet("GND")
 

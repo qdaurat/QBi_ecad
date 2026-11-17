@@ -233,15 +233,15 @@
 		(uuid "adbb8692-3ec0-4a10-af63-51b2e8177be6")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../../libraries/3dmodels/Keystone_3549-2_simple.wrl"
+	(model "${KIPRJMOD}/../../libraries/3dmodels/3549-2.STEP"
 		(offset
-			(xyz 0 0 0)
+			(xyz 3.88 5.36 6.75)
 		)
 		(scale
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz 0 0 0)
+			(xyz -90 0 0)
 		)
 	)
 )
