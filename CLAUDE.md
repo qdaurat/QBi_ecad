@@ -5,7 +5,21 @@ The software lives in `~/repos/QBi_Core`; read its CLAUDE.md, especially "Known 
 hardware problems were diagnosed. This file keeps the design context and lessons per board, so a new session can
 pick up where the last one stopped. **Record requirement changes here.** V2's scope changed several times.
 
-## ▶ Resume here (last session: 2026-11-17, board routed and OSH Park outputs made)
+## ▶ Resume here (last session: 2026-11-18, parts as bought; release V0 11.17)
+**Parts as bought (2026-11-18, owner: "update the kicad projects with the components that have changed", from Digi-Key packing list 136608912, order complete):**
+schematic fields, PCB and BOM CSV now follow the order. README "Parts as bought" has the table.
+- **U4 AP64501 → AP64500SP-13**: pin 4 is **RT/CLK** (not SS), internal 4 ms soft-start. New symbol `QBi_symbols:AP64500` (AP64501 kept in the library).
+  **C11 (100 nF SS) → R13 = 174k** (owner bought it): fsw = 100000/174 = 575 kHz ≈ the AP64501's 570 kHz, so L1 and R17/C13/C14 stay. Same 0805 spot, net `Net-(U4-RT{slash}CLK)`.
+  Device:C → Device:R in place (same pin endpoints), symbol UUID kept so the footprint link holds.
+- **R7 → ROHM PMR100HZPFV2L00** (2 mΩ, 3 W at Tk 130 °C). Its 2 mΩ terminals are 1.60 × 2.65 mm, so new footprint `QBi_footprints:R_Rohm_PMR100_2512_HandSolder`
+  (pads 2.30 × 3.35 at ±2.60; outer edge unchanged). **U1 → LTC2955CTS8-2** (0–70 °C). C2/C3 → Cal-Chip GMC21X7R105K50NT, 22 µF → Taiyo Yuden TMK316BBJ226ML-T,
+  D4 → onsemi BAT54SLT1G; new Digi-Key numbers for J4–J8 (900-0022035035-ND) and J9 (455-S5B-XH-A-ND). J1/F2 weren't on the order (unchanged).
+- PCB edited by script (`pcbnew`, on a scratch copy): R7/C11 footprints replaced in place, net renamed, and **all footprint fields synced from the netlist**:
+  DRC with parity now 0 errors, 0 unconnected, **0 footprint/parity errors** (was 71), 22 edge-silk + 1 silk-over-pad warnings. ERC 0/0; netlist diff vs `d885c00`: only C11 → R13.
+  Gotcha: `FOOTPRINT.Flip()` segfaults on a footprint not yet added to the board (add first); KiCad 10 field API is `HasField/GetFieldText/SetField`.
+- Outputs: `released/QBi_PHAT_V0_11.17_oshpark/` (+ `.zip`), `_schematic.pdf`, `_digikey_bom.csv`, `_package.zip`. The 2026-11-17 set is kept: boards made from it
+  take the new parts too (174k in the C11 spot; the ROHM shunt solders on the narrower old pads). Design guide rebuilt; its `img/buck.png` still shows C11 (caption says so).
+
 **OSH Park Super Swift prep (2026-11-17, owner asked):** board re-routed for OSH Park's 6/6 mil rules and **fully connected**: DRC 0 errors, 0 unconnected
 (22 edge-silk + 1 silk-over-pad warnings, 71 F8 field mismatches). Changes: net-class clearance 0.15 → **0.16 mm**; new `boards/QBi_PHAT/QBi_PHAT.kicad_dru`
 (OSH Park: 0.1524 clearance/track, 0.127 annular, 0.254 drill, 0.127 hole-to-hole, 0.381 edge; documented exception: U1's own TSOT pads are 0.150 apart);
@@ -329,7 +343,7 @@ Treat it as a filter, then have the owner upload the BOM CSV to Digi-Key's BOM M
 - **INA226 + 2 mΩ shunt** (I²C1, 0x40) replaces the servo-reported battery voltage. It was an INA228; INA228 and INA238 had 0 stock at Digi-Key until 2027.
   INA226 is pin-for-pin the same (KiCad's INA228 symbol even `extends` INA226), 16-bit, ±81.92 mV → ±40 A with 2 mΩ, no hardware charge counter (count it in software).
   R7 is now WSL25122L000FEA18 (2 mΩ, 2 W; the 1 W part had 1 piece in stock).
-- **5 V supply:** AP64501 buck (120k/22.1k feedback → 5.14 V, compensation from the datasheet, R17 now 15k instead of 15.8k for stock) wired straight into the Pi's 5 V pins.
+- **5 V supply:** AP64501 buck, **AP64500 since 2026-11-18** (RT = R13 174k → 575 kHz; same loop) (120k/22.1k feedback → 5.14 V, compensation from the datasheet, R17 now 15k instead of 15.8k for stock) wired straight into the Pi's 5 V pins.
   No ideal diode (owner's call, see below). L1 = Bourns SRP7028A-3R3M (3.3 µH, Isat 12 A, 30 mΩ, 2.8 mm); Coilcraft XAL7030/XAL6030/XGL6030 are gone from Digi-Key,
   and the in-stock IHLP2525CZ 3.3 µH parts saturate at only 6–6.5 A.
 - **Fuse and battery connector:** 10 A MINI blade fuse (F2, Littelfuse 0297010.WXNV, BOM-only symbol) in a **Keystone 3549-2** horizontal through-hole holder (F1; owner 2026-11-11: the Littelfuse 154 OMNI-BLOK was hard to hand-solder; 5.8 mm tall; fuse head overhangs the bottom edge ~5 mm). **XT30PW-M** for the battery.

@@ -2049,7 +2049,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "QBi_symbols:AP64501"
+		(symbol "QBi_symbols:AP64500"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -2066,7 +2066,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "AP64501SP-13"
+			(property "Value" "AP64500SP-13"
 				(at -10.16 -8.89 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2088,7 +2088,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP64501.pdf"
+			(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP64500.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2099,7 +2099,7 @@
 					)
 				)
 			)
-			(property "Description" "3.8-40 V input, 5 A synchronous buck converter, 570 kHz, programmable soft-start, SO-8EP"
+			(property "Description" "3.8-40 V input, 5 A synchronous buck converter, 100 kHz-2.2 MHz set by RT (RT[k] = 100000/fsw[kHz]), 4 ms internal soft-start, PFM at light load, SO-8EP"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2132,7 +2132,7 @@
 					)
 				)
 			)
-			(symbol "AP64501_0_1"
+			(symbol "AP64500_0_1"
 				(rectangle
 					(start -10.16 7.62)
 					(end 10.16 -7.62)
@@ -2145,7 +2145,7 @@
 					)
 				)
 			)
-			(symbol "AP64501_1_1"
+			(symbol "AP64500_1_1"
 				(pin passive line
 					(at 12.7 5.08 180)
 					(length 2.54)
@@ -2203,7 +2203,7 @@
 				(pin passive line
 					(at -12.7 -5.08 0)
 					(length 2.54)
-					(name "SS"
+					(name "RT/CLK"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3600,7 +3600,7 @@
 		)
 		(uuid "66a73e40-6838-4cc4-aed2-a2bc32f53c8b")
 	)
-	(text "Values from the AP64501 datasheet 5 V reference design. Vout = 0.8 V x (1 + R15/R16) = 5.14 V.\nEN is tied to VIN: the buck starts with VSYS (the LTC2955's KILL divider is the undervoltage cut-off). C11 = ~19 ms soft-start. Exposed pad (pin 9) to GND through thermal vias\n(solder it from the back with an iron, or use hot air).\n+5V_HAT goes straight to the Pi's 5V pins (no ideal diode): don't plug the Pi's own USB-C in while the HAT is fitted."
+	(text "Values from the AP64500/AP64501 datasheet 5 V design (same loop). Vout = 0.8 V x (1 + R15/R16) = 5.14 V. R13 = RT: fsw = 100000 / 174k = 575 kHz\n(the AP64501's fixed 570 kHz, so L1 and R17/C13/C14 are unchanged). Soft-start is internal, 4 ms.\nEN is tied to VIN: the buck starts with VSYS (the LTC2955's KILL divider is the undervoltage cut-off). Exposed pad (pin 9) to GND through thermal vias\n(solder it from the back with an iron, or use hot air).\n+5V_HAT goes straight to the Pi's 5V pins (no ideal diode): don't plug the Pi's own USB-C in while the HAT is fitted."
 		(exclude_from_sim no)
 		(at 16 255.6 0)
 		(effects
@@ -3611,7 +3611,7 @@
 		)
 		(uuid "77469a88-3f44-4174-a33a-2eff85374551")
 	)
-	(text "5 V / 5 A BUCK (AP64501, 570 kHz)"
+	(text "5 V / 5 A BUCK (AP64500, 575 kHz)"
 		(exclude_from_sim no)
 		(at 16 251.6 0)
 		(effects
@@ -6530,7 +6530,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "112-SMBJ9.0CA-E3/5BCT-ND"
 			(at 280.67 88.9 270)
 			(hide yes)
 			(show_name no)
@@ -6686,7 +6686,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_2512_6332Metric_Pad1.40x3.35mm_HandSolder"
+		(property "Footprint" "QBi_footprints:R_Rohm_PMR100_2512_HandSolder"
 			(at 302.26 92.71 270)
 			(hide yes)
 			(show_name no)
@@ -6708,7 +6708,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor"
+		(property "Description" "2 mOhm 1% metal plate shunt, 2512, 3 W at Tk 130 C (ROHM PMR100 HZP; replaces the Vishay WSL2512)"
 			(at 302.26 92.71 270)
 			(hide yes)
 			(show_name no)
@@ -6719,7 +6719,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "RHM.002AUCT-ND"
 			(at 302.26 92.71 270)
 			(hide yes)
 			(show_name no)
@@ -6730,7 +6730,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay Dale"
+		(property "Manufacturer" "Rohm Semiconductor"
 			(at 302.26 92.71 270)
 			(hide yes)
 			(show_name no)
@@ -6741,7 +6741,7 @@
 				)
 			)
 		)
-		(property "MPN" "WSL25122L000FEA18"
+		(property "MPN" "PMR100HZPFV2L00"
 			(at 302.26 92.71 270)
 			(hide yes)
 			(show_name no)
@@ -6910,7 +6910,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "F991-ND"
 			(at 102.87 59.69 270)
 			(hide yes)
 			(show_name no)
@@ -7257,7 +7257,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "311-4210-1-ND"
 			(at 134.62 323.85 0)
 			(hide yes)
 			(show_name no)
@@ -7462,7 +7462,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
+		(lib_id "Device:R")
 		(at 72.39 313.69 0)
 		(unit 1)
 		(body_style 1)
@@ -7472,7 +7472,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "17a7d120-647a-46bf-808b-3f5dc856e678")
-		(property "Reference" "C11"
+		(property "Reference" "R13"
 			(at 75.692 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7483,7 +7483,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n 50V"
+		(property "Value" "174k"
 			(at 75.692 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7494,7 +7494,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 72.39 313.69 0)
 			(hide yes)
 			(show_name no)
@@ -7516,7 +7516,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "Resistor"
 			(at 72.39 313.69 0)
 			(hide yes)
 			(show_name no)
@@ -7527,7 +7527,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1003-1-ND"
+		(property "DigiKey" "311-174KCRCT-ND"
 			(at 72.39 313.69 0)
 			(hide yes)
 			(show_name no)
@@ -7538,7 +7538,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL21B104KBCNNNC"
+		(property "MPN" "RC0805FR-07174KL"
 			(at 72.39 313.69 0)
 			(hide yes)
 			(show_name no)
@@ -7549,7 +7549,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "YAGEO"
 			(at 72.39 313.69 0)
 			(hide yes)
 			(show_name no)
@@ -7569,7 +7569,7 @@
 		(instances
 			(project "QBi_PHAT"
 				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed/8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b"
-					(reference "C11")
+					(reference "R13")
 					(unit 1)
 				)
 			)
@@ -7777,7 +7777,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 179.07 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -7788,7 +7788,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 179.07 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -7799,7 +7799,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 179.07 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -8271,7 +8271,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 209.55 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -8282,7 +8282,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 209.55 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -8293,7 +8293,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 209.55 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -9264,7 +9264,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "399-7409-1-ND"
+		(property "DigiKey" "4713-GMC21X7R105K50NTCT-ND"
 			(at 82.55 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -9275,7 +9275,7 @@
 				)
 			)
 		)
-		(property "MPN" "C0805C105K5RACTU"
+		(property "MPN" "GMC21X7R105K50NT"
 			(at 82.55 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -9286,7 +9286,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "KEMET"
+		(property "Manufacturer" "Cal-Chip Electronics"
 			(at 82.55 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -10639,7 +10639,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 194.31 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -10650,7 +10650,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 194.31 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -10661,7 +10661,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 194.31 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -11071,7 +11071,7 @@
 				)
 			)
 		)
-		(property "Value" "LTC2955ITS8-2"
+		(property "Value" "LTC2955CTS8-2"
 			(at 101.346 108.966 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11114,7 +11114,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "505-LTC2955CTS8-2#TRMPBFCT-ND"
 			(at 104.14 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -11136,7 +11136,7 @@
 				)
 			)
 		)
-		(property "MPN" "LTC2955ITS8-2#TRMPBF"
+		(property "MPN" "LTC2955CTS8-2#TRMPBF"
 			(at 104.14 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -11246,7 +11246,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 224.79 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -11257,7 +11257,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 224.79 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -11268,7 +11268,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 224.79 297.18 0)
 			(hide yes)
 			(show_name no)
@@ -11930,7 +11930,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 41.91 302.26 0)
 			(hide yes)
 			(show_name no)
@@ -11941,7 +11941,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 41.91 302.26 0)
 			(hide yes)
 			(show_name no)
@@ -11952,7 +11952,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 41.91 302.26 0)
 			(hide yes)
 			(show_name no)
@@ -12235,7 +12235,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "399-7409-1-ND"
+		(property "DigiKey" "4713-GMC21X7R105K50NTCT-ND"
 			(at 82.55 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -12246,7 +12246,7 @@
 				)
 			)
 		)
-		(property "MPN" "C0805C105K5RACTU"
+		(property "MPN" "GMC21X7R105K50NT"
 			(at 82.55 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -12257,7 +12257,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "KEMET"
+		(property "Manufacturer" "Cal-Chip Electronics"
 			(at 82.55 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -12426,7 +12426,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 248.92 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -12437,7 +12437,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 248.92 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -12448,7 +12448,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 248.92 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -12729,7 +12729,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "399-C0805C330J5GACTUCT-ND"
 			(at 116.84 313.69 0)
 			(hide yes)
 			(show_name no)
@@ -12997,7 +12997,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 25.4 302.26 0)
 			(hide yes)
 			(show_name no)
@@ -13008,7 +13008,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 25.4 302.26 0)
 			(hide yes)
 			(show_name no)
@@ -13019,7 +13019,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 25.4 302.26 0)
 			(hide yes)
 			(show_name no)
@@ -13267,7 +13267,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 264.16 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -13278,7 +13278,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 264.16 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -13289,7 +13289,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 264.16 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -13547,7 +13547,7 @@
 		)
 	)
 	(symbol
-		(lib_id "QBi_symbols:AP64501")
+		(lib_id "QBi_symbols:AP64500")
 		(at 99.06 300.99 0)
 		(unit 1)
 		(body_style 1)
@@ -13567,7 +13567,7 @@
 				)
 			)
 		)
-		(property "Value" "AP64501QSP-13"
+		(property "Value" "AP64500SP-13"
 			(at 99.06 321.29 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13588,7 +13588,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP64501.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP64500.pdf"
 			(at 99.06 300.99 0)
 			(hide yes)
 			(show_name no)
@@ -13599,7 +13599,7 @@
 				)
 			)
 		)
-		(property "Description" "3.8-40 V input, 5 A synchronous buck converter, 570 kHz, programmable soft-start, SO-8EP (automotive AP64501Q: same die and pinout; the AP64501SP-13 is out of stock until Feb 2027)"
+		(property "Description" "3.8-40 V input, 5 A synchronous buck, switching frequency set by RT on pin 4 (R13 = 174k -> 575 kHz), 4 ms internal soft-start, SO-8EP. Replaces the AP64501 (pin 4 was SS)."
 			(at 99.06 300.99 0)
 			(hide yes)
 			(show_name no)
@@ -13610,7 +13610,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "31-AP64500SP-13CT-ND"
 			(at 99.06 300.99 0)
 			(hide yes)
 			(show_name no)
@@ -13632,7 +13632,7 @@
 				)
 			)
 		)
-		(property "MPN" "AP64501QSP-13"
+		(property "MPN" "AP64500SP-13"
 			(at 99.06 300.99 0)
 			(hide yes)
 			(show_name no)
@@ -14279,7 +14279,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "SRP7028A-3R3MCT-ND"
 			(at 148.59 290.83 270)
 			(hide yes)
 			(show_name no)

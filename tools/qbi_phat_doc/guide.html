@@ -58,7 +58,7 @@ Written for someone learning electronics. Every section says what each part does
   <div>7. Power / runstop button controller (LTC2955)</div>
   <div>8. Low-battery cut-off (KILL divider)</div>
   <div>9. Button connector and LED</div>
-  <div>10. 5 V buck converter (AP64501)</div>
+  <div>10. 5 V buck converter (AP64500)</div>
   <div>11. Raspberry Pi header</div>
   <div>12. Servo bus: transmit, receive, protection</div>
   <div>13. Servo connectors</div>
@@ -94,7 +94,7 @@ Written for someone learning electronics. Every section says what each part does
   <rect class="g" x="490" y="8" width="120" height="34" rx="5"/><text class="t" x="550" y="29" text-anchor="middle">Servos J4–J8 (12×)</text>
   <path class="w" d="M480 42 V25 H490"/>
   <path class="w" d="M480 42 V100 H490"/>
-  <rect class="b" x="490" y="80" width="120" height="44" rx="5"/><text class="t" x="550" y="98" text-anchor="middle">U4 AP64501 buck</text><text class="t" x="550" y="113" text-anchor="middle">→ 5.14 V, up to 5 A</text>
+  <rect class="b" x="490" y="80" width="120" height="44" rx="5"/><text class="t" x="550" y="98" text-anchor="middle">U4 AP64500 buck</text><text class="t" x="550" y="113" text-anchor="middle">→ 5.14 V, up to 5 A</text>
   <path class="w" d="M550 124 V150"/><text class="n" x="556" y="142">+5V_HAT</text>
   <rect class="g" x="440" y="150" width="120" height="34" rx="5"/><text class="t" x="500" y="171" text-anchor="middle">Raspberry Pi 5 (J1)</text>
   <rect class="g" x="580" y="150" width="120" height="34" rx="5"/><text class="t" x="640" y="171" text-anchor="middle">Lidar J9</text>
@@ -169,7 +169,7 @@ Written for someone learning electronics. Every section says what each part does
 <p>A <b>TVS diode</b> (D1) does nothing below its "stand-off" voltage. Above that, it conducts hard and absorbs the spike. A <b>Schottky clamp</b> (D4, BAT54S) conducts as soon as a signal goes about 0.3 V above the supply or below ground, which keeps it inside the rails.</p>
 
 <h4>2.10 Switching regulators (bucks)</h4>
-<p>A buck converter chops the input voltage on and off at high frequency (570 kHz here). An inductor and capacitors smooth the result. The ratio of on-time to period, the <b>duty cycle</b>, sets the output: V<sub>out</sub> ≈ D × V<sub>in</sub>. Unlike a linear regulator, it wastes little power (about 90 % efficient), so 5 A out from 7.4 V in needs only ≈ 3.9 A from the battery, not 5 A.</p>
+<p>A buck converter chops the input voltage on and off at high frequency (575 kHz here). An inductor and capacitors smooth the result. The ratio of on-time to period, the <b>duty cycle</b>, sets the output: V<sub>out</sub> ≈ D × V<sub>in</sub>. Unlike a linear regulator, it wastes little power (about 90 % efficient), so 5 A out from 7.4 V in needs only ≈ 3.9 A from the battery, not 5 A.</p>
 
 <!-- ============================================================ -->
 <h2>3. Battery input and fuse</h2>
@@ -228,7 +228,7 @@ Written for someone learning electronics. Every section says what each part does
 <h2>5. Battery monitor (INA226 + shunt)</h2>
 <table>
 <tr><th>Part</th><th>Value</th><th>What it does</th></tr>
-<tr><td class="r">R7</td><td>2 mΩ, 2 W, 2512 (Vishay WSL)</td><td>The <b>shunt</b>: a tiny, precise resistor in the current path. The voltage across it is proportional to the battery current.</td></tr>
+<tr><td class="r">R7</td><td>2 mΩ, 2512 (ROHM PMR100, 3 W)</td><td>The <b>shunt</b>: a tiny, precise resistor in the current path. The voltage across it is proportional to the battery current.</td></tr>
 <tr><td class="r">U3</td><td>INA226 (TI)</td><td>Measures the shunt voltage (current) and VBUS (battery voltage) with a 16-bit converter, and reports them to the Pi over I²C at address 0x40.</td></tr>
 <tr><td class="r">R9, R10</td><td>10 Ω</td><td>In series with the IN+ and IN− inputs. They protect the inputs from fast edges (added 2026-11-16, see below).</td></tr>
 <tr><td class="r">C5</td><td>100 nF</td><td>Decoupling for U3's 3.3 V supply (VS), placed right at the pin.</td></tr>
@@ -270,7 +270,7 @@ Written for someone learning electronics. Every section says what each part does
 </ul>
 <div class="eq">
 <div class="l">SMBJ9.0CA: stand-off 9.0 V (above the 8.4 V full battery, so it never conducts in normal use), breakdown ≥ 10.0 V, clamps at ≤ 15.4 V while absorbing up to 600 W ⇒ I<sub>pp</sub> = 600 / 15.4 ≈ <b>39 A</b>.</div>
-<div class="l">Energy in a cable kick: E = ½·L·I² = ½ × 1 µH × (10 A)² = 50 µJ, tiny for a 600 W part. Everything on VSYS (the AP64501 at 40 V, the INA226 at 40 V) survives 15.4 V.</div>
+<div class="l">Energy in a cable kick: E = ½·L·I² = ½ × 1 µH × (10 A)² = 50 µJ, tiny for a 600 W part. Everything on VSYS (the AP64500 at 40 V, the INA226 at 40 V) survives 15.4 V.</div>
 </div>
 
 <!-- ============================================================ -->
@@ -333,17 +333,17 @@ Written for someone learning electronics. Every section says what each part does
 <p>LED states (software): solid = on; 1 Hz blink = runstop active; off = robot off.</p>
 
 <!-- ============================================================ -->
-<h2>10. 5 V buck converter (AP64501)</h2>
-<figure><img src="img/buck.png"><figcaption>Schematic block: U4 AP64501 with its input caps (C8–C10), bootstrap (C12), soft-start (C11), compensation (R17, C13, C14), feedback (R15, R16), inductor L1 and output caps (C15–C17, C19).</figcaption></figure>
+<h2>10. 5 V buck converter (AP64500)</h2>
+<figure><img src="img/buck.png"><figcaption>Schematic block: U4 (an AP64501 in this picture; the board now uses the AP64500, and the cap on pin 4 is now R13 = 174 kΩ) with its input caps (C8–C10), bootstrap (C12), frequency resistor (R13), compensation (R17, C13, C14), feedback (R15, R16), inductor L1 and output caps (C15–C17, C19).</figcaption></figure>
 <table>
 <tr><th>Part</th><th>Value</th><th>What it does</th></tr>
-<tr><td class="r">U4</td><td>AP64501, 5 A, 570 kHz</td><td>The switching regulator. It contains both switches (45 mΩ high-side, 20 mΩ low-side MOSFETs). Its exposed pad (pin 9) carries heat and ground into the board through thermal vias.</td></tr>
+<tr><td class="r">U4</td><td>AP64500, 5 A, 575 kHz</td><td>The switching regulator. (The AP64501 was drawn first; the part bought is the AP64500, the same die family with a frequency pin in place of the soft-start pin.) It contains both switches (45 mΩ high-side, 20 mΩ low-side MOSFETs). Its exposed pad (pin 9) carries heat and ground into the board through thermal vias.</td></tr>
 <tr><td class="r">L1</td><td>3.3 µH, SRP7028A</td><td>The energy store between the switch node and the output. Saturates at 12 A, 30 mΩ.</td></tr>
 <tr><td class="r">C8, C9</td><td>22 µF</td><td>Input capacitors right at VIN. They supply the pulsed input current (the buck draws current only while its high-side switch is on).</td></tr>
 <tr><td class="r">C10</td><td>100 nF</td><td>High-frequency input decoupling, closest to the pins.</td></tr>
 <tr><td class="r">C15–C17, C19</td><td>4 × 22 µF</td><td>Output capacitors: they smooth the ripple and supply load steps until the control loop reacts.</td></tr>
 <tr><td class="r">C12</td><td>100 nF</td><td>Bootstrap capacitor (BST to SW). It gives the high-side MOSFET's gate a voltage above VIN.</td></tr>
-<tr><td class="r">C11</td><td>100 nF</td><td>Soft-start capacitor: the output ramps up over ~20 ms instead of jumping.</td></tr>
+<tr><td class="r">R13</td><td>174 kΩ</td><td>Timing resistor on RT/CLK (pin 4): it sets the switching frequency. The pin must not float.</td></tr>
 <tr><td class="r">R15, R16</td><td>120 kΩ / 22.1 kΩ</td><td>Feedback divider: it sets the output voltage.</td></tr>
 <tr><td class="r">R17, C13, C14</td><td>15 kΩ, 2.7 nF, 33 pF</td><td>Loop compensation on COMP: it keeps the regulator stable and fast.</td></tr>
 <tr><td class="r">EN</td><td>tied to VIN</td><td>The buck starts as soon as VSYS appears, that is, as soon as Q2 turns on.</td></tr>
@@ -355,17 +355,18 @@ Written for someone learning electronics. Every section says what each part does
 
 <h4>Inductor ripple and peak current</h4>
 <div class="eq"><div class="l">ΔI<sub>L</sub> = <span class="f"><span>V<sub>OUT</sub> × (V<sub>IN</sub> − V<sub>OUT</sub>)</span><span>V<sub>IN</sub> × L × f<sub>SW</sub></span></span></div>
-<div class="l">V<sub>IN</sub> = 8.4 V: ΔI = 5.14 × 3.26 / (8.4 × 3.3 µH × 570 kHz) = <b>1.06 A</b>; &nbsp; 7.4 V: 0.83 A; &nbsp; 6.0 V: 0.39 A.</div>
+<div class="l">V<sub>IN</sub> = 8.4 V: ΔI = 5.14 × 3.26 / (8.4 × 3.3 µH × 575 kHz) = <b>1.05 A</b>; &nbsp; 7.4 V: 0.82 A; &nbsp; 6.0 V: 0.39 A.</div>
 <div class="l">Peak = I<sub>load</sub> + ΔI/2 = 5 + 0.53 = <span class="ans">5.53 A</span>, far below L1's 12 A saturation and U4's 6.8 A minimum current limit.</div>
-<div class="l">Output ripple ≈ ΔI / (8 × f<sub>SW</sub> × C<sub>OUT</sub>) = 1.06 / (8 × 570 k × 60 µF effective) ≈ <span class="ans">4 mV</span>.</div></div>
+<div class="l">Output ripple ≈ ΔI / (8 × f<sub>SW</sub> × C<sub>OUT</sub>) = 1.05 / (8 × 575 k × 60 µF effective) ≈ <span class="ans">4 mV</span>.</div></div>
 
 <h4>Duty cycle, input current, dropout</h4>
 <div class="eq"><div class="l">D = V<sub>OUT</sub>/V<sub>IN</sub>: 0.61 at 8.4 V, 0.86 at 6.0 V. &nbsp; Input-capacitor RMS current at 5 A out: I<sub>OUT</sub>·√(D(1−D)) ≈ <b>2.3–2.4 A</b>, shared by C8/C9 (and C6/C7 nearby).</div>
 <div class="l">Lowest input that still gives 5.14 V at 5 A: V<sub>OUT</sub> + I × (R<sub>HS</sub> + R<sub>L1</sub>) = 5.14 + 5 × (0.045 + 0.030) ≈ <span class="ans">5.52 V</span>. The low-battery cut-off (section 8) is nominally 5.6 V, above this. At the bottom of its tolerance (5.3 V) and a full 5 A load, the 5 V rail could sag by ~0.2 V just before the cut, which is harmless at the very end of a pack.</div></div>
 
-<h4>Soft-start</h4>
-<div class="eq"><div class="l">An internal 4 µA current charges C11 up to the 0.8 V reference: t<sub>SS</sub> = <span class="f"><span>C11 × 0.8 V</span><span>4 µA</span></span> = <span class="f"><span>100 nF × 0.8</span><span>4 µA</span></span> = <span class="ans">20 ms</span></div>
-<div class="l">Inrush into the Pi and the output caps ≈ C × V / t = (≈ 150 µF × 5 V) / 20 ms ≈ 40 mA, which is gentle. It also stays far inside the LTC2955's ≥ 304 ms KILL-blanking window.</div></div>
+<h4>Switching frequency and soft-start</h4>
+<div class="eq"><div class="l">RT/CLK sits at 0.5 V; the resistor to ground sets the oscillator (datasheet Eq. 7): f<sub>SW</sub> = <span class="f"><span>100000</span><span>R13 [kΩ]</span></span> kHz = <span class="f"><span>100000</span><span>174</span></span> = <span class="ans">575 kHz</span></div>
+<div class="l">174 kΩ was chosen to land on the AP64501's fixed 570 kHz, so the inductor and the compensation below didn't have to change.</div>
+<div class="l">Soft-start is internal in the AP64500: <b>4 ms</b>. Inrush into the Pi and the output caps ≈ C × V / t = (≈ 150 µF × 5 V) / 4 ms ≈ 0.19 A, still gentle, and far inside the LTC2955's ≥ 304 ms KILL-blanking window.</div></div>
 
 <h4>Compensation (why it's stable)</h4>
 <p>The buck is a feedback loop. It measures the output through R15/R16, compares it with 0.8 V, and adjusts the switching. A loop that reacts too strongly oscillates; one that reacts too weakly sags on every load step. R17/C13/C14 shape the response:</p>
@@ -373,7 +374,7 @@ Written for someone learning electronics. Every section says what each part does
 <div class="l">Zero: f<sub>Z</sub> = <span class="f"><span>1</span><span>2π × R17 × C13</span></span> = <span class="f"><span>1</span><span>2π × 15 k × 2.7 n</span></span> ≈ <b>3.9 kHz</b> (adds phase, which means stability)</div>
 <div class="l">High-frequency pole: f<sub>P</sub> = 1 / (2π × R17 × C14) ≈ 320 kHz (filters switching noise out of the loop)</div>
 <div class="l">Crossover (datasheet Eq. 17): f<sub>C</sub> = <span class="f"><span>R17</span><span>4.67×10³ × V<sub>OUT</sub> × C<sub>OUT</sub></span></span> ≈ 10 kHz (60 µF effective) … 6 kHz (105 µF with the lidar cap and the Pi)</div>
-<div class="l">The datasheet's own small-signal model, run over 45–150 µF and 0.2–5 A, gives a phase margin of <span class="ans">51–78°</span>. The datasheet asks for more than 45°, and f<sub>C</sub> is well below f<sub>SW</sub>/10 = 57 kHz.</div>
+<div class="l">The datasheet's own small-signal model, run over 45–150 µF and 0.2–5 A, gives a phase margin of <span class="ans">51–78°</span>. The datasheet asks for more than 45°, and f<sub>C</sub> is well below f<sub>SW</sub>/10 = 57.5 kHz.</div>
 </div>
 
 <h4>Why our values differ from the datasheet's "Typical Application Circuit" (page 2)</h4>
@@ -382,7 +383,7 @@ Written for someone learning electronics. Every section says what each part does
 <tr><td>R1 (top FB)</td><td>115 kΩ → 4.96 V</td><td>R15 = 120 kΩ → 5.14 V</td><td>The Pi 5 wants 5.1 V.</td></tr>
 <tr><td>L</td><td>3.6 µH</td><td>3.3 µH</td><td>Fig. 1 is drawn for a 12 V input. At 6–8.4 V the ripple is lower anyway (0.4–1.1 A), and 3.3 µH was the in-stock SRP7028A size.</td></tr>
 <tr><td>C1 (input)</td><td>10 µF</td><td>2 × 22 µF + 100 nF (+ C6/C7)</td><td>Our input is also the servo rail, so the extra capacitance does double duty.</td></tr>
-<tr><td>Css</td><td>10 nF (≈ 2 ms)</td><td>100 nF (≈ 20 ms)</td><td>A gentler start, and it reuses a value already in the BOM. (The datasheet's table says "4 ms at 10 nF", but its Eq. 7 and the physics give 2 ms.)</td></tr>
+<tr><td>RT (AP64500)</td><td>200 kΩ (500 kHz)</td><td>R13 = 174 kΩ (575 kHz)</td><td>Matches the AP64501 the design started from. The datasheet's C6 = 1/(π·f<sub>SW</sub>·R5) becomes 37 pF; 33 pF is close.</td></tr>
 <tr><td>C2 (output)</td><td>3 × 22 µF (≈ 45 µF real)</td><td>4 × 22 µF + 22 µF at the lidar + the Pi's own caps</td><td>More capacitance lowers the crossover. The load-step dip depends only on the compensation resistor (the datasheet's R5, our R17), since f<sub>C</sub>·C<sub>OUT</sub> stays constant, so it is the same as the datasheet's: ≈ 0.25 V for a 3→5 A step (Fig. 17).</td></tr>
 <tr><td>R5 / C5 / C6 (datasheet names)</td><td>15.8 kΩ / 2.7 nF / 33 pF</td><td>R17 / C13 / C14 = 15 kΩ / 2.7 nF / 33 pF</td><td>15 kΩ was in stock; 5 % lower is negligible.</td></tr>
 <tr><td>EN, C3 (BST), C4</td><td>EN tied to VIN, 100 nF, open</td><td>the same</td><td>Identical.</td></tr>
@@ -520,7 +521,7 @@ Written for someone learning electronics. Every section says what each part does
 <tr><td class="r">UART</td><td>A simple serial port (TX, RX) sending bytes at an agreed speed (baud).</td></tr>
 <tr><td class="r">V<sub>GS</sub>, V<sub>th</sub></td><td>Gate-to-source voltage, and the threshold where a MOSFET starts to conduct.</td></tr>
 </table>
-<p class="small" style="margin-top:12pt">Sources: AP64501 datasheet (Diodes Inc., DS41980 Rev. 5-2), INA226 datasheet (TI, SBOS547C), LTC2955 datasheet (Rev. A), Hello Robot S4 Pimu schematic v3.1 (for comparison). Values marked "≈" are estimates: they show the method and the order of magnitude, not a guarantee.</p>
+<p class="small" style="margin-top:12pt">Sources: AP64500 datasheet (Diodes Inc., DS41979 Rev. 5-2) and AP64501 (DS41980 Rev. 5-2), ROHM PMR100 HZP datasheet (Rev.PMR100-IA-024E), INA226 datasheet (TI, SBOS547C), LTC2955 datasheet (Rev. A), Hello Robot S4 Pimu schematic v3.1 (for comparison). Values marked "≈" are estimates: they show the method and the order of magnitude, not a guarantee.</p>
 
 </body>
 </html>

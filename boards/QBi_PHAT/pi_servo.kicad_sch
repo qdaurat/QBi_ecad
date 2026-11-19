@@ -6166,7 +6166,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "455-2242-ND"
+		(property "DigiKey" "455-S5B-XH-A-ND"
 			(at 330.2 274.32 0)
 			(hide yes)
 			(show_name no)
@@ -6177,7 +6177,7 @@
 				)
 			)
 		)
-		(property "MPN" "S5B-XH-A(LF)(SN)"
+		(property "MPN" "S5B-XH-A"
 			(at 330.2 274.32 0)
 			(hide yes)
 			(show_name no)
@@ -6484,7 +6484,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 240.03 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -6495,7 +6495,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 240.03 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -6506,7 +6506,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 240.03 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -7247,7 +7247,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 281.94 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -7258,7 +7258,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 281.94 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -7269,7 +7269,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 281.94 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -7703,7 +7703,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "1568-16764-ND"
 			(at 71.12 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -8196,7 +8196,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18887-ND"
+		(property "DigiKey" "900-0022035035-ND"
 			(at 311.15 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -8502,7 +8502,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "1727-NXU0101GWHCT-ND"
 			(at 97.79 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -8882,7 +8882,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "587-3246-1-ND"
 			(at 262.89 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -8893,7 +8893,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 262.89 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -8904,7 +8904,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206MKX5R8BB226"
+		(property "MPN" "TMK316BBJ226ML-T"
 			(at 262.89 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -9072,7 +9072,7 @@
 				)
 			)
 		)
-		(property "DigiKey" ""
+		(property "DigiKey" "1727-NXU0101GWHCT-ND"
 			(at 102.87 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -10002,7 +10002,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18887-ND"
+		(property "DigiKey" "900-0022035035-ND"
 			(at 248.92 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -10384,7 +10384,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18887-ND"
+		(property "DigiKey" "900-0022035035-ND"
 			(at 342.9 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -10499,7 +10499,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18887-ND"
+		(property "DigiKey" "900-0022035035-ND"
 			(at 374.65 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -10614,7 +10614,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "WM18887-ND"
+		(property "DigiKey" "900-0022035035-ND"
 			(at 280.67 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -11265,7 +11265,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "BAT54S-FDICT-ND"
+		(property "DigiKey" "BAT54SLT1GOSCT-ND"
 			(at 100.33 270.51 0)
 			(hide yes)
 			(show_name no)
@@ -11276,7 +11276,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "onsemi"
 			(at 100.33 270.51 0)
 			(hide yes)
 			(show_name no)
@@ -11287,7 +11287,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54SLT1G"
 			(at 100.33 270.51 0)
 			(hide yes)
 			(show_name no)

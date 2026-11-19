@@ -4,6 +4,9 @@ V2 of [QBi_RPi5_Hat](../QBi_RPi5_Hat). Standard 65 × 56 mm HAT outline since 20
 All 40 GPIO pins, 5 servo connectors (one vertical bank) on a 5 V half-duplex bus, 5 V/5 A buck on board, illuminated runstop/power button, battery monitor,
 RPLidar C1 on UART4, two eye displays on their own I²C buses. **The SD-card end (left in the PCB editor) is the robot's front.**
 
+**Parts as bought (2026-11-18):** the Digi-Key order (packing list 136608912) substituted seven parts; schematic, PCB and BOM CSV follow it (see *Parts as bought* below).
+The one that changes the circuit: **U4 is now an AP64500** (pin 4 = RT/CLK instead of SS), so C11 (100 nF soft-start) became **R13 = 174k** (575 kHz).
+
 **Status (2026-11-16):** schematic done (2 sheets, ERC clean: 0 errors, 0 warnings; 79 parts, R30–R33 and C25/C26 not fitted, F2 is the BOM-only fuse). Every part is sourced from
 Digi-Key with a checked footprint, except J2 (XT30PW-M) and U7 (owner's BNO085 module), both approved exceptions (see *Parts, footprints and 3D models*).
 **PCB re-placed on 2026-11-15, not routed:** the owner removed the fan cutout, so the board shrank to 65 × 56 mm, J3 moved next to the fuse, the lidar and eye
@@ -14,12 +17,12 @@ errors (see *PCB layout*). **Next step:** the owner routes it (*Routing plan* un
 | File | Contents |
 |---|---|
 | `QBi_PHAT.kicad_sch` | Root: summary, GPIO map, `config.txt` lines, sheet symbols |
-| `power.kicad_sch` | Sheet "Power + 5V" (A2): battery input, 10 A fuse, LTC2955-2 button controller, runstop/power button connector + LED driver, main switch, INA226 monitor, UV backstop, TVS, AP64501 5 V/5 A buck |
+| `power.kicad_sch` | Sheet "Power + 5V" (A2): battery input, 10 A fuse, LTC2955-2 button controller, runstop/power button connector + LED driver, main switch, INA226 monitor, UV backstop, TVS, AP64500 5 V/5 A buck (AP64501 until 2026-11-18) |
 | `pi_servo.kicad_sch` | Sheet "Pi + Servo Bus" (A2): 40-pin GPIO socket, BNO085 module, NXU0101 TX/RX, bus protection, 5× vertical Mini-SPOX on VSYS, bulk caps, test points, RPLidar C1 connector (UART4), eye-display connectors J10/J11 (i2c0, i2c3) |
 | `QBi_PHAT_digikey_bom.csv` | Digi-Key BOM Manager upload (one board; every line is a Digi-Key part; J2 and U7 are left out) |
 | `QBi_PHAT.kicad_pcb` | 2 layers, 1.6 mm, 1 oz copper, 65 × 56 mm. Placed, not routed (2026-11-15); only the two GND zones are in (see *PCB layout*) |
-| `../../libraries/symbols/QBi_symbols.kicad_sym` | New custom symbols: NXU0101, LTC2955-2, AP64501, AO4407A |
-| `../../libraries/footprints/` | One flat footprint folder, nickname `QBi_footprints` (no `.pretty` sub-folders): XT30, SRP7028A, AP64501 SO-8EP, Keystone 3549-2 fuse holder, BNO085 module, Molex Mini-SPOX, V1 parts |
+| `../../libraries/symbols/QBi_symbols.kicad_sym` | New custom symbols: NXU0101, LTC2955-2, AP64501, AP64500 (2026-11-18: pin 4 = RT/CLK), AO4407A |
+| `../../libraries/footprints/` | One flat footprint folder, nickname `QBi_footprints` (no `.pretty` sub-folders): XT30, SRP7028A, AP64501/AP64500 SO-8EP, ROHM PMR100 2512 shunt (2026-11-18), Keystone 3549-2 fuse holder, BNO085 module, Molex Mini-SPOX, V1 parts |
 
 ## Design audit (2026-11-14)
 Every circuit was checked against its datasheet (AP64501 Rev. 5-2, LTC2955, INA226, TPS3808, NXU0101) and the PCB against the netlist.
@@ -71,10 +74,10 @@ QBi_Core's notes (CLAUDE.md "Known issues") show where V1 fell short:
 - **Illuminated button.** The on-board button and the 2-pin header are replaced by J3, a JST PH 4-pin for the owner's runstop/power button.
   The second review turned it into a runstop as well (next section).
 - **No HAT+ ID EEPROM** (GPIO0/1 unconnected), and no extra IMU cap (the breakout has its own).
-- **All-ceramic, consolidated capacitors.** Every bulk cap is now 22 µF 25 V X5R 1206 (Yageo CC1206MKX5R8BB226): 6 on VSYS, 4 on +5V_HAT.
+- **All-ceramic, consolidated capacitors.** Every bulk cap is now 22 µF 25 V X5R 1206 (Yageo CC1206MKX5R8BB226; Taiyo Yuden TMK316BBJ226ML-T since 2026-11-18): 6 on VSYS, 4 on +5V_HAT.
   **C25/C26 (VSYS at the servo bank) are not fitted since 2026-11-16:** the buck's C6–C9 sit on the same VSYS copper, so only 4 are fitted on VSYS.
   The footprints stay; fit them if VSYS at the bank looks noisy on a scope with the servos running.
-  The three 100 µF tantalums are gone. All 100 nF parts are 100 nF 50 V. C11 (soft-start) went from 10 nF to 100 nF, so soft-start is ~19 ms.
+  The three 100 µF tantalums are gone. All 100 nF parts are 100 nF 50 V. C11 (soft-start) went from 10 nF to 100 nF, so soft-start is ~19 ms. (2026-11-18: the AP64500 has a fixed 4 ms soft-start and C11 became R13, the RT resistor.)
   R24 went from 1k to 10k. The 5 V LED (D3/R18) was dropped, because the button LED shows the same thing.
 
 ## Power / runstop button (LTC2955-2 + Pi), second review 2026-11-09
@@ -172,6 +175,24 @@ The two I²C overlays are for the eye displays (i2c0 on GPIO0/1 and i2c3 on GPIO
 They default to 100 kHz, which would cut the frame rate to a quarter, hence `baudrate=400000`.
 `dtoverlay=uart4-pi5` puts UART4 on GPIO12/13 for the lidar (`/dev/ttyAMA4`). `usb_max_current_enable=1` matters because a Pi 5 powered through the GPIO header
 limits USB to 600 mA in total (speaker + gamepad dongle). The lidar no longer uses USB.
+
+## Parts as bought (Digi-Key order 102996153, packing list 136608912, 2026-11-18)
+The owner's order shipped complete (29 lines, nothing back-ordered). Seven parts differ from the 2026-11-17 BOM, and one part was added; the schematic fields,
+the PCB and `QBi_PHAT_digikey_bom.csv` now follow the order. J1 (PRT-16764) and F2 (0297010.WXNV) weren't on this order and are unchanged.
+
+| Ref | Was | Now (bought) | Effect on the design |
+|---|---|---|---|
+| U4 | AP64501(Q)SP-13 | **AP64500SP-13** (31-AP64500SP-13CT-ND) | Same die family, SO-8EP and pins 1–3, 5–9. **Pin 4 is RT/CLK** (frequency resistor to GND, must not float) instead of SS. New symbol `QBi_symbols:AP64500`. fsw = 100000 / RT[kΩ] kHz (datasheet eq. 7). Soft-start is internal, 4 ms (was ~19 ms with C11; still far inside the 304 ms KILL blanking; inrush into ~150 µF stays ≈ 0.2 A). Current limit (6.8 A min), PFM at light load and ±6 % spread spectrum are the same as the AP64501 |
+| C11 → **R13** | 100 nF soft-start cap on U4 pin 4 | **174k 1 %** RC0805FR-07174KL (311-174KCRCT-ND), same 0805 spot | fsw = 100000 / 174 = **575 kHz**, the AP64501's fixed 570 kHz, so L1 (ripple 1.06 A at 8.4 V) and the compensation (R17 15k, C13 2.7 nF, C14 33 pF; datasheet's C6 = 1/(π·fsw·R5) = 37 pF) are unchanged. Net `Net-(U4-RT{slash}CLK)` |
+| R7 | Vishay WSL25122L000FEA18 | **ROHM PMR100HZPFV2L00** (RHM.002AUCT-ND), 2 mΩ 1 %, 3 W at Tk 130 °C | Same 6.4 × 3.2 mm body, but the 2 mΩ part's bottom terminals are 1.60 × 2.65 mm (datasheet §4), so the stock 2512 pads covered only their outer 0.75 mm. New footprint `QBi_footprints:R_Rohm_PMR100_2512_HandSolder`: pads 2.30 × 3.35 mm at ±2.60 mm (inner edge 1.45 mm, outer edge unchanged at 3.75 mm) |
+| U1 | LTC2955ITS8-2#TRMPBF | **LTC2955CTS8-2#TRMPBF** (505-…CT-ND) | C grade: 0–70 °C instead of −40–85 °C; same die, pinout and TSOT-23-8. Fine indoors; don't leave the robot in a hot car |
+| C2, C3 | KEMET C0805C105K5RACTU | **Cal-Chip GMC21X7R105K50NT** (4713-…CT-ND) | Same 1 µF 50 V X7R 0805 (C2 sets the 5.3 s forced-off hold; X7R either way) |
+| C6–C9, C15–C17, C19, C27 (C25/C26 DNP) | Yageo CC1206MKX5R8BB226 | **Taiyo Yuden TMK316BBJ226ML-T** (587-3246-1-ND) | Same 22 µF 25 V X5R 1206, 1.6 mm thick |
+| D4 | Diodes BAT54S-7-F | **onsemi BAT54SLT1G** (BAT54SLT1GOSCT-ND) | Same SOT-23 series pair, same pinout (1 = A, 2 = K, 3 = common) |
+| J4–J8, J9 | WM18887-ND, 455-2242-ND | 900-0022035035-ND, 455-S5B-XH-A-ND | Same parts, new Digi-Key numbers |
+
+**Boards already made from the 2026-11-17 Gerbers** still take these parts: solder the 174k in the spot marked C11 (its 0805 pads are the same), and the ROHM shunt
+on R7's narrower pads (it solders; more solder on the inner terminal edge helps). Outputs with the new pads: `released/QBi_PHAT_V0_11.17_oshpark/`.
 
 ## Parts, footprints and 3D models (Digi-Key, 2026-11-09, updated 2026-11-11)
 Every part except two is chosen from Digi-Key with **In Stock + Normally Stocking**. Stock was read from Digi-Key's pages through web search
@@ -307,41 +328,42 @@ The Littelfuse 154 OMNI-BLOK was hard to hand-solder. F1 is now a **Keystone 354
   Resume with sync-read → goal = present → torque on → `ramp_from_measured()`. It must own (or talk to the owner of) the servo serial port.
 
 ## Bill of materials
-<details><summary>68 fitted parts on the board, R30–R33 and C25/C26 not fitted, F2 (fuse, BOM only), 5 test-point pads (generated 2026-11-11, eye displays added 2026-11-12, audit changes 2026-11-14, eye connectors = J3's part 2026-11-15, INA226 input resistors, Q2 gate network and the KILL-divider backstop 2026-11-16)</summary>
+<details><summary>68 fitted parts on the board, R30–R33 and C25/C26 not fitted, F2 (fuse, BOM only), 5 test-point pads (generated 2026-11-11, eye displays added 2026-11-12, audit changes 2026-11-14, eye connectors = J3's part 2026-11-15, INA226 input resistors, Q2 gate network and the KILL-divider backstop 2026-11-16, parts as bought 2026-11-18)</summary>
 
 | Qty | References | Value | Footprint | Manufacturer | MPN | Digi-Key |
 |---:|---|---|---|---|---|---|
-| 10 | C1, C4, C5, C10, C11, C12, C18, C22, C23, C24 | 100n 50V | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | Samsung Electro-Mechanics | CL21B104KBCNNNC | 1276-1003-1-ND |
-| 2 | C2, C3 | 1u 50V | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | KEMET | C0805C105K5RACTU | 399-7409-1-ND |
-| 9 | C6, C7, C8, C9, C15, C16, C17, C19, C27 | 22u 25V | `C_1206_3216Metric_Pad1.33x1.80mm_HandSolder` | YAGEO | CC1206MKX5R8BB226 |  |
-| 1 | C13 | 2.7n C0G | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | YAGEO | CC0805JKNPO9BN272 |  |
-| 1 | C14 | 33p C0G | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | KEMET | C0805C330J5GACTU |  |
-| 1 | D1 | SMBJ9.0CA | `D_SMB_Handsoldering` | Vishay General Semiconductor | SMBJ9.0CA-E3/5B |  |
-| 1 | D4 | BAT54S | `SOT-23` | Diodes Incorporated | BAT54S-7-F | BAT54S-FDICT-ND |
-| 1 | F1 | 10A MINI | `Fuseholder_Blade_Mini_Keystone_3549-2_Horizontal` | Keystone Electronics | 3549-2 | 36-3549-2-ND |
-| 1 | F2 | 10A MINI fuse (BOM only, goes in F1) | (none) | Littelfuse | 0297010.WXNV |  |
-| 1 | J1 | RPi5_GPIO | `PinSocket_2x20_P2.54mm_Vertical` | SparkFun Electronics | PRT-16764 |  |
+| 9 | C1, C4, C5, C10, C12, C18, C22, C23, C24 | 100n 50V | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | Samsung Electro-Mechanics | CL21B104KBCNNNC | 1276-1003-1-ND |
+| 2 | C2, C3 | 1u 50V | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | Cal-Chip Electronics | GMC21X7R105K50NT | 4713-GMC21X7R105K50NTCT-ND |
+| 9 | C6, C7, C8, C9, C15, C16, C17, C19, C27 | 22u 25V | `C_1206_3216Metric_Pad1.33x1.80mm_HandSolder` | Taiyo Yuden | TMK316BBJ226ML-T | 587-3246-1-ND |
+| 1 | C13 | 2.7n C0G | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | YAGEO | CC0805JKNPO9BN272 | 311-4210-1-ND |
+| 1 | C14 | 33p C0G | `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` | KEMET | C0805C330J5GACTU | 399-C0805C330J5GACTUCT-ND |
+| 1 | D1 | SMBJ9.0CA | `D_SMB_Handsoldering` | Vishay General Semiconductor | SMBJ9.0CA-E3/5B | 112-SMBJ9.0CA-E3/5BCT-ND |
+| 1 | D4 | BAT54S | `SOT-23` | onsemi | BAT54SLT1G | BAT54SLT1GOSCT-ND |
+| 1 | F1 | 10A MINI holder | `Fuseholder_Blade_Mini_Keystone_3549-2_Horizontal` | Keystone Electronics | 3549-2 | 36-3549-2-ND |
+| 1 | F2 | 10A MINI fuse (BOM only, goes in F1) | (none) | Littelfuse | 0297010.WXNV | F991-ND |
+| 1 | J1 | RPi5_GPIO | `PinSocket_2x20_P2.54mm_Vertical` | SparkFun Electronics | PRT-16764 | 1568-16764-ND |
 | 1 | J2 | XT30PW-M (BATTERY) | `AMASS_XT30PW-M_1x02_P2.50mm_Horizontal` | AMASS | XT30PW-M | not at Digi-Key (LCSC / Amazon) |
 | 3 | J3, J10, J11 | RUNSTOP_BTN, EYE_L, EYE_R | `JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal` | JST Sales America | S4B-PH-K-S(LF)(SN) | 455-1721-ND |
-| 5 | J4, J5, J6, J7, J8 | SERVO1-5 | `QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` | Molex | 0022035035 | WM18887-ND |
-| 1 | J9 | LIDAR | `JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal` | JST Sales America | S5B-XH-A(LF)(SN) | 455-2242-ND |
-| 1 | L1 | 3.3u (SRP7028A-3R3M) | `L_Bourns_SRP7028A_7.3x6.6mm` | Bourns | SRP7028A-3R3M |  |
+| 5 | J4, J5, J6, J7, J8 | SERVO1-5 | `QBi_footprints:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical` | Molex | 0022035035 | 900-0022035035-ND |
+| 1 | J9 | LIDAR | `JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal` | JST Sales America | S5B-XH-A | 455-S5B-XH-A-ND |
+| 1 | L1 | 3.3u | `L_Bourns_SRP7028A_7.3x6.6mm` | Bourns | SRP7028A-3R3M | SRP7028A-3R3MCT-ND |
 | 1 | Q2 | AO4407A | `SOIC-8_3.9x4.9mm_P1.27mm` | Alpha & Omega Semiconductor | AO4407A | 785-1022-1-ND |
 | 2 | Q3, Q7 | 2N7002 | `SOT-23` | onsemi | 2N7002LT1G | 2N7002LT1GOSCT-ND |
 | 6 | R2, R8, R11, R24, R25, R27 | 10k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0710KL | 311-10.0KCRCT-ND |
 | 3 | R4, R12, R22 | 100k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07100KL | 311-100KCRCT-ND |
 | 1 | R6 | 20k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Stackpole Electronics | RMCF0805FT20K0 | RMCF0805FT20K0CT-ND |
-| 1 | R7 | 2m 2W | `R_2512_6332Metric_Pad1.40x3.35mm_HandSolder` | Vishay Dale | WSL25122L000FEA18 |  |
+| 1 | R7 | 2m 2W | `QBi_footprints:R_Rohm_PMR100_2512_HandSolder` | Rohm Semiconductor | PMR100HZPFV2L00 | RHM.002AUCT-ND |
 | 2 | R9, R10 | 10 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0710RL | 311-10.0CRCT-ND |
+| 1 | R13 | 174k (U4 RT, 575 kHz) | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07174KL | 311-174KCRCT-ND |
 | 2 | R5, R15 | 120k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-07120KL | 311-120KCRCT-ND |
 | 1 | R16 | 22.1k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0722K1L | 311-22.1KCRCT-ND |
 | 1 | R17 | 15k | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0715KL | 311-15.0KCRCT-ND |
 | 1 | R23 | 33 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-0733RL | 311-33.0CRCT-ND |
 | 3 | R26, R28, R29 | 470 | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | Stackpole Electronics | RMCF0805FT470R | RMCF0805FT470RCT-ND |
 | 4 | R30, R31, R32, R33 | 2.2k (not fitted) | `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` | YAGEO | RC0805FR-072K2L | 311-2.20KCRCT-ND |
-| 1 | U1 | LTC2955ITS8-2 | `TSOT-23-8` | Analog Devices | LTC2955ITS8-2#TRMPBF |  |
+| 1 | U1 | LTC2955CTS8-2 | `TSOT-23-8` | Analog Devices | LTC2955CTS8-2#TRMPBF | 505-LTC2955CTS8-2#TRMPBFCT-ND |
 | 1 | U3 | INA226 | `TSSOP-10_3x3mm_P0.5mm` | Texas Instruments | INA226AIDGSR | 296-29034-1-ND |
-| 1 | U4 | AP64501SP-13 | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm_ThermalVias` | Diodes Incorporated | AP64501SP-13 |  |
+| 1 | U4 | AP64500SP-13 | `SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm_ThermalVias` | Diodes Incorporated | AP64500SP-13 | 31-AP64500SP-13CT-ND |
 | 1 | U7 | BNO085 module | `BNO085_Module_10pin_P2.54mm` | generic (owner-supplied, as V1) | GY-BNO08x 10-pin module | not at Digi-Key |
-| 2 | U8, U9 | NXU0101GWH | `SOT-363_SC-70-6` | Nexperia | NXU0101GWH |  |
+| 2 | U8, U9 | NXU0101GWH | `SOT-363_SC-70-6` | Nexperia | NXU0101GWH | 1727-NXU0101GWHCT-ND |
 </details>

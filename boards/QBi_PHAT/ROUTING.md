@@ -18,7 +18,7 @@ by label get KiCad's automatic name. Same pins, new name:
 | This guide | In pcbnew after F8 | | This guide | In pcbnew after F8 |
 |---|---|---|---|---|
 | UV_SENSE | merged into KILL_N (2026-11-16) | | BUCK_FB | `Net-(U4-FB)` |
-| BUCK_BST | `Net-(U4-BST)` | | BUCK_SS | `Net-(U4-SS)` |
+| BUCK_BST | `Net-(U4-BST)` | | BUCK_RT (was BUCK_SS) | `Net-(U4-RT{slash}CLK)` (was `Net-(U4-SS)`) |
 | BUCK_COMP | `Net-(U4-COMP)` | | BUCK_RC | `Net-(C13-Pad1)` |
 | BTN_LED_A / BTN_LED_K | `Net-(J3-Pin_3)` / `Net-(J3-Pin_2)` | | LIDAR_TX / LIDAR_RX | `Net-(J9-Pin_2)` / `Net-(J9-Pin_3)` |
 | TX_DRV | `Net-(U8-YB)` | | RX_IN | `Net-(U9-A)` |
@@ -40,7 +40,7 @@ Copper width for 1 oz outer layer, ~10 °C rise (IPC-2221): **10 A ≈ 4.3 mm, 5
 
 ## 1. Order of work
 1. **Power pours** (section 2), the ground keepout under the buck (section 3), and **fill (B)**.
-2. **Buck small-signal loop** (FB, COMP, SS, BST): all < 6 mm.
+2. **Buck small-signal loop** (FB, COMP, RT, BST): all < 6 mm.
 3. **J1 signals** (section 4), on top as far as possible.
 4. **Eye / lidar lanes** (section 5) on the bottom.
 5. **Bottom clusters** (button/KILL/INA226/LED, servo bus).
@@ -64,7 +64,7 @@ Copper width for 1 oz outer layer, ~10 °C rise (IPC-2221): **10 A ≈ 4.3 mm, 5
 ## 3. Ground: keep the planes whole
 - **GND_F / GND_B** already cover the board (priority 0). The **bottom layer is the ground plane**: use it for signals only in the two planned places (the
   eye/lidar lanes, section 5, and short hops < 10 mm). Every bottom track cuts the return path of something on top; route signals on top first.
-- **No signals on the bottom under the buck:** add a rule area (*keepout: tracks, vias allowed*) on **B.Cu, x 123.5–138, y 86–99.5** (U4, C8, C9, C10, C11–C14).
+- **No signals on the bottom under the buck:** add a rule area (*keepout: tracks, vias allowed*) on **B.Cu, x 123.5–138, y 86–99.5** (U4, C8, C9, C10, R13 (was C11), C12–C14).
   The input loop C8/C9 → U4 pins 2–3 → exposed pad → GND must close through solid bottom copper.
 - **Buck ground vias (0.6/0.3):** 2 at each of C8.2 (125.94, 97.00) and C9.2 (134.16, 97.00), 1 at each output cap GND pad (137.66, 79.90 / 82.35 / 84.80) and C19.2 (124.90, 80.96),
   1 at C6.2 / C7.2 (y 99.64), and U4's exposed-pad vias are already in the footprint. U4 pin 7 (129.16, 89.12): tie to the exposed pad on top.
@@ -124,7 +124,7 @@ LED: Q7.3 (156.54, 119.90) → J3.2 (157.60, 116.71); R26.1 (159.00, 119.20) →
 
 ## 7. Buck small-signal (top + short vias)
 FB: U4.5 (131.71, 89.12) → R15.2 / R16.1 (133.40, 89.10 / 91.20), keep it away from BUCK_SW; R15.1 (+5V, 135.40, 89.10) → C17.1 (134.54, 84.80), a 0.25 mm track.
-COMP: U4.6 (130.44, 89.12) → via → R17/C14 (bottom, x 134.6). SS: U4.4 (131.71, 94.08) → via → C11 (bottom). BST: U4.1 (127.89, 94.08) → C12.1 (125.70, 92.64).
+COMP: U4.6 (130.44, 89.12) → via → R17/C14 (bottom, x 134.6). RT: U4.4 (131.71, 94.08) → via → R13 (bottom; C11 until 2026-11-18, AP64500 pin 4 = RT/CLK). BST: U4.1 (127.89, 94.08) → C12.1 (125.70, 92.64).
 
 ## 8. Before calling it done
 - DRC with refill: 0 unconnected, no errors (the 22 `silk_edge_clearance` warnings on the edge connectors are expected).
