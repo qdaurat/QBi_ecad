@@ -5,7 +5,16 @@ The software lives in `~/repos/QBi_Core`; read its CLAUDE.md, especially "Known 
 hardware problems were diagnosed. This file keeps the design context and lessons per board, so a new session can
 pick up where the last one stopped. **Record requirement changes here.** V2's scope changed several times.
 
-## ▶ Resume here (last session: 2026-11-18, parts as bought; release V0 11.17)
+## ▶ Resume here (last session: 2026-12-03, bring-up guide; release V0 11.17)
+**Bring-up guide (2026-12-03, owner: board fully soldered, untested; has a multimeter and a bench supply, no scope):**
+`boards/QBi_PHAT/QBi_PHAT_bringup_guide.pdf`, source in `tools/qbi_phat_bringup/` (`board_map.py` with KiCad's Python draws the
+net-coloured maps with 28 numbered probe points; `build.py` draws the J1 diagram from the netlist and prints the PDF). Stages: A visual, B unpowered
+(rail shorts, Q2/U4/D4 diode tests, fine-pitch neighbour pins, in-circuit divider checks, harness), C first power at 50/150 mA without the Pi
+(+5V_HAT, buck pins, a J1 socket voltage scan), D hardware off paths (5.3 s hold, Q3 via 1 kΩ from 5 V, UV cut-off 5.3–5.9 V), E Pi (pinctrl/i2cget
+checks, static servo-bus test), F servos/lidar/eyes, G battery. Not committed yet. Notes for QBi_Core: `BUS_DIRECTION_GPIO` is still 4 (must be 17),
+and `uart0-pi5,ctsrts` would take GPIO17 from the software direction control. Results from the owner's bring-up go here when they come back.
+
+### Previous session (2026-11-18, parts as bought)
 **Parts as bought (2026-11-18, owner: "update the kicad projects with the components that have changed", from Digi-Key packing list 136608912, order complete):**
 schematic fields, PCB and BOM CSV now follow the order. README "Parts as bought" has the table.
 - **U4 AP64501 → AP64500SP-13**: pin 4 is **RT/CLK** (not SS), internal 4 ms soft-start. New symbol `QBi_symbols:AP64500` (AP64501 kept in the library).
