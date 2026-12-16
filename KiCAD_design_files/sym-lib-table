@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "QBi_symbols") (type "KiCad") (uri "${KIPRJMOD}/../KiCAD_libraries/symbols/QBi_symbols.kicad_sym") (options "") (descr "QBi custom symbols (NXU0101, LTC2955-2, AP64500, AO4407A, Mini-SPOX header, BNO085 module)"))
+)

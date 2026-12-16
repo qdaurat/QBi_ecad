@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QBi_PHAT design guide</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm 16mm 14mm; }
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d5dae3; --accent:#1f5fa8; --box:#f3f6fa; --warn:#fff6e0; --warnline:#e0b84a; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.45; color: var(--ink); background:#fff; margin:0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: var(--accent); }
+  h2 { font-size: 15pt; margin: 20pt 0 8pt; padding-bottom: 3pt; border-bottom: 2px solid var(--accent); color: var(--accent); break-after: avoid; }
+  h2.newpage { break-before: page; margin-top: 0; }
+  h2.first { break-before: auto; }
+  h3 { font-size: 12pt; margin: 16pt 0 5pt; color: #163f70; break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 10pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt 0; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  .sub { color: var(--mute); font-size: 10.5pt; margin-bottom: 10pt; }
+  code, .mono { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; background: #eef1f5; padding: 0 2pt; border-radius: 2pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9pt; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #e8eef6; }
+  tr { break-inside: avoid; }
+  td.r { white-space: nowrap; font-weight: 600; }
+  figure { margin: 6pt 0 10pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 118mm; border: 1px solid var(--line); }
+  figcaption { font-size: 8.5pt; color: var(--mute); margin-top: 2pt; }
+  .eq { background: var(--box); border-left: 3px solid var(--accent); padding: 5pt 9pt; margin: 4pt 0 8pt; break-inside: avoid; font-size: 10pt; }
+  .eq .l { margin: 2pt 0; }
+  .note { background: var(--warn); border-left: 3px solid var(--warnline); padding: 5pt 9pt; margin: 4pt 0 8pt; break-inside: avoid; }
+  .f { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2pt; font-size: 9.5pt; line-height: 1.15; }
+  .f > span:first-child { border-bottom: 1px solid currentColor; padding: 0 2pt 1pt; }
+  .f > span:last-child { padding: 1pt 2pt 0; }
+  .ans { font-weight: 700; color: #0b4a2b; }
+  .toc { columns: 2; column-gap: 18pt; font-size: 9.6pt; }
+  .toc div { margin-bottom: 2pt; break-inside: avoid; }
+  .tag { display:inline-block; font-size:8pt; padding:0 4pt; border-radius:6pt; background:#e3ecf8; color:#163f70; margin-left:3pt; }
+  .small { font-size: 8.8pt; color: var(--mute); }
+  .keep { break-inside: avoid; }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>QBi_PHAT: how the board works, part by part</h1>
+<div class="sub">The Raspberry Pi 5 power HAT for the QBi quadruped (QBi_PHAT V0, board rev 11.17). It describes the schematic as of {{DATE}}: {{NPARTS}} parts, {{NNETS}} nets.<br>
+Written for someone learning electronics. Every section says what each part does, why it's there, and shows the arithmetic behind its value.</div>
+
+<div class="toc">
+  <div>1. The big picture</div>
+  <div>2. Ten ideas used everywhere on this board</div>
+  <div>3. Battery input and fuse</div>
+  <div>4. Main switch Q2 and its gate network</div>
+  <div>5. Battery monitor (INA226 + shunt)</div>
+  <div>6. VSYS protection and bulk capacitors</div>
+  <div>7. Power / runstop button controller (LTC2955)</div>
+  <div>8. Low-battery cut-off (KILL divider)</div>
+  <div>9. Button connector and LED</div>
+  <div>10. 5 V buck converter (AP64500)</div>
+  <div>11. Raspberry Pi header</div>
+  <div>12. Servo bus: transmit, receive, protection</div>
+  <div>13. Servo connectors</div>
+  <div>14. IMU, lidar and eye displays</div>
+  <div>15. Every part in one table</div>
+  <div>16. What to measure at bring-up</div>
+  <div>17. Glossary</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 class="first" style="margin-top:14pt">1. The big picture</h2>
+<p>The board sits on top of the Raspberry Pi 5. It takes the robot's 2-cell LiPo battery and does five jobs:</p>
+<ol>
+  <li><b>Switches the robot on and off</b> with one illuminated push button. The same button is also the runstop.</li>
+  <li><b>Measures</b> battery voltage and current, so the Pi knows how full the battery is.</li>
+  <li><b>Feeds the 12 servos</b> straight from the battery (6.0 to 8.4 V).</li>
+  <li><b>Makes 5.14 V</b> for the Pi and the lidar with a switching regulator.</li>
+  <li><b>Connects the Pi to the servo bus</b> (a 5 V half-duplex serial line), the IMU, the lidar and the two eye displays.</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 720 300" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fa8"/></marker></defs>
+  <style>.b{fill:#f3f6fa;stroke:#1f5fa8;stroke-width:1.4} .g{fill:#eef7ee;stroke:#2e7d32;stroke-width:1.4} .o{fill:#fff6e0;stroke:#c99a1d;stroke-width:1.4} .t{font-size:11px;fill:#1d2330} .n{font-size:10px;fill:#1f5fa8;font-weight:700} .w{stroke:#1f5fa8;stroke-width:1.6;fill:none;marker-end:url(#a)} .d{stroke:#c99a1d;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#a)}</style>
+  <rect class="o" x="6" y="20" width="92" height="44" rx="5"/><text class="t" x="52" y="38" text-anchor="middle">2S LiPo</text><text class="t" x="52" y="53" text-anchor="middle">6.0–8.4 V</text>
+  <path class="w" d="M98 42 H120"/>
+  <rect class="b" x="120" y="20" width="84" height="44" rx="5"/><text class="t" x="162" y="38" text-anchor="middle">J2 XT30</text><text class="t" x="162" y="53" text-anchor="middle">F1 10 A fuse</text>
+  <path class="w" d="M204 42 H234"/><text class="n" x="207" y="36">VBAT</text>
+  <rect class="b" x="234" y="20" width="96" height="44" rx="5"/><text class="t" x="282" y="38" text-anchor="middle">Q2 main switch</text><text class="t" x="282" y="53" text-anchor="middle">P-MOSFET</text>
+  <path class="w" d="M330 42 H360"/><text class="n" x="334" y="36">VSW</text>
+  <rect class="b" x="360" y="20" width="96" height="44" rx="5"/><text class="t" x="408" y="38" text-anchor="middle">R7 shunt 2 mΩ</text><text class="t" x="408" y="53" text-anchor="middle">U3 INA226 reads it</text>
+  <path class="w" d="M456 42 H490"/><text class="n" x="460" y="36">VSYS</text>
+  <rect class="g" x="490" y="8" width="120" height="34" rx="5"/><text class="t" x="550" y="29" text-anchor="middle">Servos J4–J8 (12×)</text>
+  <path class="w" d="M480 42 V25 H490"/>
+  <path class="w" d="M480 42 V100 H490"/>
+  <rect class="b" x="490" y="80" width="120" height="44" rx="5"/><text class="t" x="550" y="98" text-anchor="middle">U4 AP64500 buck</text><text class="t" x="550" y="113" text-anchor="middle">→ 5.14 V, up to 5 A</text>
+  <path class="w" d="M550 124 V150"/><text class="n" x="556" y="142">+5V_HAT</text>
+  <rect class="g" x="440" y="150" width="120" height="34" rx="5"/><text class="t" x="500" y="171" text-anchor="middle">Raspberry Pi 5 (J1)</text>
+  <rect class="g" x="580" y="150" width="120" height="34" rx="5"/><text class="t" x="640" y="171" text-anchor="middle">Lidar J9</text>
+  <path class="w" d="M550 150 H500 V150"/><path class="w" d="M550 140 H640 V150"/>
+  <path class="w" d="M500 184 V214"/><text class="n" x="506" y="206">+3V3 (from the Pi)</text>
+  <rect class="g" x="300" y="214" width="410" height="34" rx="5"/><text class="t" x="505" y="235" text-anchor="middle">IMU U7 · INA226 U3 · level shifters U8/U9 · eye displays J10/J11</text>
+  <rect class="o" x="60" y="110" width="200" height="56" rx="5"/><text class="t" x="160" y="130" text-anchor="middle">U1 LTC2955 button controller</text><text class="t" x="160" y="146" text-anchor="middle">J3 button · KILL divider = low-battery cut</text><text class="t" x="160" y="160" text-anchor="middle">Q3 = the Pi's "power off" line</text>
+  <path class="d" d="M260 128 H282 V64"/><text class="t" x="288" y="100">EN_N turns Q2 on</text>
+  <rect class="o" x="60" y="200" width="200" height="40" rx="5"/><text class="t" x="160" y="217" text-anchor="middle">Servo bus: U8 (TX), U9 (RX)</text><text class="t" x="160" y="232" text-anchor="middle">one 5 V data wire to all servos</text>
+  <path class="d" d="M260 220 H300"/>
+  <text class="small" x="6" y="290" style="font-size:10px;fill:#5b6475">Blue = power flow. Dashed = control or data. Net names (VBAT, VSW, VSYS, +5V_HAT, +3V3) are the labels used in the schematic.</text>
+</svg>
+<figcaption>Figure 1: Power flows left to right. The button controller decides whether Q2 lets the battery through.</figcaption>
+</figure>
+
+<h3>The power nets</h3>
+<table>
+<tr><th>Net</th><th>Voltage</th><th>What it is</th></tr>
+<tr><td class="r">VBAT_IN</td><td>6.0–8.4 V</td><td>The battery itself, before the fuse.</td></tr>
+<tr><td class="r">VBAT</td><td>6.0–8.4 V</td><td>After the fuse. Always live while a battery is plugged in, even when the robot is "off". It feeds only U1 (which draws microamps) and Q2.</td></tr>
+<tr><td class="r">VSW</td><td>6.0–8.4 V when on</td><td>After the main switch Q2. "SW" means switched.</td></tr>
+<tr><td class="r">VSYS</td><td>VSW minus a few mV</td><td>After the current-sense resistor R7. It feeds the servos directly and the 5 V buck.</td></tr>
+<tr><td class="r">+5V_HAT</td><td>5.14 V</td><td>The buck's output. It goes straight into the Pi's 5 V header pins and to the lidar.</td></tr>
+<tr><td class="r">+3V3</td><td>3.3 V</td><td>Made by the Pi's own regulator and taken from header pins 1 and 17. It powers all the logic chips.</td></tr>
+<tr><td class="r">GND</td><td>0 V</td><td>Ground: the reference for every voltage and the return path for every current.</td></tr>
+</table>
+
+<p><b>A battery reminder.</b> A LiPo cell is 4.2 V full, 3.7 V nominal and about 3.0 V empty. Two in series ("2S") give:</p>
+<div class="eq">
+  <div class="l">V<sub>full</sub> = 2 × 4.2 V = <span class="ans">8.4 V</span> &nbsp;&nbsp; V<sub>nominal</sub> = 2 × 3.7 V = 7.4 V &nbsp;&nbsp; V<sub>empty</sub> = 2 × 3.0 V = <span class="ans">6.0 V</span></div>
+  <div class="l">Energy = 7.4 V × 3.0 Ah = <span class="ans">22 Wh</span>. If the Pi draws about 2.5 A at 5.14 V (through a 90 % efficient buck) and the servos draw 2 A at 7.4 V, the total is ≈ 14 W + 15 W ≈ 29 W, so the battery lasts ≈ 22 / 29 ≈ <b>45 minutes</b>.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 class="newpage">2. Ten ideas used everywhere on this board</h2>
+<p>Almost every part on the board is one of these ten ideas. Read this page once, and the later sections will be easier.</p>
+
+<h4>2.1 Ohm's law and power</h4>
+<div class="eq"><div class="l">V = I × R &nbsp;&nbsp;&nbsp; P = V × I = I² × R = <span class="f"><span>V²</span><span>R</span></span></div>
+<div class="l">Example: 2 A through the 2 mΩ shunt R7 gives V = 2 × 0.002 = 4 mV and P = 2² × 0.002 = 8 mW.</div></div>
+
+<h4>2.2 The voltage divider</h4>
+<p>Two resistors in series between a voltage and ground give a fraction of that voltage at their middle point. It's used for the buck's feedback (R15/R16) and the low-battery cut-off (R5/R6 onto KILL).</p>
+<div class="eq"><div class="l">V<sub>mid</sub> = V<sub>in</sub> × <span class="f"><span>R<sub>bottom</sub></span><span>R<sub>top</sub> + R<sub>bottom</sub></span></span> &nbsp;&nbsp; or, read backwards: &nbsp; V<sub>in</sub> = V<sub>mid</sub> × (1 + <span class="f"><span>R<sub>top</sub></span><span>R<sub>bottom</sub></span></span>)</div></div>
+
+<h4>2.3 RC time constant</h4>
+<p>A resistor charging a capacitor reaches about 63 % of the final voltage after one time constant τ, and about 99 % after 5τ. That sets every delay and filter here: the Q2 turn-on, the under-voltage filter, the soft-start.</p>
+<div class="eq"><div class="l">τ = R × C &nbsp;&nbsp;&nbsp; V(t) = V<sub>final</sub> × (1 − e<sup>−t/τ</sup>) &nbsp;&nbsp;&nbsp; e.g. 100 kΩ × 1 µF = 0.1 s</div></div>
+
+<h4>2.4 A capacitor's impedance falls with frequency</h4>
+<div class="eq"><div class="l">Z<sub>C</sub> = <span class="f"><span>1</span><span>2π f C</span></span> &nbsp;&nbsp; e.g. 100 nF at 10 MHz: Z = 1 / (2π × 10<sup>7</sup> × 10<sup>−7</sup>) ≈ <span class="ans">0.16 Ω</span></div></div>
+<p>So at high frequency a capacitor looks almost like a short circuit. That's why there is a <b>100 nF decoupling capacitor next to every chip</b> (C1, C4, C5, C10, C22, C23, C24). When the chip switches, it suddenly needs current. The nearby capacitor supplies that current within nanoseconds, before the long supply trace could. Without it, the chip's supply voltage dips at every edge.</p>
+
+<h4>2.5 Bulk capacitors</h4>
+<p>Bigger capacitors (22 µF here) store energy to cover slower changes, like a servo starting up or the buck's ripple. The charge they give out is Q = C × ΔV, so 22 µF that is allowed to droop 0.1 V supplies 2.2 µC: enough for 1 A for 2.2 µs. <b>Ceramic capacitors lose capacitance under DC voltage.</b> A 22 µF 25 V X5R part in the 1206 size keeps only about half its value at 8 V. Every calculation below uses "effective" values for that reason.</p>
+
+<h4>2.6 Pull-up resistors and open-drain outputs</h4>
+<p>An <b>open-drain</b> output can only pull a line <i>down</i> to ground; it cannot drive it high. A <b>pull-up resistor</b> to the supply makes the line high whenever nothing pulls it down. The I²C bus, the INA226 alert, and the LTC2955's INT pin are open-drain, and so is Q3 when it pulls KILL low. It lets several chips share one line safely: if any one of them pulls down, the line goes low, and nobody fights. The pull-up value is a trade-off. Smaller is faster (rise time ≈ 0.85 × R × C), and larger wastes less current (I = V/R when the line is low).</p>
+
+<h4>2.7 The MOSFET as a switch</h4>
+<p>A MOSFET is a voltage-controlled switch. The voltage between its <b>gate</b> and <b>source</b> (V<sub>GS</sub>) decides whether current flows between <b>drain</b> and source.</p>
+<ul>
+  <li><b>N-channel</b> (Q3, Q7 = 2N7002): turns on when the gate is <i>above</i> the source by more than the threshold (about 1–2.5 V). Its source goes to ground, so a logic "1" turns it on. It is used to switch loads to ground ("low-side").</li>
+  <li><b>P-channel</b> (Q2 = AO4407A): turns on when the gate is <i>below</i> the source. Its source goes to the battery, and pulling the gate toward ground turns it on. It is used to switch the positive supply ("high-side").</li>
+  <li>The gate is like a small capacitor: it draws no current once charged. A resistor that holds the gate in its "off" state stops it from floating (picking up noise) while nothing drives it.</li>
+</ul>
+
+<h4>2.8 Series resistors on signal lines</h4>
+<p>A small resistor in series with a signal (R23 33 Ω, R28/R29 470 Ω, R24 10 kΩ, R9/R10 10 Ω) limits the current if two outputs fight or a voltage is too high. It also slows very sharp edges that would ring on a cable. Choose it small enough that R × C<sub>input</sub> stays far below one bit time.</p>
+
+<h4>2.9 Diodes that clamp</h4>
+<p>A <b>TVS diode</b> (D1) does nothing below its "stand-off" voltage. Above that, it conducts hard and absorbs the spike. A <b>Schottky clamp</b> (D4, BAT54S) conducts as soon as a signal goes about 0.3 V above the supply or below ground, which keeps it inside the rails.</p>
+
+<h4>2.10 Switching regulators (bucks)</h4>
+<p>A buck converter chops the input voltage on and off at high frequency (575 kHz here). An inductor and capacitors smooth the result. The ratio of on-time to period, the <b>duty cycle</b>, sets the output: V<sub>out</sub> ≈ D × V<sub>in</sub>. Unlike a linear regulator, it wastes little power (about 90 % efficient), so 5 A out from 7.4 V in needs only ≈ 3.9 A from the battery, not 5 A.</p>
+
+<!-- ============================================================ -->
+<h2>3. Battery input and fuse</h2>
+<figure><img src="img/battery.png"><figcaption>Schematic block: battery connector J2, fuse holder F1 with fuse F2, test point TP1.</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">J2</td><td>XT30PW-M</td><td>The battery connector: a horizontal XT30 rated for 30 A, keyed so it can't go in backwards. Pin 2 = +, pin 1 = −.</td></tr>
+<tr><td class="r">F1</td><td>Keystone 3549-2</td><td>A through-hole holder for a MINI blade fuse.</td></tr>
+<tr><td class="r">F2</td><td>10 A MINI fuse</td><td>The fuse itself. It's listed in the BOM but has no footprint (it plugs into F1). If something shorts, it melts before the wires or the battery overheat.</td></tr>
+<tr><td class="r">TP1</td><td>test point</td><td>A pad to probe VBAT with a multimeter.</td></tr>
+</table>
+<h4>Why 10 A</h4>
+<div class="eq">
+<div class="l">Normal load: servos ≤ 2 A (measured) + buck input <span class="f"><span>5.14 V × 3 A</span><span>0.9 × 7.4 V</span></span> ≈ 2.3 A &nbsp;⇒&nbsp; ≈ <b>4.3 A</b> typical.</div>
+<div class="l">Short peaks: 12 servos starting at once can briefly exceed 10 A. A blade fuse tolerates that for milliseconds, since it reacts to heat (I²·t), not to an instant current.</div>
+<div class="l">The fuse must blow before the weakest part of the path overheats. The XT30 (30 A), the AO4407A (12 A continuous) and the copper pours (sized for 10 A) are all above 10 A.</div>
+</div>
+<p><b>There's no reverse-polarity protection, by choice.</b> The XT30 is keyed and the pack comes pre-crimped, so a reversed battery is very unlikely. A protection MOSFET was in the first draft and was removed to save parts.</p>
+
+<!-- ============================================================ -->
+<h2>4. Main switch Q2 and its gate network</h2>
+<figure><img src="img/switch.png"><figcaption>Schematic block: Q2 with R11/R12/C18 (top), shunt R7, input resistors R9/R10 and the INA226 U3 (bottom), TVS D1 and bulk caps C6/C7 (left, outside the crop).</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">Q2</td><td>AO4407A, P-MOSFET, −30 V, −12 A, &lt;12 mΩ</td><td>The robot's main power switch. Source on VBAT, drain on VSW. When its gate is pulled about 5–8 V below the source, it conducts with only ~12 mΩ.</td></tr>
+<tr><td class="r">R11</td><td>10 kΩ</td><td>Series resistor from the LTC2955's <code>~EN</code> pin to Q2's gate. It sets how fast the gate moves, so it soft-starts Q2.</td></tr>
+<tr><td class="r">R12</td><td>100 kΩ</td><td>Gate to source. It holds Q2 firmly <b>off</b> whenever <code>~EN</code> lets go. It also forms a divider with R11 when on.</td></tr>
+<tr><td class="r">C18</td><td>100 nF</td><td>Gate to source. It slows the gate (with R11) and keeps V<sub>GS</sub> at 0 V when the battery is plugged in.</td></tr>
+</table>
+
+<h4>How it turns on</h4>
+<p>U1 (section 7) has an open-drain output <code>~EN</code>. "Off": the pin floats, R12 pulls the gate to the source, V<sub>GS</sub> = 0 and Q2 is off. "On": the pin pulls to ground, and the gate settles where the R11/R12 divider puts it:</p>
+<div class="eq">
+<div class="l">V<sub>GS</sub> = −V<sub>BAT</sub> × <span class="f"><span>R12</span><span>R11 + R12</span></span> = −V<sub>BAT</sub> × <span class="f"><span>100 k</span><span>110 k</span></span> = −0.909 × V<sub>BAT</sub></div>
+<div class="l">Full battery 8.4 V → <span class="ans">−7.6 V</span>; empty battery 6.0 V → <span class="ans">−5.5 V</span>. Both are well past Q2's threshold (≈ −2 V) and far inside its gate-voltage rating.</div>
+<div class="l">Loss in Q2 at 4 A: P = I² × R<sub>DS(on)</sub> = 4² × 0.012 ≈ <b>0.19 W</b>, so it barely gets warm.</div>
+</div>
+
+<h4>Why the gate network is there</h4>
+<p><b>1) Inrush current.</b> Behind Q2 sit about 100 µF of capacitors, plus whatever the 12 servos have inside. If Q2 snapped on in a microsecond, those capacitors would charge with only wire, battery and MOSFET resistance to limit the current: an estimated peak of roughly 75 A. That stresses Q2 (rated 60 A pulsed), the fuse and the connector, and makes a spark at the XT30. With R11 and C18, the gate moves slowly:</p>
+<div class="eq">
+<div class="l">Turn-on time constant: τ<sub>on</sub> = (R11 ∥ R12) × C18 = <span class="f"><span>10 k × 100 k</span><span>110 k</span></span> × 100 nF = 9.1 kΩ × 100 nF ≈ <span class="ans">0.9 ms</span></div>
+<div class="l">The gate passes the threshold at a rate r ≈ (7.6 − 2) V / 0.9 ms ≈ 6 V/ms. A simple model of the MOSFET (I<sub>D</sub> ≈ k·(|V<sub>GS</sub>| − |V<sub>th</sub>|)², with k ≈ 10 A/V², a rough value for this size of part) charging 100 µF to 8.4 V gives:</div>
+<div class="l">t ≈ ( 3·C·V / (k·r²) )<sup>1/3</sup> ≈ 0.19 ms &nbsp;&nbsp; and &nbsp;&nbsp; I<sub>peak</sub> ≈ k·(r·t)² ≈ <span class="ans">13 A</span> (≈ 28 A if the servos add 200 µF more).</div>
+<div class="l small">The result only grows with the cube root of k, so doubling k changes it by just 26 %. Treat it as "tens of amps for a fraction of a millisecond" instead of "75 A in microseconds".</div>
+</div>
+<p><b>2) Leakage on a hand-soldered board.</b> Without R12, only the LTC2955's internal 900 kΩ pull-up holds Q2 off. Flux residue can easily leave 1 MΩ of leakage from the gate to ground. Using the divider rule with R<sub>pull-up</sub> to the source and R<sub>leak</sub> to ground:</p>
+<div class="eq">
+<div class="l">V<sub>GS</sub> = −V<sub>BAT</sub> × <span class="f"><span>R<sub>pull-up</sub></span><span>R<sub>pull-up</sub> + R<sub>leak</sub></span></span></div>
+<div class="l">900 kΩ only: −8.4 × 0.9/1.9 = <b>−4.0 V</b>, so Q2 is half on while the robot is "off". &nbsp; With R12 (100 kΩ ∥ 900 kΩ = 90 kΩ): −8.4 × 0.09/1.09 = <span class="ans">−0.69 V</span>, safely off.</div>
+</div>
+<p><b>3) Plug-in glitch.</b> Plugging the battery in makes VBAT jump from 0 to 8.4 V in microseconds. Q2's own internal capacitances could pull its gate along unevenly and turn it on briefly. C18 ties the gate to the source at that instant, so V<sub>GS</sub> stays at 0 V.</p>
+<div class="eq"><div class="l">Turn-off is slower: τ<sub>off</sub> = (R12 ∥ 900 k) × C18 ≈ 90 kΩ × 100 nF ≈ <b>9 ms</b>. That's fine: the robot only switches off after the Pi has shut down, when the servos are idle.</div></div>
+
+<!-- ============================================================ -->
+<h2>5. Battery monitor (INA226 + shunt)</h2>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">R7</td><td>2 mΩ, 2512 (ROHM PMR100, 3 W)</td><td>The <b>shunt</b>: a tiny, precise resistor in the current path. The voltage across it is proportional to the battery current.</td></tr>
+<tr><td class="r">U3</td><td>INA226 (TI)</td><td>Measures the shunt voltage (current) and VBUS (battery voltage) with a 16-bit converter, and reports them to the Pi over I²C at address 0x40.</td></tr>
+<tr><td class="r">R9, R10</td><td>10 Ω</td><td>In series with the IN+ and IN− inputs. They protect the inputs from fast edges (see below).</td></tr>
+<tr><td class="r">C5</td><td>100 nF</td><td>Decoupling for U3's 3.3 V supply (VS), placed right at the pin.</td></tr>
+<tr><td class="r">R8</td><td>10 kΩ</td><td>Pull-up for the open-drain <code>~ALERT</code> output (to GPIO24). U3 can flag over-current or low voltage on it.</td></tr>
+<tr><td class="r">TP2</td><td>test point</td><td>Probe pad on VSYS.</td></tr>
+</table>
+<h4>The arithmetic of a 2 mΩ shunt</h4>
+<div class="eq">
+<div class="l">V<sub>shunt</sub> = I × R7: &nbsp; 2 A → 4 mV; &nbsp; 4 A → 8 mV; &nbsp; 10 A (fuse) → 20 mV.</div>
+<div class="l">Heat: P = I² × R7: &nbsp; 2 A → 8 mW; &nbsp; 10 A → 0.2 W. The part is rated 2 W, so it stays cool and its value stays accurate.</div>
+<div class="l">INA226 range ±81.92 mV ⇒ full scale = 81.92 mV / 2 mΩ = <span class="ans">40.96 A</span>. One step (LSB) = 2.5 µV / 2 mΩ = <span class="ans">1.25 mA</span>.</div>
+<div class="l">Why so small? A bigger shunt reads more precisely but wastes power and lowers the servo voltage. At 2 mΩ, 4 A costs 8 mV of a 7.4 V supply (0.1 %).</div>
+</div>
+<h4>For the software (QBi_Core)</h4>
+<div class="eq">
+<div class="l">Calibration register: CAL = <span class="f"><span>0.00512</span><span>Current_LSB × R<sub>shunt</sub></span></span> = <span class="f"><span>0.00512</span><span>1.25 mA × 2 mΩ</span></span> = <span class="ans">2048</span></div>
+<div class="l">Then: current = register × 1.25 mA; power = register × 25 × 1.25 mA = × 31.25 mW; bus voltage = register × 1.25 mV.</div>
+<div class="l">The INA226 has no charge counter, so the Pi integrates it: charge used = Σ I × Δt. Example: 4 A for 45 min = 4 × 0.75 = 3 Ah, the whole pack.</div>
+<div class="l">Averaging: 16 samples at 1.1 ms gives a reading every 16 × 2 × 1.1 ms ≈ 35 ms and smooths out the servos' current pulses.</div>
+</div>
+<h4>Why R9 and R10 (10 Ω)</h4>
+<p>TI's datasheet (§6.4.2) asks for them when there are no large electrolytic capacitors on either side of the shunt, which is the case here: VSYS is all ceramic. Picture a servo cable pinched in a leg joint that shorts VSYS to ground. IN− drops to 0 V in nanoseconds while IN+ stays at the battery voltage. That very fast edge (dV/dt) can switch on the chip's internal ESD protection diodes with the full battery current behind them, which kills the chip. Ten ohms in each input limits that current. The Hello Robot Pimu board does exactly the same on its INA228 and INA310.</p>
+<div class="eq"><div class="l">The cost in accuracy: the input bias current is 0.1 nA (datasheet), so the error is 0.1 nA × 10 Ω = 1 nV, against a 2.5 µV LSB. That's negligible. TI recommends ≤ 10 Ω for the same reason.</div>
+<div class="l">VBUS (pin 8) stays connected straight to VSYS. It has an 830 kΩ input and needs no protection.</div></div>
+<p><b>Layout matters here (Kelvin connection).</b> The two sense tracks must leave from the inner edges of R7's pads, not from the thick power copper. Otherwise the copper's own resistance (a few hundred µΩ) gets added to 2 mΩ and the reading is 10–20 % high. <code>ROUTING.md</code> §6 describes it.</p>
+
+<!-- ============================================================ -->
+<h2>6. VSYS protection and bulk capacitors</h2>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">D1</td><td>SMBJ9.0CA TVS</td><td>Clamps voltage spikes on VSYS. "CA" means bidirectional.</td></tr>
+<tr><td class="r">C6, C7</td><td>22 µF 25 V</td><td>Bulk capacitors on VSYS, next to D1. They're the local energy store for the servos and the buck. They're placed with the buck on the PCB.</td></tr>
+<tr><td class="r">C25, C26</td><td>22 µF (not fitted)</td><td>Footprints at the servo connectors. They're not fitted because C6–C9 already sit on the same copper. Fit them if VSYS looks noisy on a scope at the servos.</td></tr>
+</table>
+<h4>Where do spikes on VSYS come from?</h4>
+<ul>
+<li><b>Back-EMF:</b> a servo motor that is turned by an outside force (a leg pushed down, the robot falling) works as a generator and pushes current back into VSYS.</li>
+<li><b>Wire inductance:</b> when a current stops suddenly, the inductance of the cables tries to keep it flowing: V = L × dI/dt. 1 µH of cable cutting 10 A in 1 µs gives 10 V on top of the battery voltage.</li>
+</ul>
+<div class="eq">
+<div class="l">SMBJ9.0CA: stand-off 9.0 V (above the 8.4 V full battery, so it never conducts in normal use), breakdown ≥ 10.0 V, clamps at ≤ 15.4 V while absorbing up to 600 W ⇒ I<sub>pp</sub> = 600 / 15.4 ≈ <b>39 A</b>.</div>
+<div class="l">Energy in a cable kick: E = ½·L·I² = ½ × 1 µH × (10 A)² = 50 µJ, tiny for a 600 W part. Everything on VSYS (the AP64500 at 40 V, the INA226 at 40 V) survives 15.4 V.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2>7. Power / runstop button controller (LTC2955)</h2>
+<figure><img src="img/button.png"><figcaption>Schematic block: U1 LTC2955 and its KILL path (top), low-battery divider R5/R6/C3 onto KILL (middle), J3 button and LED driver (bottom).</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">U1</td><td>LTC2955-2</td><td>The push-button controller. It is always powered from VBAT (~1 µA), watches the button, and drives <code>~EN</code> (Q2's gate).</td></tr>
+<tr><td class="r">C1</td><td>100 nF</td><td>Decoupling for U1's VIN.</td></tr>
+<tr><td class="r">C2</td><td>1 µF</td><td>Sets the "hold to force off" time on the TMR pin.</td></tr>
+<tr><td class="r">R2</td><td>10 kΩ</td><td>Pull-up to 3.3 V on <code>~INT</code> (open-drain) → GPIO22, so the Pi sees each button press.</td></tr>
+<tr><td class="r">Q3</td><td>2N7002 N-MOSFET</td><td>Lets the Pi pull KILL low (GPIO27 = <code>gpio-poweroff</code>) at the end of a shutdown.</td></tr>
+<tr><td class="r">R4</td><td>100 kΩ</td><td>Holds Q3's gate low while the Pi boots, when GPIO27 floats, so the robot doesn't switch itself off.</td></tr>
+</table>
+<h4>The sequence</h4>
+<ol>
+<li><b>Battery in:</b> the ON pin is tied to ground, so the controller stays <b>off</b>. Q2 is off and only microamps flow.</li>
+<li><b>Press:</b> U1 pulls <code>~EN</code> low, Q2 turns on (section 4), the buck starts, and the Pi boots.</li>
+<li><b>While on, each press</b> pulls <code>~INT</code> low 32 ms after the press, until release. Software times it: under 1 s = runstop toggle (servos limp, LED blinks); 2 s or more = clean shutdown, after which the Pi drives GPIO27 high, Q3 pulls KILL low, and U1 releases <code>~EN</code>.</li>
+<li><b>Hold for about 5.3 s:</b> forced off in hardware, even if the Pi has crashed. This is the only stop that doesn't depend on software.</li>
+</ol>
+<div class="eq">
+<div class="l">Forced-off time (LTC2955 datasheet): t = 64 ms + 5.2 s/µF × C2 = 0.064 + 5.2 × 1.0 = <span class="ans">5.26 s</span></div>
+<div class="l">Pull-up current while INT is low: R2: 3.3 V / 10 kΩ = 0.33 mA, which is tiny.</div>
+<div class="l">The LTC2955 <b>ignores KILL for 304–720 ms</b> after turn-on (its "blanking" time). The Pi takes several seconds to boot, so KILL can't be left floating. The R5/R6 divider (section 8) holds it above 0.8 V as soon as VSYS is up, and the Pi only ever pulls it low through Q3.</div>
+</div>
+<p><b>Why no resistor may sit across the button.</b> U1's button input (PB) has only a ~900 kΩ internal pull-up. A 470 Ω resistor across the switch would form a divider: V<sub>PB</sub> = V<sub>BAT</sub> × 470 / (470 + 900 000) ≈ 4 mV, which reads as "pressed" forever. An old harness drawing showed exactly that resistor; it must not be fitted.</p>
+
+<!-- ============================================================ -->
+<h2>8. Low-battery cut-off (KILL divider)</h2>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">R5, R6</td><td>120 kΩ / 20 kΩ</td><td>A divider from VSYS straight onto U1's KILL pin. It holds KILL above its threshold while the battery is healthy.</td></tr>
+<tr><td class="r">C3</td><td>1 µF</td><td>Filters the divider, so a short servo current spike doesn't switch the robot off.</td></tr>
+</table>
+<p><b>The idea.</b> U1's KILL pin isn't just a logic input: it's a comparator with a precise threshold of <b>0.80 V</b> (0.76–0.84 V). The LTC2955 datasheet says it "can be used as a voltage monitor input". When KILL drops below 0.80 V, U1 releases <code>~EN</code> and Q2 turns off. So one divider does two jobs: it keeps KILL high in normal use, and it pulls KILL below the threshold when the battery runs flat.</p>
+<div class="eq">
+<div class="l">KILL voltage: V<sub>KILL</sub> = V<sub>SYS</sub> × <span class="f"><span>R6</span><span>R5 + R6</span></span> = V<sub>SYS</sub> × <span class="f"><span>20 k</span><span>140 k</span></span> = V<sub>SYS</sub> / 7 &nbsp;⇒&nbsp; 1.20 V at 8.4 V, 0.86 V at 6.0 V</div>
+<div class="l">Trip voltage: V<sub>trip</sub> = 0.80 V × (1 + <span class="f"><span>R5</span><span>R6</span></span>) = 0.80 × (1 + 6) = <span class="ans">5.6 V</span> (2.8 V per cell)</div>
+<div class="l">With the threshold's ±5 % tolerance (and 1 % resistors): 0.76 × 7 = <b>5.3 V</b> to 0.84 × 7 = <b>5.9 V</b>.</div>
+<div class="l">Filter: τ = (R5 ∥ R6) × C3 = 17.1 kΩ × 1 µF ≈ <span class="ans">17 ms</span>, so a dip has to last tens of milliseconds to count.</div>
+<div class="l">Error from the pin's leakage (±50 nA max) through 17.1 kΩ: ±0.9 mV against 800 mV, negligible. KILL's 6 V rating: even a 15.4 V spike (D1's clamp) gives only 15.4 / 7 = 2.2 V.</div>
+<div class="l">Divider current: 8.4 V / 140 kΩ = 60 µA, and only while the robot is on (VSYS is switched by Q2), so it never drains a stored battery.</div>
+</div>
+<p><b>How it works with the rest.</b> The normal low-battery shutdown is done by software from the INA226 reading, around 6.4 V (3.2 V per cell), followed by a clean shutdown. The divider is the backstop in case the Pi has hung: it stops the pack before damage (below ~3.0 V per cell is harmful). Q3 (the Pi's power-off) pulls the same node to ground; a MOSFET easily overrides a 17 kΩ source. At turn-on, KILL rises with VSYS within a few τ (≈ 50 ms), well inside the 304 ms blanking. With a flat battery (VSYS below the trip point) the board turns on, waits out the blanking, then switches off again, which is the right answer.</p>
+<p><b>Why not a separate supervisor chip?</b> A dedicated voltage supervisor (a TPS3808, say) with a pull-up on KILL would do the same job a little more precisely (5.56–5.78 V instead of 5.3–5.9 V). But the LTC2955 already contains the comparator, so the divider saves two parts and a BOM line, with no software involved. The wider tolerance is fine for a backstop below the 6.4 V software cut.</p>
+
+<!-- ============================================================ -->
+<h2>9. Button connector and LED</h2>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">J3</td><td>JST PH 4-pin, right-angle</td><td>The illuminated button's cable. Pinout copied from Hello Robot's Marionette board: 1 = GND, 2 = LED−, 3 = LED+, 4 = switch (to PB_N).</td></tr>
+<tr><td class="r">R26</td><td>470 Ω</td><td>Limits the LED current from +5V_HAT.</td></tr>
+<tr><td class="r">Q7</td><td>2N7002</td><td>Low-side switch for the LED, controlled by GPIO23 (BTN_LED).</td></tr>
+<tr><td class="r">R27</td><td>10 kΩ</td><td>Pulls Q7's gate up to 3.3 V, so the LED is on as soon as the board is powered, before Linux runs. The Pi drives GPIO23 low to switch it off or blink it.</td></tr>
+<tr><td class="r">C4</td><td>100 nF</td><td>Decoupling on +5V_HAT at this corner of the board.</td></tr>
+</table>
+<div class="eq"><div class="l">LED current: I = <span class="f"><span>V<sub>supply</sub> − V<sub>f</sub></span><span>R26</span></span> = <span class="f"><span>5.14 − (2 to 3) V</span><span>470 Ω</span></span> ≈ <span class="ans">4.6–6.7 mA</span>, bright enough for an indicator and well within limits.</div>
+<div class="l">Q7 with 3.3 V on the gate is fully on for a few mA: its ~2–5 Ω on-resistance drops only ~20 mV.</div></div>
+<p>LED states (software): solid = on; 1 Hz blink = runstop active; off = robot off.</p>
+
+<!-- ============================================================ -->
+<h2>10. 5 V buck converter (AP64500)</h2>
+<figure><img src="img/buck.png"><figcaption>Schematic block: U4 (AP64500) with its input caps (C8–C10), bootstrap (C12), frequency resistor (R13), compensation (R17, C13, C14), feedback (R15, R16), inductor L1 and output caps (C15–C17, C19).</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">U4</td><td>AP64500, 5 A, 575 kHz</td><td>The switching regulator. (Its sibling, the AP64501, has a soft-start pin in place of the frequency pin and a fixed 570 kHz.) It contains both switches (45 mΩ high-side, 20 mΩ low-side MOSFETs). Its exposed pad (pin 9) carries heat and ground into the board through thermal vias.</td></tr>
+<tr><td class="r">L1</td><td>3.3 µH, SRP7028A</td><td>The energy store between the switch node and the output. Saturates at 12 A, 30 mΩ.</td></tr>
+<tr><td class="r">C8, C9</td><td>22 µF</td><td>Input capacitors right at VIN. They supply the pulsed input current (the buck draws current only while its high-side switch is on).</td></tr>
+<tr><td class="r">C10</td><td>100 nF</td><td>High-frequency input decoupling, closest to the pins.</td></tr>
+<tr><td class="r">C15–C17, C19</td><td>4 × 22 µF</td><td>Output capacitors: they smooth the ripple and supply load steps until the control loop reacts.</td></tr>
+<tr><td class="r">C12</td><td>100 nF</td><td>Bootstrap capacitor (BST to SW). It gives the high-side MOSFET's gate a voltage above VIN.</td></tr>
+<tr><td class="r">R13</td><td>174 kΩ</td><td>Timing resistor on RT/CLK (pin 4): it sets the switching frequency. The pin must not float.</td></tr>
+<tr><td class="r">R15, R16</td><td>120 kΩ / 22.1 kΩ</td><td>Feedback divider: it sets the output voltage.</td></tr>
+<tr><td class="r">R17, C13, C14</td><td>15 kΩ, 2.7 nF, 33 pF</td><td>Loop compensation on COMP: it keeps the regulator stable and fast.</td></tr>
+<tr><td class="r">EN</td><td>tied to VIN</td><td>The buck starts as soon as VSYS appears, that is, as soon as Q2 turns on.</td></tr>
+</table>
+
+<h4>Output voltage</h4>
+<div class="eq"><div class="l">V<sub>OUT</sub> = 0.8 V × (1 + <span class="f"><span>R15</span><span>R16</span></span>) = 0.8 × (1 + <span class="f"><span>120 k</span><span>22.1 k</span></span>) = <span class="ans">5.14 V</span> &nbsp; (±1 % reference ⇒ 5.09–5.20 V)</div>
+<div class="l">The Pi 5 is designed for 5.1 V (its official supply is 5.1 V), and a little extra covers the drop in the header pins at high current.</div></div>
+
+<h4>Inductor ripple and peak current</h4>
+<div class="eq"><div class="l">ΔI<sub>L</sub> = <span class="f"><span>V<sub>OUT</sub> × (V<sub>IN</sub> − V<sub>OUT</sub>)</span><span>V<sub>IN</sub> × L × f<sub>SW</sub></span></span></div>
+<div class="l">V<sub>IN</sub> = 8.4 V: ΔI = 5.14 × 3.26 / (8.4 × 3.3 µH × 575 kHz) = <b>1.05 A</b>; &nbsp; 7.4 V: 0.82 A; &nbsp; 6.0 V: 0.39 A.</div>
+<div class="l">Peak = I<sub>load</sub> + ΔI/2 = 5 + 0.53 = <span class="ans">5.53 A</span>, far below L1's 12 A saturation and U4's 6.8 A minimum current limit.</div>
+<div class="l">Output ripple ≈ ΔI / (8 × f<sub>SW</sub> × C<sub>OUT</sub>) = 1.05 / (8 × 575 k × 60 µF effective) ≈ <span class="ans">4 mV</span>.</div></div>
+
+<h4>Duty cycle, input current, dropout</h4>
+<div class="eq"><div class="l">D = V<sub>OUT</sub>/V<sub>IN</sub>: 0.61 at 8.4 V, 0.86 at 6.0 V. &nbsp; Input-capacitor RMS current at 5 A out: I<sub>OUT</sub>·√(D(1−D)) ≈ <b>2.3–2.4 A</b>, shared by C8/C9 (and C6/C7 nearby).</div>
+<div class="l">Lowest input that still gives 5.14 V at 5 A: V<sub>OUT</sub> + I × (R<sub>HS</sub> + R<sub>L1</sub>) = 5.14 + 5 × (0.045 + 0.030) ≈ <span class="ans">5.52 V</span>. The low-battery cut-off (section 8) is nominally 5.6 V, above this. At the bottom of its tolerance (5.3 V) and a full 5 A load, the 5 V rail could sag by ~0.2 V just before the cut, which is harmless at the very end of a pack.</div></div>
+
+<h4>Switching frequency and soft-start</h4>
+<div class="eq"><div class="l">RT/CLK sits at 0.5 V; the resistor to ground sets the oscillator (datasheet Eq. 7): f<sub>SW</sub> = <span class="f"><span>100000</span><span>R13 [kΩ]</span></span> kHz = <span class="f"><span>100000</span><span>174</span></span> = <span class="ans">575 kHz</span></div>
+<div class="l">174 kΩ was chosen to land on the AP64501's fixed 570 kHz, so the inductor and the compensation below didn't have to change.</div>
+<div class="l">Soft-start is internal in the AP64500: <b>4 ms</b>. Inrush into the Pi and the output caps ≈ C × V / t = (≈ 150 µF × 5 V) / 4 ms ≈ 0.19 A, still gentle, and far inside the LTC2955's ≥ 304 ms KILL-blanking window.</div></div>
+
+<h4>Compensation (why it's stable)</h4>
+<p>The buck is a feedback loop. It measures the output through R15/R16, compares it with 0.8 V, and adjusts the switching. A loop that reacts too strongly oscillates; one that reacts too weakly sags on every load step. R17/C13/C14 shape the response:</p>
+<div class="eq">
+<div class="l">Zero: f<sub>Z</sub> = <span class="f"><span>1</span><span>2π × R17 × C13</span></span> = <span class="f"><span>1</span><span>2π × 15 k × 2.7 n</span></span> ≈ <b>3.9 kHz</b> (adds phase, which means stability)</div>
+<div class="l">High-frequency pole: f<sub>P</sub> = 1 / (2π × R17 × C14) ≈ 320 kHz (filters switching noise out of the loop)</div>
+<div class="l">Crossover (datasheet Eq. 17): f<sub>C</sub> = <span class="f"><span>R17</span><span>4.67×10³ × V<sub>OUT</sub> × C<sub>OUT</sub></span></span> ≈ 10 kHz (60 µF effective) … 6 kHz (105 µF with the lidar cap and the Pi)</div>
+<div class="l">The datasheet's own small-signal model, run over 45–150 µF and 0.2–5 A, gives a phase margin of <span class="ans">51–78°</span>. The datasheet asks for more than 45°, and f<sub>C</sub> is well below f<sub>SW</sub>/10 = 57.5 kHz.</div>
+</div>
+
+<h4>Why our values differ from the datasheet's "Typical Application Circuit" (page 2)</h4>
+<table>
+<tr><th>Part</th><th>Datasheet Fig. 1</th><th>QBi_PHAT</th><th>Reason</th></tr>
+<tr><td>R1 (top FB)</td><td>115 kΩ → 4.96 V</td><td>R15 = 120 kΩ → 5.14 V</td><td>The Pi 5 wants 5.1 V.</td></tr>
+<tr><td>L</td><td>3.6 µH</td><td>3.3 µH</td><td>Fig. 1 is drawn for a 12 V input. At 6–8.4 V the ripple is lower anyway (0.4–1.1 A), and 3.3 µH was the in-stock SRP7028A size.</td></tr>
+<tr><td>C1 (input)</td><td>10 µF</td><td>2 × 22 µF + 100 nF (+ C6/C7)</td><td>Our input is also the servo rail, so the extra capacitance does double duty.</td></tr>
+<tr><td>RT (AP64500)</td><td>200 kΩ (500 kHz)</td><td>R13 = 174 kΩ (575 kHz)</td><td>Matches the AP64501 the design started from. The datasheet's C6 = 1/(π·f<sub>SW</sub>·R5) becomes 37 pF; 33 pF is close.</td></tr>
+<tr><td>C2 (output)</td><td>3 × 22 µF (≈ 45 µF real)</td><td>4 × 22 µF + 22 µF at the lidar + the Pi's own caps</td><td>More capacitance lowers the crossover. The load-step dip depends only on the compensation resistor (the datasheet's R5, our R17), since f<sub>C</sub>·C<sub>OUT</sub> stays constant, so it is the same as the datasheet's: ≈ 0.25 V for a 3→5 A step (Fig. 17).</td></tr>
+<tr><td>R5 / C5 / C6 (datasheet names)</td><td>15.8 kΩ / 2.7 nF / 33 pF</td><td>R17 / C13 / C14 = 15 kΩ / 2.7 nF / 33 pF</td><td>15 kΩ was in stock; 5 % lower is negligible.</td></tr>
+<tr><td>EN, C3 (BST), C4</td><td>EN tied to VIN, 100 nF, open</td><td>the same</td><td>Identical.</td></tr>
+</table>
+<p><b>Heat.</b> At 3 A out, U4 loses about 0.5 W. At 5 A, about 1.2 W, plus 0.75 W in L1 (5² × 30 mΩ). The datasheet's 45 °C/W is for a 4-layer board; ours is 2-layer, so expect a bit more. That's why the bottom copper under U4 is reserved for ground (<code>ROUTING.md</code>).</p>
+<div class="note"><b>Never plug the Pi's own USB-C supply in while the HAT is fitted.</b> There's no ideal diode between +5V_HAT and the Pi, so the two supplies would fight. With the battery out, USB power would also flow backwards through the buck's high-side MOSFET body diode into VSYS and the servos.</div>
+
+<!-- ============================================================ -->
+<h2 class="newpage">11. Raspberry Pi header</h2>
+<figure><img src="img/gpio.png" style="max-height:95mm"><figcaption>Schematic block: J1, the 2×20 stacking socket on the bottom side of the HAT.</figcaption></figure>
+<p><b>J1</b> is a SparkFun PRT-16764 stacking socket. Its 13.5 mm body plus the Pi header's 2.5 mm plastic give a 16.0 mm gap between the boards (use 16 mm standoffs). The HAT <b>feeds</b> 5 V into the Pi (pins 2 and 4) and <b>takes</b> 3.3 V from it (pins 1 and 17).</p>
+<table>
+<tr><th>GPIO</th><th>Pin</th><th>Use</th><th>Section</th></tr>
+<tr><td>2 / 3</td><td>3 / 5</td><td>I²C1: INA226 (0x40) and BNO085 (0x4B). The Pi has 1.8 kΩ pull-ups on these.</td><td>5, 14</td></tr>
+<tr><td>14 / 15</td><td>8 / 10</td><td>UART0 TX / RX: servo bus</td><td>12</td></tr>
+<tr><td>17</td><td>11</td><td>Servo bus direction (BUS_DIR, UART0 RTS)</td><td>12</td></tr>
+<tr><td>22</td><td>15</td><td>Button press (<code>~INT</code>, input)</td><td>7</td></tr>
+<tr><td>23</td><td>16</td><td>Button LED (output; high or floating = on)</td><td>9</td></tr>
+<tr><td>24</td><td>18</td><td>INA226 alert (input, active low)</td><td>5</td></tr>
+<tr><td>27</td><td>13</td><td>Power off (drives Q3)</td><td>7</td></tr>
+<tr><td>12 / 13</td><td>32 / 33</td><td>UART4 TX / RX: lidar</td><td>14</td></tr>
+<tr><td>0 / 1</td><td>27 / 28</td><td>i2c0: left eye display</td><td>14</td></tr>
+<tr><td>6 / 7</td><td>31 / 26</td><td>i2c3: right eye display</td><td>14</td></tr>
+<tr><td>4</td><td>7</td><td>Left unconnected on purpose (free for your own use)</td><td></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>12. Servo bus: transmit, receive, protection</h2>
+<p>The 12 Feetech STS3215 servos share <b>one data wire</b> (SERVO_DATA). The Pi talks, then listens, on the same wire ("half-duplex"), at up to 1 Mbaud. Two facts drive the design:</p>
+<ul>
+<li>The servos <b>need commands at 5 V levels</b>, and the Pi's pins are 3.3 V.</li>
+<li>The servos <b>reply at only about 3 V</b>: their internal pull-ups can't reach 5 V.</li>
+</ul>
+<p><b>Why not a resistor divider?</b> The obvious way to bring a 5 V bus down to the Pi's 3.3 V is a 1k/2k divider. But the servos' replies only reach ~3 V (their pull-ups, 12 of them in parallel, are about 0.5 kΩ), and a divider turns that into about 2 V, below what the Pi reliably reads as "high". So this board uses a separate receive chip with a low threshold instead.</p>
+<figure><img src="img/tx.png" style="max-height:60mm"><figcaption>Transmit: U8 drives the bus at 5 V.</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">U8</td><td>NXU0101 (VCCA 3.3 V, VCCB 5 V)</td><td>A one-bit level translator. A (GPIO14 at 3.3 V) in, YB out at 5 V, push-pull. When OE is low, its output is off (high impedance), so the servos can talk.</td></tr>
+<tr><td class="r">R22</td><td>100 kΩ</td><td>Pulls OE (BUS_DIR, GPIO17) low, so the bus is released while the Pi boots.</td></tr>
+<tr><td class="r">R23</td><td>33 Ω</td><td>Series resistor: it limits the current if U8 and a servo drive the bus at the same moment during turnaround (≤ 5.14 V / 33 Ω ≈ 155 mA worst case, for nanoseconds), and damps ringing on the cable.</td></tr>
+<tr><td class="r">C22, C23</td><td>100 nF</td><td>Decoupling on U8's 3.3 V and 5 V sides.</td></tr>
+</table>
+<figure><img src="img/rx.png" style="max-height:60mm"><figcaption>Receive: U9 is used as a 3.3 V Schmitt-trigger input.</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">U9</td><td>NXU0101 (VCCA = VCCB = 3.3 V)</td><td>Its A input tolerates 5.5 V even on a 3.3 V supply and switches at ≤ 1.92 V. A 3 V servo reply has more than 1 V of margin, and the 5 V transmit doesn't hurt it. Output YB → GPIO15 (RX).</td></tr>
+<tr><td class="r">R24</td><td>10 kΩ</td><td>Series resistor into U9. It limits the current if the bus is at 5 V while the Pi (and U9) are unpowered.</td></tr>
+<tr><td class="r">C24</td><td>100 nF</td><td>Decoupling for U9.</td></tr>
+</table>
+<div class="eq"><div class="l">Does R24 slow the signal? τ = R24 × C<sub>in</sub> ≈ 10 kΩ × 5 pF = 50 ns, against a 1 µs bit at 1 Mbaud: fine.</div>
+<div class="l"><b>Never</b> power U9 from 5 V: its threshold scales with its supply, and at 5.5 V it reaches 3.33 V, above the servos' 3 V replies. The Pi would then miss every reply.</div></div>
+<figure><img src="img/protect.png" style="max-height:48mm"><figcaption>Bus protection and test point.</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">D4</td><td>BAT54S (two Schottky diodes)</td><td>Clamps SERVO_DATA between about −0.3 V and 5.4 V, against ringing on the long cable and ESD from a hand on a connector. U8 and U9 have their own ESD diodes; D4 is extra margin.</td></tr>
+<tr><td class="r">R25</td><td>10 kΩ to +5V_HAT</td><td>Holds the bus at "idle high" (the UART idle state) when nobody drives it, for example with no servo attached. 5.14 V / 10 kΩ = 0.5 mA while the bus is low, which is negligible.</td></tr>
+<tr><td class="r">TP5</td><td>test point</td><td>Probe pad for the servo data line (also available on J1 pins 8, 10, 11).</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>13. Servo connectors</h2>
+<figure><img src="img/servo.png" style="max-height:70mm"><figcaption>J4–J8: five 3-pin Molex Mini-SPOX vertical headers (1 GND, 2 VSYS, 3 DATA). C25/C26 are drawn crossed out (not fitted).</figcaption></figure>
+<p>Each header carries <b>1 = GND, 2 = VSYS (battery), 3 = DATA</b>. The servos daisy-chain from each header, so five headers serve 12 servos. On the PCB the five sit in one column at the rear, and each is turned 180°. That way every pin 1, every pin 2 and every pin 3 line up, and GND, VSYS and DATA each run as one straight strip. Each contact is rated about 3 A; the servos draw ≤ 1 A each and ≤ 2 A total in normal walking.</p>
+<p>The servos run straight from the battery (6.0–8.4 V, not regulated). That's how the STS3215 is meant to be powered, and it avoids a large, hot regulator.</p>
+
+<!-- ============================================================ -->
+<h2>14. IMU, lidar and eye displays</h2>
+<h3>IMU (U7, BNO085 module)</h3>
+<figure><img src="img/imu.png" style="max-height:50mm"><figcaption>The 10-pin BNO085 breakout on I²C1.</figcaption></figure>
+<p>The module carries its own decoupling and pull-up resistors (and, on most of these boards, a regulator). Only VCC (3.3 V), GND, SCL and SDA are used, at address 0x4B. INT, RST and the mode pins are left unconnected (the module handles them). It sits on the board's centre line, which is the robot's front-to-back axis.</p>
+<div class="eq"><div class="l">I²C rise time with the Pi's 1.8 kΩ pull-ups and ~50 pF of bus: t<sub>r</sub> ≈ 0.85 × R × C = 0.85 × 1.8 k × 50 p ≈ <span class="ans">76 ns</span>, against 300 ns allowed at 400 kHz.</div></div>
+<p class="small">Tip for the software: the magnetometer sits near the buck's input current path. Use the "game rotation vector" (gyro + accelerometer, no magnetometer) unless you need a compass heading.</p>
+
+<h3>Lidar (J9, RPLidar C1)</h3>
+<figure><img src="img/lidar.png" style="max-height:55mm"><figcaption>J9: JST XH 5-pin, on UART4.</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">J9</td><td>JST XH 5-pin</td><td>1 = 5 V, 2 = lidar TX, 3 = lidar RX, 4 = GND, 5 = unused.</td></tr>
+<tr><td class="r">R28, R29</td><td>470 Ω</td><td>Series resistors on TX and RX. The lidar's output can reach 3.5 V, slightly above the Pi's 3.3 V, and the resistor limits the current into the Pi pin's protection diode to a few milliamps. They also protect both sides if one is powered and the other isn't.</td></tr>
+<tr><td class="r">C27</td><td>22 µF</td><td>A local reservoir at the connector for the motor's start-up surge (about 800 mA). The datasheet asks for less than 150 mV of ripple.</td></tr>
+</table>
+<div class="eq"><div class="l">At 460 800 baud one bit lasts 2.17 µs; 470 Ω × ~10 pF = 4.7 ns, so the resistors don't affect the signal.</div>
+<div class="l">Why the lidar is powered from the HAT: its 800 mA start-up is more than the 600 mA a header-powered Pi 5 allows on its USB ports.</div></div>
+
+<h3>Eye displays (J10, J11)</h3>
+<figure><img src="img/eyes.png" style="max-height:55mm"><figcaption>Two SSD1306 OLED modules, one per I²C bus. R30–R33 are drawn crossed out (not fitted).</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Value</th><th>What it does</th></tr>
+<tr><td class="r">J10, J11</td><td>JST PH 4-pin</td><td>1 = GND, 2 = 3.3 V, 3 = SCL, 4 = SDA (the module's own order). J10 = left eye on i2c0, J11 = right eye on i2c3.</td></tr>
+<tr><td class="r">R30–R33</td><td>2.2 kΩ (not fitted)</td><td>Optional extra pull-ups. The modules already have their own (typically 4.7 kΩ), and a test with the real cable length worked.</td></tr>
+</table>
+<div class="eq">
+<div class="l">Why two buses: a full frame is 128 × 64 pixels = 1024 bytes. At 9 clock cycles per byte, it takes 1024 × 9 / 400 kHz ≈ <span class="ans">23 ms</span> (≈ 93 ms at the default 100 kHz). On the same bus as the IMU and INA226, that would block them for more than one 50 Hz control tick (20 ms).</div>
+<div class="l">Rise time with the modules' 4.7 kΩ: 0.85 × 4.7 k × 50 p ≈ 200 ns &lt; 300 ns (400 kHz). With 10 kΩ modules it would be ≈ 500 ns, too slow, which is when R30–R33 would be fitted.</div>
+<div class="l">Powered from 3.3 V, not 5 V: some modules pull SDA/SCL up to their own VCC, and 5 V on those lines would reach the Pi's 3.3 V pins.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 class="newpage">15. Every part in one table</h2>
+<p class="small">Generated from the schematic netlist ({{DATE}}). "DNP" = do not populate (the footprint is on the board, the part isn't fitted). TP = test pad.</p>
+{{PARTS_TABLE}}
+
+<!-- ============================================================ -->
+<h2>16. What to measure at bring-up</h2>
+<p>Do these in order, with a current-limited bench supply in place of the battery if you have one (start at 7.4 V, 0.5 A limit).</p>
+<ol>
+<li><b>Before power:</b> check for shorts with a multimeter. VBAT to GND, VSYS to GND, +5V_HAT to GND and +3V3 to GND should all read more than a few hundred ohms (capacitors charging look like a rising resistance at first).</li>
+<li><b>Plug in, don't press:</b> TP1 (VBAT) = battery voltage; TP2 (VSYS) ≈ 0 V; the supply draws only microamps. If VSYS is up, Q2 is leaking: check R12 and the solder joints around Q2 and U1.</li>
+<li><b>Press the button:</b> VSYS jumps to the battery voltage; TP3 (+5V_HAT) = 5.09–5.20 V; the LED lights.</li>
+<li><b>Before fitting the Pi:</b> load +5V_HAT with a resistor (for example 5 Ω, 5 W → about 1 A) and check it stays above 5.0 V.</li>
+<li><b>With the Pi:</b> <code>i2cdetect -y 1</code> should show 0x40 (INA226) and 0x4B (BNO085). The INA226 bus voltage should match TP2 within about 10 mV.</li>
+<li><b>Servo bus:</b> TP5 idles at about 5 V (R25). Send a ping and look at TP5 with a scope: 5 V commands, about 3 V replies.</li>
+<li><b>Button:</b> a short press should give a 32 ms+ low pulse on GPIO22. Hold for about 5.3 s and everything switches off in hardware. With a bench supply, lower the voltage slowly: the board should switch itself off between 5.3 and 5.9 V.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2>17. Glossary</h2>
+<table>
+<tr><td class="r">BOM</td><td>Bill of materials: the list of parts to buy.</td></tr>
+<tr><td class="r">Buck</td><td>A switching regulator that lowers a voltage efficiently.</td></tr>
+<tr><td class="r">Decoupling</td><td>A small capacitor next to a chip's power pin that supplies its fast current spikes.</td></tr>
+<tr><td class="r">DNP</td><td>"Do not populate": the footprint is on the board but the part isn't fitted.</td></tr>
+<tr><td class="r">ESD</td><td>Electrostatic discharge: the spark from a charged hand, thousands of volts for nanoseconds.</td></tr>
+<tr><td class="r">Footprint</td><td>The copper pads on the PCB a part is soldered to.</td></tr>
+<tr><td class="r">Half-duplex</td><td>One wire, both directions, taking turns.</td></tr>
+<tr><td class="r">I²C</td><td>A two-wire bus (SDA data, SCL clock) with open-drain lines and pull-ups; each chip has an address.</td></tr>
+<tr><td class="r">Kelvin connection</td><td>Separate thin sense wires taken right at a shunt's pads, so the measured voltage excludes the copper's resistance.</td></tr>
+<tr><td class="r">LSB</td><td>Least significant bit: the smallest step a converter can resolve.</td></tr>
+<tr><td class="r">Net</td><td>All the pins and copper that are electrically one node (for example VSYS).</td></tr>
+<tr><td class="r">Open-drain</td><td>An output that can only pull low; a pull-up resistor makes the high level.</td></tr>
+<tr><td class="r">Phase margin</td><td>How far a feedback loop is from oscillating; more than 45° is the usual target.</td></tr>
+<tr><td class="r">Pull-up / pull-down</td><td>A resistor that sets a line's default level when nothing drives it.</td></tr>
+<tr><td class="r">Shunt</td><td>A very small resistor used to measure current from the voltage across it.</td></tr>
+<tr><td class="r">TVS</td><td>Transient voltage suppressor: a diode that absorbs spikes above a set voltage.</td></tr>
+<tr><td class="r">UART</td><td>A simple serial port (TX, RX) sending bytes at an agreed speed (baud).</td></tr>
+<tr><td class="r">V<sub>GS</sub>, V<sub>th</sub></td><td>Gate-to-source voltage, and the threshold where a MOSFET starts to conduct.</td></tr>
+</table>
+<p class="small" style="margin-top:12pt">Sources: AP64500 datasheet (Diodes Inc., DS41979 Rev. 5-2) and AP64501 (DS41980 Rev. 5-2), ROHM PMR100 HZP datasheet (Rev.PMR100-IA-024E), INA226 datasheet (TI, SBOS547C), LTC2955 datasheet (Rev. A), Hello Robot S4 Pimu schematic v3.1 (for comparison). Values marked "≈" are estimates: they show the method and the order of magnitude, not a guarantee.</p>
+
+</body>
+</html>

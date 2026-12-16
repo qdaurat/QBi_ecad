@@ -1,0 +1,147 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "2e9c6804-3141-4926-ba52-3d10d827be97")
+	(paper "A3")
+	(title_block
+		(title "QBi PHAT - Raspberry Pi 5 Power HAT")
+		(date "2026-11-09")
+		(rev "A")
+		(company "QBi")
+		(comment 1 "QBi_PHAT V0, board rev 11.17")
+		(comment 2 "2 layers, 1.6 mm, 1 oz copper")
+	)
+	(lib_symbols)
+	(text "Raspberry Pi 5 GPIO, IMU, 5 V half-duplex servo bus, RPLidar C1 (UART4)"
+		(exclude_from_sim no)
+		(at 98.5 154 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "238fa2f3-de21-42b2-87ef-64c461c6a85d")
+	)
+	(text "Power input, button controller, battery monitor, 5 V / 5 A buck"
+		(exclude_from_sim no)
+		(at 26.5 154 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "8053b1c8-ed64-469f-960f-67b9ffb9d96d")
+	)
+	(text "QBi PHAT - Raspberry Pi 5 power HAT\n\n- 2S LiPo (6.0-8.4 V) on XT30 (keyed, pre-crimped pack), 10 A replaceable fuse\n- Illuminated runstop/power button (LTC2955-2 + Pi): battery plug-in = OFF, press = ON (LED solid),\n  short press = runstop (servos torque-off, LED blinks 1 Hz), short press again = resume,\n  hold ~2 s = clean shutdown, hold ~5.3 s = forced off in hardware. Hardware cut at VSYS < ~5.67 V as a backstop.\n- INA226 battery monitor (voltage, current; charge counted in software) on I2C1 @ 0x40\n- 5 V / 5 A buck (AP64500, 575 kHz) straight to the Pi 5V pins (no ideal diode: don't also plug in the Pi's USB-C)\n- 5 V half-duplex servo bus: NXU0101 TX (push-pull, OE = GPIO17/RTS) + NXU0101 3V3 Schmitt RX\n- 5x Molex Mini-SPOX servo connectors on VSYS (powered with the board); BNO085 breakout on I2C1 @ 0x4B\n- RPLidar C1 on UART4 (GPIO12 TX / GPIO13 RX, 460800 baud, 3.3 V TTL) via JST XH 5-pin J9, powered from +5V_HAT\n- 2x eye displays (0.96in SSD1306 OLED, I2C 0x3C, 3V3) on JST XH 4-pin J10/J11, one bus each: i2c0 (GPIO0/1) and i2c3 (GPIO6/7)\n\nGPIO map: GPIO2/3 I2C1 | GPIO14/15/17 servo TX/RX/DIR | GPIO22 button IRQ | GPIO23 button LED | GPIO24 battery alert |\nGPIO27 power off | GPIO12/13 lidar UART4 TX/RX |\nGPIO0/1 left eye (i2c0) | GPIO6/7 right eye (i2c3) | GPIO4/5/16 unconnected\n\nconfig.txt: dtoverlay=uart0-pi5   dtoverlay=uart4-pi5   dtoverlay=gpio-poweroff,gpiopin=27   gpio=23=op,dh   usb_max_current_enable=1\n            dtoverlay=i2c0-pi5,baudrate=400000   dtoverlay=i2c3-pi5,baudrate=400000   (eye displays)\n            (no gpio-shutdown overlay: QBi software times the button on GPIO22)\n\nPlacement: connectors, IMU and power parts on top; small passives/ICs may go on the bottom\n(keep clear of the Pi 5 cooler and the 18 mm cutout; max ~1.8 mm tall)."
+		(exclude_from_sim no)
+		(at 20 24 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "c2f72612-ef4b-466d-a27a-aa071d84cf8a")
+	)
+	(sheet
+		(at 97 150)
+		(size 60.96 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "783bffd1-b6fa-43b2-906a-38757248e221")
+		(property "Sheetname" "Pi + Servo Bus"
+			(at 97 149.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pi_servo.kicad_sch"
+			(at 97 175.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25 150)
+		(size 60.96 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "8c2ac6c9-c32e-4caa-ac9a-85fe56eecf5b")
+		(property "Sheetname" "Power + 5V"
+			(at 25 149.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25 175.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "QBi_PHAT"
+				(path "/1f0c67af-7a6d-46b1-96fe-4475516782ed"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

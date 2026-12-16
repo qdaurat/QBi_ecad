@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QBi_PHAT bring-up guide</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+  :root { --ink:#1d2330; --mute:#5b6475; --line:#d5dae3; --accent:#1f5fa8; --box:#f3f6fa; --warn:#fff6e0; --warnline:#e0b84a; --stop:#fdecec; --stopline:#c62828; --ok:#eaf6ec; --okline:#2e7d32; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.42; color: var(--ink); background:#fff; margin:0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: var(--accent); }
+  h2 { font-size: 15pt; margin: 18pt 0 7pt; padding-bottom: 3pt; border-bottom: 2px solid var(--accent); color: var(--accent); break-after: avoid; }
+  h2.newpage { break-before: page; margin-top: 0; }
+  h3 { font-size: 12pt; margin: 14pt 0 5pt; color: #163f70; break-after: avoid; }
+  h4 { font-size: 10.4pt; margin: 9pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt 0; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  .sub { color: var(--mute); font-size: 10.5pt; margin-bottom: 10pt; }
+  code, .mono { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #eef1f5; padding: 0 2pt; border-radius: 2pt; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 8.4pt; background: #eef1f5; padding: 5pt 7pt; border-radius: 3pt; margin: 3pt 0 7pt; white-space: pre-wrap; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 8.9pt; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 2.6pt 4.5pt; vertical-align: top; text-align: left; }
+  th { background: #e8eef6; }
+  tr { break-inside: avoid; }
+  td.r { white-space: nowrap; font-weight: 600; }
+  td.rd { width: 17mm; }                 /* blank column to write your reading */
+  td.ck { width: 5mm; text-align:center; }
+  td.ck::before { content: ""; display:inline-block; width: 8pt; height: 8pt; border: 1.2px solid #5b6475; border-radius: 1.5pt; }
+  figure { margin: 4pt 0 8pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--line); }
+  figcaption { font-size: 8.4pt; color: var(--mute); margin-top: 2pt; text-align: left; }
+  .eq { background: var(--box); border-left: 3px solid var(--accent); padding: 5pt 9pt; margin: 4pt 0 8pt; break-inside: avoid; }
+  .note { background: var(--warn); border-left: 3px solid var(--warnline); padding: 5pt 9pt; margin: 4pt 0 8pt; break-inside: avoid; }
+  .stop { background: var(--stop); border-left: 3px solid var(--stopline); padding: 5pt 9pt; margin: 4pt 0 8pt; break-inside: avoid; }
+  .ok { background: var(--ok); border-left: 3px solid var(--okline); padding: 5pt 9pt; margin: 4pt 0 8pt; break-inside: avoid; }
+  .p { display:inline-block; min-width: 12pt; padding: 0 3pt; border-radius: 7pt; background:#ffdd33; border:1px solid #1d2330; font-weight:700; font-size: 8.4pt; text-align:center; line-height: 11pt; }
+  .small { font-size: 8.6pt; color: var(--mute); }
+  .keep { break-inside: avoid; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .toc { columns: 2; column-gap: 18pt; font-size: 9.6pt; }
+  .toc div { margin-bottom: 2pt; break-inside: avoid; }
+  .stage { display:inline-block; background: var(--accent); color:#fff; border-radius: 3pt; padding: 0 5pt; font-size: 9pt; margin-right: 4pt; }
+  .hdr { display:flex; justify-content: space-between; align-items: baseline; }
+  .fill { display:inline-block; border-bottom: 1px solid #5b6475; min-width: 30mm; }
+</style>
+</head>
+<body>
+
+<div class="hdr"><h1>QBi_PHAT bring-up guide</h1><span class="small">board QBi_PHAT_V0 – 11.17 · {{DATE}}</span></div>
+<div class="sub">How to check a freshly hand-soldered board, step by step, before it ever touches the Raspberry Pi or the battery.
+Tools: a multimeter and a bench power supply with a current limit. No oscilloscope needed.</div>
+
+<div class="eq">
+<b>Board #</b> <span class="fill"></span> &nbsp;&nbsp; <b>Date</b> <span class="fill"></span> &nbsp;&nbsp; <b>Meter</b> <span class="fill"></span><br>
+<span class="small">Print this and write your readings in the empty "Reading" columns. Your first good board's numbers become the reference for the other two.</span>
+</div>
+
+<div class="toc">
+  <div>0. How to use this guide (rules, tools, meter modes)</div>
+  <div>1. Board maps and probe points</div>
+  <div>Stage A. Look before you measure</div>
+  <div>Stage B. Unpowered checks with the meter</div>
+  <div>Stage C. First power: bench supply, no Pi</div>
+  <div>Stage D. The power-off paths (still no Pi)</div>
+  <div>Stage E. With the Raspberry Pi</div>
+  <div>Stage F. Servos, lidar, eyes</div>
+  <div>Stage G. First run on the battery</div>
+  <div>Troubleshooting table</div>
+</div>
+
+<!-- ============================================================ -->
+<h2>0. How to use this guide</h2>
+
+<h3>The rules</h3>
+<ol>
+<li><b>Go in order and stop at the first failure.</b> Each stage only adds power or parts once the previous one passed. Fix the fault, then re-do the stage from the start.</li>
+<li><b>Every first power-up goes through the bench supply with a low current limit</b>, never the battery. A LiPo can deliver over 50 A into a solder bridge; a bench supply set to 50 mA can't hurt anything.</li>
+<li><b>Change one thing at a time</b> (one connector, one setting), and note the supply current before and after.</li>
+<li><b>Power off before you plug or unplug anything.</b></li>
+<li><b>Probe pads, not IC pins.</b> A slipping probe between two IC pins is itself a short. The probe points in section 1 are on test pads, resistor/capacitor pads and connector joints, chosen so a slip doesn't hurt.</li>
+</ol>
+
+<div class="stop"><b>The four ways this board can kill a Raspberry Pi, and the step that rules each one out before the Pi is connected:</b>
+<ol style="margin-bottom:0">
+<li>+5V_HAT higher than about 5.5 V, or battery voltage (VSYS) reaching the 5 V rail: checks B1, C3.</li>
+<li>More than 3.3 V on any GPIO pin (5 V or battery leaking onto a signal): checks B1, B3, C4.</li>
+<li>Plugging the Pi's own USB-C supply in while the HAT is fitted. <b>Never do this.</b> The two supplies would fight, and with the battery out, USB power flows backwards into the servo rail.</li>
+<li>A reversed battery or supply. The board has no reverse-polarity protection (the XT30 is keyed). Check B5 confirms your supply lead's polarity.</li>
+</ol></div>
+
+<h3>What you need</h3>
+<table>
+<tr><th>Item</th><th>Used for</th></tr>
+<tr><td class="r">Multimeter</td><td>Resistance (Ω), diode test, continuity (beep), DC volts. Optional extras if your meter has them: Hz / duty-cycle and AC volts (buck checks in C5).</td></tr>
+<tr><td class="r">Bench power supply</td><td>Adjustable 0–9 V or more, with a current limit (CC mode). 2 A is enough up to stage E; 3–5 A for the servos in stage F.</td></tr>
+<tr><td class="r">XT30 female lead</td><td>From the supply to J2 (an XT30 female pigtail to banana plugs or crocodile clips). Mark the + wire.</td></tr>
+<tr><td class="r">10 A MINI blade fuse</td><td>F2, goes into the holder F1. Stays out during stage B.</td></tr>
+<tr><td class="r">Magnifier</td><td>A loupe or a phone camera on macro, and a bright light at a low angle, for stage A.</td></tr>
+<tr><td class="r">Small parts</td><td>A short wire or tweezers (to "press the button" by shorting J3 if the harness isn't made yet), a 1 kΩ resistor (test D2).</td></tr>
+<tr><td class="r">Optional</td><td>A 10 Ω resistor of 5 W or more (a 0.5 A load for the buck, C5). Isopropyl alcohol and a brush to clean flux.</td></tr>
+<tr><td class="r">Raspberry Pi</td><td>A micro-SD card with Raspberry Pi OS, keyboard/screen or SSH. Stage E.</td></tr>
+</table>
+
+<h3>Your multimeter, in four modes</h3>
+<table>
+<tr><th>Mode</th><th>What it shows here</th></tr>
+<tr><td class="r">Resistance (Ω)</td><td>On a board full of capacitors the reading <b>starts low and climbs</b> for a second or two while the meter charges them. Wait until it settles. A real short stays at a few ohms or less. The meter also pushes current through the chips' internal diodes, so <b>which probe goes where matters</b>: every table says "red on … , black on …".</td></tr>
+<tr><td class="r">Diode test (→|)</td><td>Pushes ~1 mA and shows the voltage it needs: 0.2–0.7 V across a forward diode, "OL" (open) the other way. This is how we check that the MOSFETs and the buck chip sit the right way round, because each contains a diode between two of its pins.</td></tr>
+<tr><td class="r">Continuity (beep)</td><td>Beeps below roughly 30–50 Ω (depends on the meter). Good for "are these two points connected?". A short chirp that stops is a capacitor charging, not a short. <b>Don't use it to hunt shorts across U3 pins 8/9/10</b>: those are joined through 10 Ω resistors on purpose and will beep.</td></tr>
+<tr><td class="r">DC volts</td><td>Black probe on GND (probe point 4, TP4), red on the point. For stages C to G.</td></tr>
+</table>
+<p class="small">"OL" means open circuit (out of range). "Short" in this guide means under about 10 Ω. Your meter's leads alone read 0.1–0.5 Ω: touch them together first and subtract that.</p>
+
+<!-- ============================================================ -->
+<h2 class="newpage">1. Board maps and probe points</h2>
+<p>The yellow numbers are the probe points used everywhere in this guide (written <span class="p">4</span> for point 4). Copper is coloured by net:
+<span style="color:#e98a15;font-weight:700">VBAT</span>, <span style="color:#d62f2f;font-weight:700">VSYS</span>, <span style="color:#8a3ec9;font-weight:700">+5V_HAT</span>,
+<span style="color:#2477d6;font-weight:700">+3V3</span>, <span style="color:#d8b400;font-weight:700">buck switch node</span>, <span style="color:#1f9e8c;font-weight:700">servo data</span>,
+<span style="color:#3aa357;font-weight:700">KILL</span>, <span style="color:#5d6676;font-weight:700">GND</span>; grey is everything else. Big white labels are part references.</p>
+<figure><img src="img/map_top.svg" style="width:100%"></figure>
+<figure style="break-before:page"><img src="img/map_bottom.svg" style="width:100%"><figcaption>The bottom view is drawn as you see the board after turning it over: the servo bank is now on the left and the SD-card end on the right. U1 sits right under Q2.</figcaption></figure>
+<figure><img src="img/zoom_bus.svg" style="width:78%"></figure>
+
+<h3 style="break-before:page;margin-top:0">Close-ups</h3>
+<div class="two">
+<figure><img src="img/zoom_buck.svg" style="width:100%"></figure>
+<figure><img src="img/zoom_u1u3.svg" style="width:100%"></figure>
+</div>
+
+<h3 style="break-before:page;margin-top:0">Probe points</h3>
+<table>
+<tr><th>#</th><th>Side</th><th>Where</th><th>Net / what it is</th><th>#</th><th>Side</th><th>Where</th><th>Net / what it is</th></tr>
+<tr><td class="r"><span class="p">1</span></td><td>top</td><td>TP1</td><td>VBAT (after the fuse)</td><td class="r"><span class="p">15</span></td><td>bottom</td><td>R11, pad by U1</td><td>EN_N (U1's enable output)</td></tr>
+<tr><td class="r"><span class="p">2</span></td><td>top</td><td>TP2</td><td>VSYS (servo rail, after Q2)</td><td class="r"><span class="p">16</span></td><td>bottom</td><td>R13, right pad</td><td>U4 RT/CLK (sets 575 kHz)</td></tr>
+<tr><td class="r"><span class="p">3</span></td><td>top</td><td>TP3</td><td>+5V_HAT (buck output)</td><td class="r"><span class="p">17</span></td><td>bottom</td><td>C5, pad</td><td>+3V3 (comes from the Pi)</td></tr>
+<tr><td class="r"><span class="p">4</span></td><td>top</td><td>TP4</td><td><b>GND: the black probe lives here</b></td><td class="r"><span class="p">18</span></td><td>bottom</td><td>R6, pad</td><td>KILL_N (same net as 14)</td></tr>
+<tr><td class="r"><span class="p">5</span></td><td>top</td><td>TP5</td><td>SERVO_DATA</td><td class="r"><span class="p">19</span></td><td>bottom</td><td>U1 pin 1</td><td>orientation check</td></tr>
+<tr><td class="r"><span class="p">6</span></td><td>top</td><td>J2 pin 2</td><td>battery + (VBAT_IN, before the fuse)</td><td class="r"><span class="p">20</span></td><td>bottom</td><td>U3 pin 1</td><td>orientation check</td></tr>
+<tr><td class="r"><span class="p">7</span></td><td>top</td><td>J2 pin 1</td><td>battery − (GND)</td><td class="r"><span class="p">21</span></td><td>bottom</td><td>U8 pin 1</td><td>orientation check</td></tr>
+<tr><td class="r"><span class="p">8</span></td><td>top</td><td>L1, pad toward U4</td><td>buck switch node (SW)</td><td class="r"><span class="p">22</span></td><td>bottom</td><td>U9 pin 1</td><td>orientation check</td></tr>
+<tr><td class="r"><span class="p">9</span></td><td>top</td><td>R16, pad</td><td>U4 FB (feedback, 0.80 V)</td><td class="r"><span class="p">23</span></td><td>top</td><td>U4 pin 1</td><td>orientation check</td></tr>
+<tr><td class="r"><span class="p">10</span></td><td>top</td><td>Q2 pin 4</td><td>Q2 gate</td><td class="r"><span class="p">24</span></td><td>top</td><td>J4 pin 1</td><td>servo GND; pin 2 = VSYS, pin 3 = DATA toward the centre. J5–J8 the same</td></tr>
+<tr><td class="r"><span class="p">11</span></td><td>top</td><td>J3 pin 1</td><td>GND (button cable)</td><td class="r"><span class="p">25</span></td><td>top</td><td>J9 pin 1</td><td>lidar +5 V; pin 4 = GND</td></tr>
+<tr><td class="r"><span class="p">12</span></td><td>top</td><td>J3 pin 4</td><td>PB_N, the button input</td><td class="r"><span class="p">26</span></td><td>top</td><td>J10 pin 1</td><td>left eye GND; pin 2 = 3.3 V</td></tr>
+<tr><td class="r"><span class="p">13</span></td><td>top</td><td>J1 pin 1</td><td>+3V3 (square pad)</td><td class="r"><span class="p">27</span></td><td>top</td><td>J11 pin 1</td><td>right eye GND; pin 2 = 3.3 V</td></tr>
+<tr><td class="r"><span class="p">14</span></td><td>bottom</td><td>C3, pad</td><td>KILL_N (U1's off input)</td><td class="r"><span class="p">28</span></td><td>bottom</td><td>R12, pad</td><td>Q2 gate (same net as 10)</td></tr>
+</table>
+
+<h3>The 40-pin socket J1, seen from the top</h3>
+<p>J1's body is under the board; its pins come through and are soldered on top. Pin 1 is the square pad <span class="p">13</span>. Even pins are the row along the board edge.
+Before the Pi is fitted the 3.3 V pins carry nothing: the Pi makes 3.3 V and the HAT only uses it.</p>
+{{J1_DIAGRAM}}
+
+<!-- ============================================================ -->
+<h2 class="newpage"><span class="stage">A</span>Look before you measure</h2>
+<p>Most soldering faults are visible. Take 15 minutes with the magnifier and a low-angle light (the light makes bridges and dull joints cast shadows). Compare against the maps in section 1.</p>
+<table>
+<tr><th></th><th>Check</th><th>What to look for</th></tr>
+<tr><td class="ck"></td><td class="r">Fuse out</td><td>F2 is <b>not</b> in its holder yet. It goes in at the end of stage B.</td></tr>
+<tr><td class="ck"></td><td class="r">Not-fitted parts are empty</td><td>C25, C26 and R30–R33 must be <b>empty</b> (DNP). Everything else is fitted.</td></tr>
+<tr><td class="ck"></td><td class="r">R13 = 174 kΩ</td><td>The pad pair marked R13 (bottom, next to C13/C14) holds the 174 kΩ resistor. If it is empty the buck's frequency pin floats.</td></tr>
+<tr><td class="ck"></td><td class="r">IC pin 1 (top)</td><td>U4 (pin 1 <span class="p">23</span>) and Q2 (pin 1 is the top-left pin, on the TP1 <span class="p">1</span> side): the chip's dot or bevel matches the silkscreen dot.</td></tr>
+<tr><td class="ck"></td><td class="r">IC pin 1 (bottom)</td><td>U1 <span class="p">19</span>, U3 <span class="p">20</span>, U8 <span class="p">21</span>, U9 <span class="p">22</span>. These are the small ones (U3 has 0.5 mm pin spacing, U1/U8/U9 0.65 mm). A chip rotated 180° looks perfectly soldered.</td></tr>
+<tr><td class="ck"></td><td class="r">The three SOT-23s</td><td>Q3, Q7 (2N7002) and D4 (BAT54S) look alike. Compare the marking code on each with the code in its datasheet or on its tape.</td></tr>
+<tr><td class="ck"></td><td class="r">Bridges</td><td>Between neighbouring pins of U3, U1, U8, U9 (look under the pins too, from the side), and between U4's pins and its centre pad.</td></tr>
+<tr><td class="ck"></td><td class="r">U4's centre pad</td><td>From the bottom, the thermal vias under U4 should show solder that has flowed through. That pad is U4's main ground and heat path.</td></tr>
+<tr><td class="ck"></td><td class="r">Big parts</td><td>R7 (the 2512 shunt), L1, D1, Q2: both ends wetted, no gap under a pad (lift-off happens when one end cools first).</td></tr>
+<tr><td class="ck"></td><td class="r">J1, 40 joints</td><td>Every joint filled and shiny, tails trimmed, no solder spike or blob between neighbours. Pins 1/2 (3.3 V/5 V) and 2/4/6 are the dangerous ones.</td></tr>
+<tr><td class="ck"></td><td class="r">IMU module U7</td><td>Its VCC pin sits on board pad 1 (the end toward the servo bank J4), GND on pad 2. A module soldered the wrong way round puts 3.3 V on a mode pin.</td></tr>
+<tr><td class="ck"></td><td class="r">Connectors</td><td>J2, F1, J3, J4–J8, J9–J11: all pins soldered, bodies flat on the board. Servo headers J4–J8 are each turned 180° on purpose (pin 1 = GND toward the board edge).</td></tr>
+<tr><td class="ck"></td><td class="r">Loose solder</td><td>Shake the board over white paper. Look for balls and clipped leads stuck in the flux, especially around J1 and under the IMU module.</td></tr>
+<tr><td class="ck"></td><td class="r">Clean</td><td>Wash off flux with isopropyl alcohol. Sticky residue can leak enough current to matter on the high-value resistors (KILL divider, Q2 gate).</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 class="newpage"><span class="stage">B</span>Unpowered checks with the meter</h2>
+<p>Nothing is connected: no supply, no Pi, no cables, <b>fuse out</b>. These checks find shorts and parts in the wrong place. The values in the tables come from the schematic; where chips are involved the reading depends on your meter, so the table gives a pass range rather than one number.</p>
+
+<h3>B1. Rails: no short to ground, no short between rails</h3>
+<p>Ohms mode (auto-range or 2 MΩ range). Hold the probes until the reading stops climbing.</p>
+<table>
+<tr><th>#</th><th>Red on</th><th>Black on</th><th>Pass</th><th>Why this value</th><th class="rd">Reading</th></tr>
+<tr><td>B1.1</td><td><span class="p">6</span> J2 +</td><td><span class="p">7</span> J2 −</td><td>OL</td><td>With the fuse out, battery + goes nowhere. Anything else is a short in the XT30 or fuse-holder joints.</td><td class="rd"></td></tr>
+<tr><td>B1.2</td><td><span class="p">1</span> VBAT</td><td><span class="p">4</span> GND</td><td>&gt; 100 kΩ (usually MΩ)</td><td>Only U1 (microamps) and Q2's gate network hang on VBAT.</td><td class="rd"></td></tr>
+<tr><td>B1.3</td><td><span class="p">2</span> VSYS</td><td><span class="p">4</span> GND</td><td>30–150 kΩ</td><td>R5 + R6 = 140 kΩ (the KILL divider) in parallel with the chips on VSYS. Below 1 kΩ: look for a bridge on U4 pins 2/3 (VIN) or at C6–C10, D1, U3.</td><td class="rd"></td></tr>
+<tr><td>B1.4</td><td><span class="p">3</span> +5V_HAT</td><td><span class="p">4</span> GND</td><td>&gt; 5 kΩ</td><td>R15 + R16 = 142 kΩ plus chip paths. Below 100 Ω: L1, C15–C19, C23, C27, J1 pins 2/4/6, J9.</td><td class="rd"></td></tr>
+<tr><td>B1.5</td><td><span class="p">17</span> +3V3</td><td><span class="p">4</span> GND</td><td>&gt; 1 kΩ</td><td>Chip supply pins and the IMU module. Below 100 Ω: U3/U8/U9 pins 1–2, C5/C22/C24, J1 pin 1, the IMU header.</td><td class="rd"></td></tr>
+<tr><td>B1.6</td><td><span class="p">3</span> +5V_HAT</td><td><span class="p">17</span> +3V3</td><td>&gt; 5 kΩ</td><td><b>Pi killer if shorted.</b> J1 pins 1/2, U8 (pin 1 is 3.3 V, pin 6 is 5 V).</td><td class="rd"></td></tr>
+<tr><td>B1.7</td><td><span class="p">2</span> VSYS</td><td><span class="p">3</span> +5V_HAT</td><td>&gt; 30 kΩ</td><td><b>Pi killer if shorted</b> (battery voltage into the Pi). Red on VSYS: the other way round you measure U4's internal diode (see B2).</td><td class="rd"></td></tr>
+<tr><td>B1.8</td><td><span class="p">2</span> VSYS</td><td><span class="p">17</span> +3V3</td><td>&gt; 30 kΩ</td><td>Battery into the 3.3 V logic.</td><td class="rd"></td></tr>
+<tr><td>B1.9</td><td><span class="p">1</span> VBAT</td><td><span class="p">2</span> VSYS</td><td>&gt; 100 kΩ</td><td>This is the main switch Q2 while off. Near 0 Ω means Q2 is bridged or shorted: the servos would be live as soon as the battery is plugged in.</td><td class="rd"></td></tr>
+<tr><td>B1.10</td><td><span class="p">2</span> VSYS</td><td><span class="p">5</span> SERVO_DATA</td><td>&gt; 30 kΩ</td><td>A bridge between pins 2 and 3 of a servo header puts battery voltage on the data line.</td><td class="rd"></td></tr>
+<tr><td>B1.11</td><td><span class="p">5</span> SERVO_DATA</td><td><span class="p">4</span> GND</td><td>&gt; 10 kΩ</td><td>R25 (10 kΩ) pulls the bus up to 5 V; nothing pulls it to ground.</td><td class="rd"></td></tr>
+</table>
+
+<h3>B2. Diode tests: are Q2 and U4 the right way round?</h3>
+<p>Diode mode. Each MOSFET has a built-in "body diode", so a correctly placed part shows a diode in one direction only. Readings may creep for a second while capacitors charge.</p>
+<table>
+<tr><th>#</th><th>Red on</th><th>Black on</th><th>Pass</th><th>What it proves</th><th class="rd">Reading</th></tr>
+<tr><td>B2.1</td><td><span class="p">2</span> VSYS</td><td><span class="p">1</span> VBAT</td><td>0.4–0.8 V</td><td rowspan="2">Q2's body diode (drain → source). Shows Q2 is the right way round and its source and drain pins are soldered.</td><td class="rd"></td></tr>
+<tr><td>B2.2</td><td><span class="p">1</span> VBAT</td><td><span class="p">2</span> VSYS</td><td>OL</td><td class="rd"></td></tr>
+<tr><td>B2.3</td><td><span class="p">4</span> GND</td><td><span class="p">8</span> SW</td><td>0.2–0.7 V</td><td>U4's low-side MOSFET diode (U4 ground → SW). A second path through D4 reads about the same, so this one only confirms there is no short; B2.4 is the stronger check.</td><td class="rd"></td></tr>
+<tr><td>B2.4</td><td><span class="p">8</span> SW</td><td><span class="p">2</span> VSYS</td><td>0.2–0.7 V</td><td>U4's high-side MOSFET diode: SW and VIN (pins 2/3) are soldered.</td><td class="rd"></td></tr>
+<tr><td>B2.5</td><td><span class="p">2</span> VSYS</td><td><span class="p">8</span> SW</td><td>OL (or slowly rising)</td><td>The same diode reversed. 0 V here = SW shorted to VIN.</td><td class="rd"></td></tr>
+<tr><td>B2.6</td><td><span class="p">4</span> GND</td><td><span class="p">5</span> SERVO_DATA</td><td>0.15–0.45 V</td><td rowspan="2">The two Schottky diodes in D4 (GND → DATA → 5 V). Shows D4 is D4 (not a 2N7002) and is soldered.</td><td class="rd"></td></tr>
+<tr><td>B2.7</td><td><span class="p">5</span> SERVO_DATA</td><td><span class="p">3</span> +5V_HAT</td><td>0.15–0.45 V</td><td class="rd"></td></tr>
+<tr><td>B2.8</td><td><span class="p">2</span> VSYS</td><td><span class="p">4</span> GND</td><td>OL</td><td>D1 is a bidirectional TVS and reads open at meter voltages. A reading here means a short, or a one-way TVS fitted backwards. (Red on GND, black on VSYS reads ≈ 0.6–1.1 V through U4's two internal diodes: normal.)</td><td class="rd"></td></tr>
+</table>
+<p class="small">Why "red GND, black +5V_HAT" reads like a diode (≈ 0.3–0.6 V) and isn't a fault: that's U4's low-side MOSFET diode again, seen through L1. The same goes for "red +5V_HAT, black VSYS" (the high-side diode). This is also why a Pi USB-C supply back-feeds the servo rail.</p>
+
+<h3>B3. Neighbouring pins on the small chips</h3>
+<p>Ohms mode, probes on the two pins (or the pads they connect to). This is the bridge check for the fine-pitch parts. "High" means more than 50 kΩ.</p>
+<table>
+<tr><th>Part</th><th>Pins</th><th>Nets</th><th>Expected</th><th>Part</th><th>Pins</th><th>Nets</th><th>Expected</th></tr>
+<tr><td class="r" rowspan="6">U1 LTC2955</td><td>1–2</td><td>GND – KILL</td><td>17–20 kΩ (R6)</td><td class="r" rowspan="7">U3 INA226</td><td>1–2</td><td>GND – GND</td><td>0 Ω (same net)</td></tr>
+<tr><td>2–3</td><td>KILL – TMR</td><td>high</td><td>2–3</td><td>GND – ALERT</td><td>high</td></tr>
+<tr><td>3–4</td><td>TMR – GND</td><td>rises slowly (C2 = 1 µF)</td><td>3–4</td><td>ALERT – SDA</td><td>high</td></tr>
+<tr><td>5–6</td><td>PB – VBAT</td><td>high</td><td>4–5</td><td>SDA – SCL</td><td>&gt; 1 kΩ (IMU pull-ups)</td></tr>
+<tr><td>6–7</td><td>VBAT – EN_N</td><td>90–110 kΩ (R12 + R11)</td><td>6–7</td><td>3V3 – GND</td><td>as B1.5</td></tr>
+<tr><td>7–8</td><td>EN_N – INT</td><td>high</td><td>7–8</td><td>GND – VBUS</td><td>as B1.3</td></tr>
+<tr><td class="r" rowspan="4">U4 AP64500</td><td>1–2</td><td>BST – VIN</td><td>high</td><td>8–9</td><td>VBUS – IN−</td><td><b>10 Ω</b> (R10), not 0</td></tr>
+<tr><td>2–3</td><td>VIN – EN</td><td>0 Ω (tied on purpose)</td><td class="r" rowspan="1"></td><td>9–10</td><td>IN− – IN+</td><td><b>20 Ω</b> (R10 + R7 + R9), not 0</td></tr>
+<tr><td>3–4</td><td>EN – RT</td><td>high</td><td class="r" rowspan="4">U8 NXU0101 (TX)</td><td>1–2</td><td>3V3 – GND</td><td>as B1.5</td></tr>
+<tr><td>5–6, 7–8</td><td>FB – COMP, GND – SW</td><td>high / as B1.4</td><td>2–3</td><td>GND – PI_TXD</td><td>high</td></tr>
+<tr><td class="r" rowspan="2">Q2 AO4407A</td><td>3–4</td><td>VBAT – gate</td><td>90–100 kΩ (R12)</td><td>4–5</td><td>bus out – BUS_DIR</td><td>high</td></tr>
+<tr><td>4–5</td><td>gate – VSW</td><td>high</td><td>5–6</td><td>BUS_DIR – 5 V</td><td><b>high; 0 Ω puts 5 V on GPIO17</b></td></tr>
+<tr><td class="r" rowspan="2">Q3 2N7002</td><td>1–2</td><td>gate – GND</td><td>≈ 100 kΩ (R4)</td><td class="r" rowspan="3">U9 NXU0101 (RX)</td><td>1–2</td><td>3V3 – GND</td><td>as B1.5</td></tr>
+<tr><td>3–2</td><td>KILL – GND</td><td>17–20 kΩ</td><td>2–3</td><td>GND – A</td><td>high</td></tr>
+<tr><td class="r">Q7 2N7002</td><td>3–2</td><td>LED− – GND</td><td>high (no harness)</td><td>4–5, 5–6</td><td>PI_RXD – 3V3, 3V3 – 3V3</td><td>high, 0 Ω</td></tr>
+</table>
+<p class="small">Pin numbers run down one side and back up the other (pin 1 opposite the last pin), so the pairs above are physical neighbours. Q2's pins 1–3 are all VBAT and 5–8 all VSW, so those neighbours read 0 Ω.</p>
+
+<h3>B4. Is each resistor in the right spot?</h3>
+<p>0805 resistors and capacitors are often unmarked, so two values swapped during assembly look fine. These in-circuit readings catch the swaps that matter.</p>
+<table>
+<tr><th>#</th><th>Between</th><th>Pass</th><th>If wrong</th><th class="rd">Reading</th></tr>
+<tr><td>B4.1</td><td>KILL <span class="p">14</span> – GND <span class="p">4</span></td><td>17–20 kΩ</td><td>≈ 100–120 kΩ means R5 and R6 are swapped: KILL would see 6.3 V (above its 6 V rating) and the cut-off would never trip. 0 Ω: C3 or Q3 shorted.</td><td class="rd"></td></tr>
+<tr><td>B4.2</td><td>FB <span class="p">9</span> – GND <span class="p">4</span></td><td>18–22 kΩ</td><td>Much higher: R15/R16 swapped (output ≈ 0.95 V, harmless). Much lower: a wrong value in R16's place can make the output <b>too high</b>, and C3 in stage C is the check that matters.</td><td class="rd"></td></tr>
+<tr><td>B4.3</td><td>RT <span class="p">16</span> – GND <span class="p">4</span></td><td>100–180 kΩ</td><td>OL: R13 missing or open. 0 Ω: RT shorted.</td><td class="rd"></td></tr>
+<tr><td>B4.4</td><td>EN_N <span class="p">15</span> – VBAT <span class="p">1</span></td><td>90–110 kΩ</td><td>R11/R12 missing or swapped with another value.</td><td class="rd"></td></tr>
+<tr><td>B4.5</td><td>Q2 gate <span class="p">28</span> – VBAT <span class="p">1</span></td><td>90–100 kΩ</td><td>R12 = 100 kΩ holds Q2 off. Open here = Q2 may turn on by itself.</td><td class="rd"></td></tr>
+<tr><td>B4.6</td><td>J1 pin 11 – GND</td><td>≈ 100 kΩ</td><td>R22 (keeps the servo bus driver off while the Pi boots).</td><td class="rd"></td></tr>
+<tr><td>B4.7</td><td>J1 pin 13 – GND</td><td>≈ 100 kΩ</td><td>R4 (keeps Q3 off, so the board doesn't switch itself off while the Pi boots).</td><td class="rd"></td></tr>
+<tr><td>B4.8</td><td>J1 pin 1 – J1 pins 15, 16, 18</td><td>≈ 10 kΩ each</td><td>R2 (button), R27 (LED), R8 (INA226 alert) pull-ups.</td><td class="rd"></td></tr>
+<tr><td>B4.9</td><td>J1 pin 32 – J9 pin 3; J1 pin 33 – J9 pin 2</td><td>≈ 470 Ω each</td><td>R28, R29 (lidar UART).</td><td class="rd"></td></tr>
+<tr><td>B4.10</td><td>J1 27 – J10 pin 4; 28 – J10 pin 3; 31 – J11 pin 4; 26 – J11 pin 3</td><td>0 Ω (beep)</td><td>Eye display I²C lines.</td><td class="rd"></td></tr>
+</table>
+
+<h3>B5. Cables, the supply lead and the fuse</h3>
+<table>
+<tr><th></th><th>Check</th><th>Pass</th></tr>
+<tr><td class="ck"></td><td><b>Button harness</b>, off the board: switch wires (J3 pins 4 and 1) unpressed, then pressed.</td><td>OL unpressed, ≈ 0 Ω pressed. <b>Any reading in the hundreds of ohms or kΩ means a resistor across the switch</b> (the old harness drawing shows one): the board would never turn on or off properly. Remove it.</td></tr>
+<tr><td class="ck"></td><td>Button LED in diode mode: red on J3 pin 3 wire (LED+), black on pin 2 wire (LED−).</td><td>1.6–3 V (or OL if your meter can't light a blue/white LED). OL both ways on a red/green LED = open LED or wrong wire.</td></tr>
+<tr><td class="ck"></td><td><b>Supply lead polarity:</b> plug the XT30 lead into J2 (supply off and disconnected). Beep from the lead's + wire to <span class="p">6</span>, and from its − wire to <span class="p">7</span>.</td><td>Both beep, and + to <span class="p">7</span> does not. <b>Mark the + wire.</b> No reverse protection on this board.</td></tr>
+<tr><td class="ck"></td><td><b>Insert the fuse.</b> Beep <span class="p">6</span> to <span class="p">1</span>.</td><td>≈ 0 Ω through the fuse. Then repeat B1.1: it must now read like B1.2 (high), not 0.</td></tr>
+</table>
+<div class="ok">Stage B passed: no shorts, the power parts are the right way round, the dividers are in the right places. The board can't draw a large current at power-up.</div>
+
+<!-- ============================================================ -->
+<h2 class="newpage"><span class="stage">C</span>First power: bench supply, no Pi</h2>
+<p>No Pi, no servos, no lidar, no eye displays. The button harness may be connected (or use a wire between <span class="p">11</span> and <span class="p">12</span> as the "button"). The fuse is in.</p>
+<div class="note"><b>Expected and not a fault:</b> without the Pi there is no 3.3 V, so the button LED stays <b>off</b> even when the board is on (its MOSFET Q7 is switched on by 3.3 V), and U3, U8, U9 and the IMU are unpowered. Use the meter, not the LED, in stages C and D.</div>
+
+<h3>C1. Plug in, don't press: the board must stay off</h3>
+<ol>
+<li>Set the supply to <b>7.4 V</b> with the output off, and the current limit to <b>50 mA</b>. Check the voltage on the supply's display.</li>
+<li>Connect the XT30 lead (+ wire marked), then switch the output on. Watch the current display, not the board.</li>
+</ol>
+<table>
+<tr><th>#</th><th>Measure</th><th>Pass</th><th>If not</th><th class="rd">Reading</th></tr>
+<tr><td>C1.1</td><td>Supply current</td><td>0.00 A (U1 draws ≈ 1 µA)</td><td>The supply jumps into current limit (voltage collapses): switch off at once. Short on VBAT, or reversed lead.</td><td class="rd"></td></tr>
+<tr><td>C1.2</td><td><span class="p">1</span> VBAT</td><td>7.4 V (= supply)</td><td>0 V: fuse or holder. Lower than the supply: something loads VBAT.</td><td class="rd"></td></tr>
+<tr><td>C1.3</td><td><span class="p">2</span> VSYS</td><td>&lt; 0.3 V</td><td>Volts here: Q2 is conducting while off. Check R12 (B4.5), Q2's gate solder, U1 pin 7.</td><td class="rd"></td></tr>
+<tr><td>C1.4</td><td><span class="p">15</span> EN_N and <span class="p">28</span> Q2 gate</td><td>both ≈ 7.4 V</td><td>U1's output is off and the gate sits at the source voltage: Q2 is off.</td><td class="rd"></td></tr>
+<tr><td>C1.5</td><td><span class="p">12</span> PB_N (J3 pin 4)</td><td>well above 1 V, steady</td><td>U1's internal pull-up (the exact value depends on your meter). Near 0 V: a resistor or short across the button.</td><td class="rd"></td></tr>
+</table>
+
+<h3>C2. Press the button: the board turns on</h3>
+<ol>
+<li>Raise the current limit to <b>150 mA</b> (the capacitors behind Q2 charge with a short pulse).</li>
+<li>Press the button (or touch the wire from <span class="p">11</span> to <span class="p">12</span>) for about half a second, then release.</li>
+</ol>
+<table>
+<tr><th>#</th><th>Measure</th><th>Pass</th><th>If not</th><th class="rd">Reading</th></tr>
+<tr><td>C2.1</td><td>Supply current after the press</td><td>0.00–0.03 A</td><td>The board draws only a few mA without the Pi, so a supply that shows 10 mA steps reads <b>0.00 A even when the board is on</b>: use VSYS (C2.2) to tell whether it turned on. Above ~60 mA with nothing connected: switch off and feel which part warms up (see the troubleshooting table).</td><td class="rd"></td></tr>
+<tr><td>C2.2</td><td><span class="p">2</span> VSYS</td><td>7.4 V (supply − a few mV)</td><td>0 V: press not seen (J3 / U1 pin 5) or U1 turned off again: look at KILL in C2.4.</td><td class="rd"></td></tr>
+<tr><td>C2.3</td><td><span class="p">3</span> +5V_HAT</td><td><b>5.09–5.20 V</b></td><td><b>Above 5.25 V: stop.</b> Check R15/R16 (B4.2). 0 V: see the buck checks below.</td><td class="rd"></td></tr>
+<tr><td>C2.4</td><td><span class="p">14</span> KILL</td><td>≈ 1.06 V (VSYS ÷ 7)</td><td>Must stay above 0.80 V or U1 switches off. Wrong value: R5/R6 (B4.1).</td><td class="rd"></td></tr>
+<tr><td>C2.5</td><td><span class="p">15</span> EN_N</td><td>&lt; 0.3 V</td><td>U1 is "on" and pulling Q2's gate down.</td><td class="rd"></td></tr>
+<tr><td>C2.6</td><td><span class="p">28</span> Q2 gate</td><td>≈ 0.7 V (VBAT × 0.09)</td><td>So V<sub>GS</sub> ≈ −6.7 V: Q2 fully on. Near 7 V: R11 open. Near 0 V: R12 open.</td><td class="rd"></td></tr>
+</table>
+
+<h3>C3. The buck, pin by pin (no load)</h3>
+<table>
+<tr><th>#</th><th>Measure</th><th>Pass</th><th>Notes</th><th class="rd">Reading</th></tr>
+<tr><td>C3.1</td><td><span class="p">9</span> FB</td><td>0.79–0.81 V</td><td>U4 regulates this pin to 0.80 V. If +5V_HAT is wrong but FB is 0.80 V, the divider values are wrong (R15/R16).</td><td class="rd"></td></tr>
+<tr><td>C3.2</td><td><span class="p">16</span> RT/CLK</td><td>≈ 0.5 V</td><td>0 V: R13 shorted or U4 not running. Floating/odd: R13 missing.</td><td class="rd"></td></tr>
+<tr><td>C3.3</td><td><span class="p">8</span> SW (DC volts)</td><td>≈ +5V_HAT</td><td>The meter averages the switching square wave, so it reads the output voltage.</td><td class="rd"></td></tr>
+<tr><td>C3.4</td><td><span class="p">3</span> +5V_HAT with the supply at 6.5 V, then 8.4 V</td><td>5.09–5.20 V at both</td><td>The output doesn't follow the input: regulation works.</td><td class="rd"></td></tr>
+</table>
+<p class="small">If +5V_HAT is 0 V while VSYS is up: U4 pins 2/3 (VIN, EN) at ≈ 7.4 V? Pin 7 and the centre pad soldered (B2.3)? C12 between pin 1 and SW present? R13 present (B4.3)? L1 soldered at both ends?</p>
+
+<h3>C4. The socket scan: nothing but 5 V on the Pi's 5 V pins</h3>
+<p>The board is still on, at 7.4 V. Black probe on <span class="p">4</span>. Touch the red probe on <b>every J1 joint</b> on the top side (use the diagram in section 1). This is the check that protects the Pi's GPIO pins.</p>
+<table>
+<tr><th>J1 pins</th><th>Pass</th><th></th></tr>
+<tr><td class="r">2 and 4 (5 V)</td><td>5.09–5.20 V, same as TP3</td><td class="ck"></td></tr>
+<tr><td class="r">6, 9, 14, 20, 25, 30, 34, 39 (GND)</td><td>0 V</td><td class="ck"></td></tr>
+<tr><td class="r">1 and 17 (3.3 V)</td><td>&lt; 0.5 V (the Pi isn't there to make 3.3 V). <b>Near 3 V or more: 5 V is leaking into the 3.3 V rail. Stop.</b></td><td class="ck"></td></tr>
+<tr><td class="r">every other pin</td><td>&lt; 0.5 V. <b>Anything above 3.3 V here would destroy a GPIO pin.</b></td><td class="ck"></td></tr>
+</table>
+<p>Then the other connectors, same way:</p>
+<table>
+<tr><th>Connector</th><th>Pass (board on, 7.4 V)</th><th></th></tr>
+<tr><td class="r">J4–J8 servo headers</td><td>pin 1 = 0 V, pin 2 = 7.4 V (VSYS), pin 3 = 5.1 V (the bus idles high through R25). Pin 3 must never read the battery voltage.</td><td class="ck"></td></tr>
+<tr><td class="r">J9 lidar</td><td>pin 1 = 5.1 V, pin 4 = 0 V, pins 2/3 ≈ 0 V</td><td class="ck"></td></tr>
+<tr><td class="r">J10, J11 eyes</td><td>pin 1 = 0 V, pins 2–4 ≈ 0 V (3.3 V only once the Pi is fitted)</td><td class="ck"></td></tr>
+</table>
+
+<h3>C5. Optional: the buck under load (no scope)</h3>
+<p>The Pi will load the buck to about 0.5–1 A anyway, so this step is optional. It is worth doing if you have a 10 Ω resistor of 5 W or more, connected between +5V_HAT and GND (for example with wires soldered to TP3 and TP4 for the test, or at J9 pins 1 and 4). It gets hot: don't touch it. Current limit 1 A.</p>
+<table>
+<tr><th>#</th><th>Measure</th><th>Pass</th><th>What it tells you</th><th class="rd">Reading</th></tr>
+<tr><td>C5.1</td><td><span class="p">3</span> +5V_HAT</td><td>5.08–5.20 V</td><td>Load regulation. A drop of more than 50 mV from C2.3 points to a weak joint in the 5 V path.</td><td class="rd"></td></tr>
+<tr><td>C5.2</td><td>Supply current</td><td>0.37–0.45 A</td><td>Efficiency: η = (5.14² ÷ 10) ÷ (7.4 V × I). Expect 85–92 %. Below ~75 %, something is wasting power: a bad centre-pad joint on U4, the wrong inductor, or the loop oscillating.</td><td class="rd"></td></tr>
+<tr><td>C5.3</td><td><span class="p">3</span> in <b>AC volts</b></td><td>&lt; 20 mV</td><td>A stable buck shows only a few mV of AC. Tens to hundreds of mV (often with an audible whine) suggest oscillation: check C13, C14 and R17 (bottom, beside R13). A low reading doesn't prove the loop is perfect; a high one proves something's wrong.</td><td class="rd"></td></tr>
+<tr><td>C5.4</td><td><span class="p">8</span> SW in <b>Hz</b> and <b>duty %</b> (if your meter has them)</td><td>≈ 520–630 kHz, ≈ 70–75 %</td><td>Frequency set by R13 (575 kHz). Duty ≈ 5.14 ÷ 7.4 plus losses. At no load the chip may skip pulses, so measure with the load on.</td><td class="rd"></td></tr>
+<tr><td>C5.5</td><td>After 2 minutes: touch U4 and L1 briefly</td><td>warm, not hot</td><td>At 0.5 A, U4 loses well under 0.5 W. Too hot to touch at this load means a fault.</td><td class="rd"></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 class="newpage"><span class="stage">D</span>The power-off paths (still no Pi)</h2>
+<p>Each of these switches the board off in hardware. Check them now, while no Pi can lose power mid-write. After each test, press the button again to turn the board back on.</p>
+<table>
+<tr><th>#</th><th>Do this</th><th>Pass</th><th>If not</th><th></th></tr>
+<tr><td>D1</td><td>Short press (½ s) while the board is on</td><td>Board <b>stays on</b> (VSYS unchanged). Without the Pi, nothing listens to the press.</td><td>Turns off: U1 is a different variant, or KILL is marginal (C2.4).</td><td class="ck"></td></tr>
+<tr><td>D2</td><td>Hold the button down and count</td><td>VSYS drops to 0 after <b>about 5.3 s</b> (C2 = 1 µF sets it). It stays off after you let go.</td><td>Never turns off: C2 missing/wrong, U1 pin 3. Turns off almost at once: C2 open (the time becomes 64 ms).</td><td class="ck"></td></tr>
+<tr><td>D3</td><td>Hold a <b>1 kΩ resistor</b> from TP3 <span class="p">3</span> to the J1 pin 13 joint for a moment</td><td>Board turns off at once.</td><td>This is the Pi's power-off line: 5 V on GPIO27 turns Q3 on, Q3 pulls KILL low. No effect: Q3 orientation/solder, R4 shorted.</td><td class="ck"></td></tr>
+<tr><td>D4</td><td>Board on at 7.4 V. Turn the supply down slowly (0.1 V steps, a second each), reading <span class="p">2</span> VSYS. Note where it falls to 0 V.</td><td>Off between <b>5.3 and 5.9 V</b> (nominal 5.6 V, the KILL divider). Supply voltage at cut-off: <span class="fill" style="min-width:18mm"></span></td><td>Higher: R5/R6 values. Never: KILL not reaching U1. Reset the supply to 7.4 V afterwards: the board stays off until pressed.</td><td class="ck"></td></tr>
+<tr><td>D5</td><td>Supply at 5.0 V, press the button</td><td>VSYS appears, then drops again within about a second (U1 ignores KILL for its first 304–720 ms, then sees a flat "battery").</td><td>This is how it behaves on a flat pack: the right answer.</td><td class="ck"></td></tr>
+</table>
+<div class="ok">Stages C and D passed: the 5 V rail is correct and stable, nothing over 0.5 V reaches the Pi's signal pins, and every hardware off path works. The board is ready for the Pi.</div>
+
+<!-- ============================================================ -->
+<h2 class="newpage"><span class="stage">E</span>With the Raspberry Pi</h2>
+
+<h3>E0. Prepare the SD card first</h3>
+<p>On the Pi (with its own USB-C supply, <b>without the HAT</b>), or on the card from a computer, set <code>/boot/firmware/config.txt</code>:</p>
+<pre>dtparam=i2c_arm=on
+dtoverlay=uart0-pi5          # no ",ctsrts": it would take GPIO17 (BUS_DIR) from the software
+dtoverlay=uart4-pi5
+dtoverlay=gpio-poweroff,gpiopin=27
+gpio=23=op,dh
+usb_max_current_enable=1
+dtoverlay=i2c0-pi5,baudrate=400000
+dtoverlay=i2c3-pi5,baudrate=400000</pre>
+<p>Make sure there is <b>no</b> <code>dtoverlay=gpio-shutdown</code> line (it would shut the Pi down on every button press). Check that <code>i2c-tools</code> is installed (<code>sudo apt install i2c-tools</code>).
+Optional: <code>sudo rpi-eeprom-config --edit</code> and add <code>PSU_MAX_CURRENT=5000</code>, which stops the Pi 5 warning about a weak supply (it can't negotiate with the HAT the way it does with a USB-C supply).
+Shut the Pi down and <b>unplug its USB-C supply. It stays unplugged from now on.</b></p>
+
+<h3>E1. First boot from the HAT</h3>
+<ol>
+<li>Supply off. Fit the HAT on the Pi (all 40 pins in, standoffs fitted), no other cables except the button harness.</li>
+<li>Supply at 7.4 V, current limit <b>2 A</b>. Output on: the current stays at 0.000 A.</li>
+<li>Press the button.</li>
+</ol>
+<table>
+<tr><th>#</th><th>Measure</th><th>Pass</th><th>If not</th><th class="rd">Reading</th></tr>
+<tr><td>E1.1</td><td>Button LED</td><td>on within a second</td><td>R27 pulls Q7 on as soon as the Pi's 3.3 V is up. Off: harness LED wires (pins 2/3), R26, Q7.</td><td class="rd"></td></tr>
+<tr><td>E1.2</td><td>Supply current while booting / idle</td><td>peaks up to ≈ 1 A, idle ≈ 0.3–0.6 A</td><td>Sits in current limit: switch off; re-check C2–C4. Pi reboot-loops: raise the limit (the supply sagging below 5.6 V trips KILL).</td><td class="rd"></td></tr>
+<tr><td>E1.3</td><td><span class="p">3</span> +5V_HAT</td><td>≥ 5.05 V</td><td>The Pi is a 0.5–1 A load now.</td><td class="rd"></td></tr>
+<tr><td>E1.4</td><td><span class="p">17</span> +3V3 (from the Pi)</td><td>3.25–3.35 V</td><td></td><td class="rd"></td></tr>
+</table>
+<p>Log in, then:</p>
+<pre>vcgencmd pmic_read_adc EXT5V_V    # the Pi's own reading of its 5 V input: expect ≈ 5.1 V
+vcgencmd get_throttled            # expect throttled=0x0 (no under-voltage seen)</pre>
+<p class="small">Re-run <code>get_throttled</code> after a few minutes of use. Bit 0 (0x1) or bit 16 (0x10000) set means the 5 V input dipped below about 4.6 V at some point.</p>
+
+<h3>E2. I²C: the battery monitor and the IMU</h3>
+<pre>i2cdetect -y 1                    # expect "40" (INA226) and "4b" (BNO085)
+i2cget -y 1 0x40 0xfe w           # INA226 maker ID: expect 0x4954 ("TI", bytes swapped)</pre>
+<p>Read the battery voltage and current (the INA226 sends the high byte first, <code>i2cget</code> shows it swapped, the script fixes that):</p>
+<pre>python3 - &lt;&lt;'EOF'
+import subprocess
+def rd(reg):
+    v = int(subprocess.check_output(["i2cget", "-y", "1", "0x40", hex(reg), "w"]), 16)
+    return ((v &amp; 0xFF) &lt;&lt; 8) | (v &gt;&gt; 8)
+shunt = rd(0x01); shunt -= 65536 if shunt &gt; 32767 else 0
+print("battery voltage %.3f V" % (rd(0x02) * 1.25e-3))       # 1.25 mV per step
+print("battery current %.3f A" % (shunt * 2.5e-6 / 0.002))   # 2.5 uV per step across 2 mOhm
+EOF</pre>
+<table>
+<tr><th>#</th><th>Check</th><th>Pass</th><th>If not</th><th class="rd">Reading</th></tr>
+<tr><td>E2.1</td><td>0x40 present</td><td>yes</td><td>U3 solder (0.5 mm pins), pins 1/2 (address) to GND, pin 6 = 3.3 V.</td><td class="rd"></td></tr>
+<tr><td>E2.2</td><td>0x4b present</td><td>yes (0x4a on some modules)</td><td>IMU header joints, module orientation (stage A).</td><td class="rd"></td></tr>
+<tr><td>E2.3</td><td>Battery voltage vs meter on <span class="p">2</span></td><td>within 1 %</td><td>U3 pin 8 (VBUS) joint.</td><td class="rd"></td></tr>
+<tr><td>E2.4</td><td>Battery current vs the supply's display</td><td>within ≈ 5 % (both positive)</td><td>Negative: IN+/IN− swapped (R9/R10, U3 orientation). 0: R9/R10 open. 10–20 % high: the sense tracks pick up copper resistance (a layout effect, correct it in software).</td><td class="rd"></td></tr>
+</table>
+
+<h3>E3. Button and LED, from the Pi</h3>
+<pre>pinctrl get 22                    # button line (~INT): expect "hi"
+watch -n 0.2 pinctrl get 22       # hold the button ~1 s: "lo" while held, "hi" after (Ctrl-C quits)
+pinctrl set 23 op dl              # LED off
+pinctrl set 23 op dh              # LED on
+pinctrl get 24                    # INA226 alert: expect "hi"
+pinctrl get 27                    # power-off line: expect "lo"</pre>
+<div class="note">Keep presses under 5 seconds: holding longer is the hardware force-off (test D2) and cuts the Pi's power.</div>
+
+<h3>E4. Servo bus, statically (no servo connected, no scope)</h3>
+<p>The bus is tested with DC levels: drive it, read it back, measure TP5 with the meter.</p>
+<pre>pinctrl get 15                    # RX line: expect "hi" (idle bus ≈ 5 V, U9 passes it on as 3.3 V)
+pinctrl set 14 op dl              # TX data low
+pinctrl set 17 op dh              # BUS_DIR high: U8 drives the bus
+pinctrl get 15                    # expect "lo"   and TP5 ≈ 0 V
+pinctrl set 14 op dh
+pinctrl get 15                    # expect "hi"   and TP5 ≈ 5.1 V
+pinctrl set 17 op dl              # release the bus
+sudo reboot                       # restores the UART functions of GPIO14/15/17</pre>
+<table>
+<tr><th>#</th><th>State</th><th><span class="p">5</span> TP5</th><th>GPIO15</th><th>If not</th><th></th></tr>
+<tr><td>E4.1</td><td>BUS_DIR low (released)</td><td>≈ 5.1 V</td><td>hi</td><td>TP5 low: D4 or U8 output stuck. GPIO15 lo: U9 / R24.</td><td class="ck"></td></tr>
+<tr><td>E4.2</td><td>BUS_DIR high, TX low</td><td>&lt; 0.1 V</td><td>lo</td><td>TP5 stays at 5 V: U8 (orientation, OE pin 5), R23.</td><td class="ck"></td></tr>
+<tr><td>E4.3</td><td>BUS_DIR high, TX high</td><td>≈ 5.1 V</td><td>hi</td><td>U8 VCCB (pin 6, 5 V) / C23.</td><td class="ck"></td></tr>
+</table>
+
+<h3>E5. Power-off from the Pi</h3>
+<pre>sudo poweroff</pre>
+<p><b>Pass:</b> a few seconds after the Pi's green LED stops, the board switches itself off: LED off, <span class="p">2</span> VSYS = 0 V, supply current back to 0.000 A (GPIO27 goes high at halt, Q3 pulls KILL low, as in test D3).
+If the board stays on with the Pi halted, the <code>gpio-poweroff</code> overlay isn't acting on the Pi 5 (an open item): hold the button 5.3 s to switch off, and handle GPIO27 from a shutdown hook in software instead.</p>
+<div class="ok">Stage E passed: the Pi runs from the HAT, sees the INA226 and IMU, reads the button, drives the LED, and the servo bus switches both ways. That last one is the hardest part of the board, now checked in DC.</div>
+
+<!-- ============================================================ -->
+<h2 class="newpage"><span class="stage">F</span>Servos, lidar, eyes</h2>
+<p>Add one thing at a time, powering off before each connection. Note the supply current at idle after each addition.</p>
+
+<h3>F1. One servo</h3>
+<ol>
+<li>Supply off. Connect <b>one</b> servo to J4 (Molex Mini-SPOX, pin 1 GND toward the board edge, pin 2 VSYS, pin 3 DATA).</li>
+<li>Current limit <b>2 A</b>, 7.4 V. Turn on and boot.</li>
+<li>In QBi_Core, set <code>BUS_DIRECTION_GPIO = 17</code> in <code>qbi_robot_parameters.py</code> (GPIO4 isn't connected on this board). Then:</li>
+</ol>
+<pre>python3 qbi_factory_setup/qbi_feetech_scan.py</pre>
+<p><b>Pass:</b> the servo's ID shows up. That proves the whole path: Pi TX → U8 → 5 V bus → servo → ~3 V reply → U9 → Pi RX.
+If not: the static test E4 passed, so check the baud rate and ID, that no serial console uses <code>/dev/ttyAMA0</code>, and that <code>,ctsrts</code> is <b>not</b> on the uart0 overlay (it hands GPIO17 to the UART, which fights the software direction control; it is for the later kernel RS-485 mode).</p>
+
+<h3>F2. All servos</h3>
+<p>Connect the rest, one header at a time, scanning after each. Then raise the current limit to <b>5 A</b> (or the supply's maximum) before moving joints: 12 servos starting together draw several amps for a moment, and a supply in current limit sags below the 5.6 V cut-off (the board switches off, which looks like a fault but is test D4 again).</p>
+
+<h3>F3. Lidar and eye displays</h3>
+<table>
+<tr><th>#</th><th>Before plugging in (board on, Pi running)</th><th>After</th><th></th></tr>
+<tr><td>F3.1</td><td>J9: pin 1 = 5.1 V, pin 4 = 0 V. J9's order is 1 = 5 V, 2 = lidar TX, 3 = lidar RX, 4 = GND, 5 = unused: check that the lidar cable's wires land the same way, against the RPLidar C1 manual.</td><td><code>ls /dev/ttyAMA4</code> exists; the lidar answers at 460800 baud. Its motor may only spin once software starts a scan. Start-up draws ≈ 0.8 A at 5 V.</td><td class="ck"></td></tr>
+<tr><td>F3.2</td><td>J10/J11: pin 1 = 0 V, pin 2 = 3.3 V. Check each OLED module's silkscreen reads GND VCC SCL SDA (J11 = right eye, J10 = left eye). If a module says VCC GND …, swap wires 1 and 2 in its cable.</td><td><code>i2cdetect -l</code> lists the buses; each eye's bus shows <code>3c</code> in <code>i2cdetect -y &lt;bus&gt;</code>.</td><td class="ck"></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2><span class="stage">G</span>First run on the battery</h2>
+<ol>
+<li>Measure the pack with the meter first: 6.0–8.4 V (about 7.6 V at storage charge). Below 6.0 V: charge it before use.</li>
+<li>Board off, everything connected as in stage F. Plug the pack into J2. Nothing turns on, and nothing gets warm.</li>
+<li>Press the button: the LED lights and the Pi boots, as on the bench supply.</li>
+<li>Read the INA226 (E2): the voltage should match the pack, the current the robot's idle draw.</li>
+<li>After a few minutes of use, touch U4, L1, Q2, R7 and the fuse holder: warm is fine, too hot to hold is not.</li>
+</ol>
+<div class="stop">From now on there is no current limit except the 10 A fuse. If anything ever smells, clicks or smokes: unplug the battery first, then investigate. Never plug the Pi's USB-C supply in while the HAT is fitted.</div>
+
+<!-- ============================================================ -->
+<h2 class="newpage">Troubleshooting table</h2>
+<p><b>Finding a short without a scope:</b> with the supply's current limit at 0.5–1 A and the short drawing it, the culprit is the part that warms up. Touch carefully with a fingertip, or put a drop of isopropyl alcohol on the suspects: it evaporates first on the hot one. Keep the voltage low (2–3 V is enough), so nothing else is stressed.</p>
+<table>
+<tr><th>Symptom</th><th>Likely causes</th><th>What to check</th></tr>
+<tr><td>Supply hits its current limit as soon as the lead is plugged in (board off)</td><td>Reversed lead; short on VBAT_IN or VBAT</td><td>B5 polarity; B1.1/B1.2; J2 and F1 joints; U1 pins 4/6 (GND/VIN), C1.</td></tr>
+<tr><td>VSYS is live without pressing</td><td>Q2 bridged or rotated; Q2 gate held low</td><td>B1.9, B2.1/B2.2, B4.5 (R12); U1 pin 7 (EN_N) bridged to pin 8 or to GND; flux under Q2 or U1 (clean it).</td></tr>
+<tr><td>Pressing does nothing</td><td>Press not reaching U1; U1 not powered; KILL low</td><td>C1.5 (PB_N well above 1 V idle, 0 V pressed); U1 pin 6 = VBAT; U1 pin 1 (ON) to GND; KILL right after a press (C2.4); U1 orientation.</td></tr>
+<tr><td>Turns on, then off again after ≈ 0.3–0.7 s</td><td>KILL below 0.80 V once the blanking time ends</td><td>Supply voltage (above 5.9 V?) and its current limit (sagging?); KILL = VSYS ÷ 7 (B4.1, C2.4); Q3 stuck on (R4, B3 Q3 1–2); C3 shorted.</td></tr>
+<tr><td>VSYS up, +5V_HAT = 0 V</td><td>Buck not running</td><td>U4 pins 2/3 at VSYS; U4 pin 7 and centre pad (B2.3); R13 (B4.3, C3.2); C12; L1 joints; U4 orientation.</td></tr>
+<tr><td>+5V_HAT wrong but FB = 0.80 V</td><td>Feedback divider values</td><td>R15 (120 kΩ, top) and R16 (22.1 kΩ, bottom of the divider): B4.2.</td></tr>
+<tr><td>+5V_HAT wrong and FB ≠ 0.80 V</td><td>Buck not regulating</td><td>FB pin 5 joint; compensation R17/C13/C14; output caps C15–C17, C19.</td></tr>
+<tr><td>High idle current (no Pi, &gt; 60 mA), or a whine</td><td>Oscillating buck; partial short on 5 V or 3.3 V</td><td>Feel for the hot part; C5.3 (AC volts); C13/C14/R17 values and joints.</td></tr>
+<tr><td>Pi reboots or won't boot</td><td>Supply limit too low; 5 V dipping</td><td>Raise the limit to 2–3 A; E1.3; <code>vcgencmd get_throttled</code>.</td></tr>
+<tr><td>No 0x40 on I²C</td><td>U3 joints (0.5 mm pins), orientation</td><td>U3 pin 6 = 3.3 V, pins 1/2/7 = GND, pins 4/5 reach J1 pins 3/5.</td></tr>
+<tr><td>No 0x4b on I²C</td><td>IMU header joints or orientation</td><td>U7 pad 1 = 3.3 V, pad 2 = GND with the Pi on; module address jumper.</td></tr>
+<tr><td>INA226 current negative / zero / off by 10–20 %</td><td>Inputs swapped / open / Kelvin effect</td><td>E2.4; R9, R10 joints; U3 pins 9 and 10.</td></tr>
+<tr><td>LED never lights</td><td>Harness LED wires; R26; Q7</td><td>B5 LED test; with the Pi on, Q7 gate (J1 pin 16) ≈ 3.3 V; J3 pin 3 ≈ 5.1 V.</td></tr>
+<tr><td>Button press not seen by the Pi</td><td>R2; U1 pin 8</td><td>J1 pin 15 = 3.3 V idle; B4.8.</td></tr>
+<tr><td>TP5 not ≈ 5 V at idle</td><td>R25; D4 wrong part or rotated; U8 driving</td><td>B1.11, B2.6/B2.7; J1 pin 11 (BUS_DIR) low at idle (R22).</td></tr>
+<tr><td>Static bus test passes, servos don't answer</td><td>Software settings</td><td><code>BUS_DIRECTION_GPIO = 17</code>; baud rate; no <code>ctsrts</code>; servo ID; servo cable order.</td></tr>
+<tr><td>Board switches off when the servos move</td><td>Supply current limit, or a low battery</td><td>Raise the limit to 5 A; battery above 6.4 V under load (INA226). The cut-off at 5.6 V is doing its job.</td></tr>
+</table>
+
+<p class="small" style="margin-top:12pt">Values come from the QBi_PHAT schematic and the design guide (<code>QBi_PHAT_design_guide.pdf</code>, which explains every part and its arithmetic). Readings marked "≈" or given as ranges depend on the meter and on part tolerances: they show what's normal, not a guarantee. When a reading looks odd, compare it with the same point on another board of the batch.</p>
+
+</body>
+</html>
